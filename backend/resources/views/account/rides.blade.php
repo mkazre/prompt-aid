@@ -54,11 +54,11 @@
         : collect();
   @endphp
   <section class="pa-card" style="margin-top:24px" id="saved-places">
-    <div class="pa-spread" style="margin-bottom:12px">
-      <div><h2 style="font-size:20px;margin:0">Saved places</h2><p class="pa-muted" style="margin:4px 0 0;font-size:13px">Home, Work and places you go often show first when you book a shuttle (website and app).</p></div>
-    </div>
+    <div class="pa-card-head"><h3>Saved places</h3></div>
+    <div class="pa-card-body">
+    <p class="pa-muted" style="margin:0 0 16px;font-size:13px">Home, Work and places you go often show first when you book a shuttle (website and app).</p>
     @if ($savedPlaces->isNotEmpty())
-      <div class="pa-tablewrap" style="margin-bottom:14px"><table class="pa-table">
+      <div class="pa-tablewrap" style="margin-bottom:18px"><table class="pa-table">
         <tbody>
           @foreach ($savedPlaces as $place)
             <tr>
@@ -76,7 +76,7 @@
         </tbody>
       </table></div>
     @endif
-    <form method="POST" action="{{ route('account.saved-places.store') }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end">
+    <form method="POST" action="{{ route('account.saved-places.store') }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:end">
       @csrf
       <div>
         <label class="pa-label" for="sp-kind">Type</label>
@@ -90,7 +90,7 @@
         <label class="pa-label" for="sp-label">Name (optional)</label>
         <input class="pa-field" name="label" id="sp-label" maxlength="60" placeholder="e.g. Dialysis centre">
       </div>
-      <div style="grid-column:span 2;min-width:0">
+      <div style="grid-column:1 / -1;min-width:0">
         <label class="pa-label" for="sp-address">Address</label>
         <input class="pa-field" name="place_address" id="sp-address" required maxlength="255" placeholder="Start typing the address" data-pa-address-autocomplete>
         <input type="hidden" name="place_lat"><input type="hidden" name="place_lng">
@@ -100,6 +100,7 @@
     @if ($errors->has('place_lat') || $errors->has('place_address'))
       <div style="color:var(--pa-signal);font-size:12px;margin-top:6px">{{ $errors->first('place_lat') ?: $errors->first('place_address') }}</div>
     @endif
+    </div>
   </section>
 
   @include('payments.plan-offer', ['scope' => 'shuttle_pass', 'heading' => 'Regular trips (e.g. dialysis)? Get a shuttle pass'])
