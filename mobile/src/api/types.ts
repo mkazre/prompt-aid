@@ -293,6 +293,9 @@ export interface RideQuote {
   distance_km: number;
   eta_minutes: number;
   fare: number;
+  /** Price lock: send back with POST /rides so the confirmed fare is this fare. */
+  quote_token?: string | null;
+  quote_expires_at?: string | null;
 }
 
 export interface LabRequestItem {

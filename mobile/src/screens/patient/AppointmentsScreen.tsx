@@ -162,7 +162,11 @@ export default function AppointmentsScreen() {
                     <Chip icon="credit-card" label="Pay for shuttle" live onPress={() => setPay({ id: ride.id, amount: Number((ride as any).payment.amount) || 0 })} />
                   ) : null}
                   {active && !a.is_video && !ride ? (
-                    <Chip icon="navigation" label="Add shuttle" onPress={() => navigation.navigate('Rides', { screen: 'ShuttleRequest', params: { to: a.clinic?.name } })} />
+                    <Chip icon="navigation" label="Add shuttle" onPress={() => navigation.navigate('Rides', {
+                      screen: 'ShuttleRequest',
+                      // Practice's map pin + the appointment, so the price shows at once and the trip links to this visit.
+                      params: { to: [a.clinic?.name, a.clinic?.address].filter(Boolean).join(', '), toLat: a.clinic?.lat ?? undefined, toLng: a.clinic?.lng ?? undefined, appointmentId: a.id },
+                    })} />
                   ) : null}
                   {active && a.status !== 'matching' && a.doctor ? (
                     <Chip icon="calendar" label="Add to calendar" onPress={() => addToCalendar(a)} />

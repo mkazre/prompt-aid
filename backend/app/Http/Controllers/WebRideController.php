@@ -35,6 +35,9 @@ class WebRideController extends Controller
             'quote_token' => ['nullable', 'string', 'max:4000'],
             'radius_km' => ['nullable', 'numeric', 'min:1', 'max:500'],
             'pickup_notes' => ['nullable', 'string', 'max:500'],
+            // "Later": local date-time from the form (South African time).
+            'when' => ['nullable', 'in:now,later'],
+            'scheduled_for' => ['nullable', 'required_if:when,later', 'date'],
         ];
         try {
             $data = $request->validate($rules);
@@ -47,9 +50,17 @@ class WebRideController extends Controller
             return redirect()->to($shuttleForm)->withInput()->withErrors(['pickup_address' => 'Shuttle trips can only be booked from a patient account. Log in with your patient account to book.']);
         }
 
+        $scheduledFor = null;
+        if (($data['when'] ?? 'now') === 'later' && ! empty($data['scheduled_for'])) {
+            $scheduledFor = \Illuminate\Support\Carbon::parse($data['scheduled_for'], 'Africa/Johannesburg')->utc();
+            if ($scheduledFor->lt(now()->addMinutes(15)) || $scheduledFor->gt(now()->addDays(60))) {
+                return redirect()->to($shuttleForm)->withInput()->withErrors(['pickup_address' => 'Choose a pickup time at least 15 minutes from now and within 60 days.']);
+            }
+        }
+
         // One live on-demand trip at a time (scheduled rides don't count).
         // Stale (long-over) rides never block a new booking — Ride::isActive().
-        $active = $patient->rides()->whereNull('scheduled_for')
+        $active = $scheduledFor ? null : $patient->rides()->whereNull('scheduled_for')
             ->whereNotIn('status', Ride::TERMINAL)->latest('requested_at')->get()->first(fn (Ride $r) => $r->isActive());
         if ($active) {
             return redirect()->route('rides.track', $active)->with('error', 'You already have a trip in progress. Cancel it first to book another.');
@@ -76,7 +87,7 @@ class WebRideController extends Controller
             $vehicle,
             (bool) Setting::get('ride_auto_assign_shuttle', true),
             $locked,
-            null,
+            $scheduledFor,
             isset($data['radius_km']) ? (float) $data['radius_km'] : ($patient->search_radius_km !== null ? (float) $patient->search_radius_km : null),
             $data['pickup_notes'] ?? null,
             $request->user()->id,
@@ -89,6 +100,10 @@ class WebRideController extends Controller
         if (app(\App\Services\Payments\RidePaymentService::class)->awaiting($ride)) {
             // Pay first (payment sheet opens on the tracking page); drivers are alerted once it is secured.
             return redirect()->to(route('rides.track', $ride).'?pay=ride:'.$ride->id)->with('success', 'Ride booked at R '.number_format((float) $ride->quoted_fare, 2).'. Complete the payment to send it to drivers.');
+        }
+
+        if ($scheduledFor) {
+            return redirect()->route('rides.track', $ride)->with('success', 'Ride scheduled for '.$scheduledFor->copy()->timezone('Africa/Johannesburg')->format('D j M, H:i').' at R '.number_format((float) $ride->quoted_fare, 2).'. We will match a driver before your pickup time.');
         }
 
         return redirect()->route('rides.track', $ride)->with('success', 'Ride confirmed at R '.number_format((float) $ride->quoted_fare, 2).'. We are matching you with a nearby driver.');

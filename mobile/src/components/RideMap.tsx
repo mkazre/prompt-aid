@@ -292,6 +292,24 @@ function buildHtml(start: [number, number], cfg: TileConfig | null) {
         if (m) { m.setLatLng(pos); return m; }
         return make(pos).addTo(map);
       }
+      // Uber-style: the car glides to its new position instead of jumping
+      // between location updates (eased over ~2.5 s; big jumps snap).
+      var glideFrame = null;
+      function glide(m, to) {
+        if (glideFrame) cancelAnimationFrame(glideFrame);
+        var from = m.getLatLng();
+        var dLat = to[0] - from.lat, dLng = to[1] - from.lng;
+        if (Math.abs(dLat) + Math.abs(dLng) > 0.05) { m.setLatLng(to); return; }
+        var start = null, dur = 2500;
+        function step(ts) {
+          if (start === null) start = ts;
+          var t = Math.min(1, (ts - start) / dur);
+          var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          m.setLatLng([from.lat + dLat * e, from.lng + dLng * e]);
+          glideFrame = t < 1 ? requestAnimationFrame(step) : null;
+        }
+        glideFrame = requestAnimationFrame(step);
+      }
       function setLine(l, pts, style) {
         if (l) map.removeLayer(l);
         return pts ? L.polyline(pts, style).addTo(map) : null;
@@ -310,7 +328,7 @@ function buildHtml(start: [number, number], cfg: TileConfig | null) {
           else if (lastDriver && !same(lastDriver, dpos)) bearing = bearingBetween(lastDriver, dpos);
           lastDriver = dpos;
           if (!driverM) driverM = L.marker(dpos, { icon: driverIcon(bearing), zIndexOffset: 1000 }).addTo(map);
-          else { driverM.setLatLng(dpos); driverM.setIcon(driverIcon(bearing)); }
+          else { driverM.setIcon(driverIcon(bearing)); glide(driverM, dpos); }
         } else if (driverM) { map.removeLayer(driverM); driverM = null; lastDriver = null; }
 
         var upos = s.showUser ? s.user : null;

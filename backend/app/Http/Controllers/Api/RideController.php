@@ -326,6 +326,8 @@ class RideController extends Controller
         $data = $request->validate([
             'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'comment' => ['nullable', 'string', 'max:1000'],
+            'tags' => ['nullable', 'array', 'max:8'],
+            'tags.*' => ['string', \Illuminate\Validation\Rule::in(array_merge(\App\Models\RideReview::PRAISE_TAGS, \App\Models\RideReview::ISSUE_TAGS))],
         ]);
 
         if (! $request->user()->patientProfile || $ride->patient_profile_id !== $request->user()->patientProfile->id) {
@@ -341,6 +343,9 @@ class RideController extends Controller
 
         try {
             $review = $this->dispatch->rateByPatient($ride, (int) $data['rating'], $data['comment'] ?? null);
+            if (array_key_exists('tags', $data)) {
+                $review->forceFill(['tags' => array_values(array_unique((array) $data['tags'])) ?: null])->save();
+            }
         } catch (RideActionException $e) {
             return response()->json(['message' => $e->getMessage()], $e->status);
         }

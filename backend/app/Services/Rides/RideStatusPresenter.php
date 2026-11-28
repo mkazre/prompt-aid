@@ -78,7 +78,12 @@ class RideStatusPresenter
             'at' => $ride->cancelled_at?->toIso8601String(),
         ] : null;
         $data['can_cancel'] = in_array($ride->status, [Ride::STATUS_REQUESTED, Ride::STATUS_ACCEPTED, Ride::STATUS_DRIVER_ENROUTE, Ride::STATUS_ARRIVED], true);
-        $data['rating'] = $ride->status === Ride::STATUS_COMPLETED ? ($ride->review ? ['rating' => (int) $ride->review->rating, 'comment' => $ride->review->comment] : false) : null;
+        $data['rating'] = $ride->status === Ride::STATUS_COMPLETED ? ($ride->review ? ['rating' => (int) $ride->review->rating, 'comment' => $ride->review->comment, 'tags' => $ride->review->tags ?? []] : false) : null;
+        // Chips the rating form offers (compliments for 4–5 stars, issues for 1–3).
+        $data['rating_tags'] = $ride->status === Ride::STATUS_COMPLETED ? ['praise' => \App\Models\RideReview::PRAISE_TAGS, 'issue' => \App\Models\RideReview::ISSUE_TAGS] : null;
+        // Trip facts for "Ride again" / "Get help" (the patient's own trip).
+        $data['created_at'] = $ride->created_at?->toIso8601String();
+        $data['completed_at'] = $ride->completed_at?->toIso8601String();
         // Trip audio recording notice: recording_active (bool) + recorded_by (['patient'|'driver', ...]).
         $data += app(\App\Services\Safety\RideRecordingService::class)->liveStatus($ride);
 

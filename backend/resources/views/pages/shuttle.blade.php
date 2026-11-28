@@ -28,6 +28,38 @@
           <input type="hidden" name="dropoff_lat" value="{{ old('dropoff_lat', $dropoff_lat ?? '') }}">
           <input type="hidden" name="dropoff_lng" value="{{ old('dropoff_lng', $dropoff_lng ?? '') }}">
           @error('dropoff_address')<div style="color:var(--pa-signal);font-size:12px;margin-top:6px">{{ $message }}</div>@enderror
+          @php
+            // "Where to?" chips: next appointment, saved places, my practices / pharmacy, recent places.
+            $shSuggest = [];
+            try {
+                if (auth()->check() && auth()->user()->patientProfile && \Illuminate\Support\Facades\Schema::hasTable('saved_places')) {
+                    $shSuggest = array_slice(app(\App\Services\Rides\RideSuggestions::class)->for(auth()->user()), 0, 8);
+                }
+            } catch (\Throwable $e) {
+                $shSuggest = [];
+            }
+          @endphp
+          @if (! empty($shSuggest))
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px" aria-label="Suggested places">
+              @foreach ($shSuggest as $sg)
+                <button type="button" class="pa-btn-ghost pa-btn-sm" style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+                  title="{{ $sg['address'] }}"
+                  data-sh-to="{{ $sg['address'] }}" data-sh-lat="{{ $sg['lat'] }}" data-sh-lng="{{ $sg['lng'] }}">
+                  {{ $sg['type'] === 'appointment' ? '📅 ' : ($sg['type'] === 'saved' ? ($sg['kind'] === 'home' ? '🏠 ' : ($sg['kind'] === 'work' ? '💼 ' : '⭐ ')) : ($sg['type'] === 'recent' ? '🕘 ' : '')) }}{{ $sg['label'] }}
+                </button>
+              @endforeach
+            </div>
+            <script>
+              document.querySelectorAll('[data-sh-to]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                  var f = b.closest('form');
+                  f.querySelector('[name=dropoff_address]').value = b.getAttribute('data-sh-to');
+                  f.querySelector('[name=dropoff_lat]').value = b.getAttribute('data-sh-lat');
+                  f.querySelector('[name=dropoff_lng]').value = b.getAttribute('data-sh-lng');
+                });
+              });
+            </script>
+          @endif
         </div>
         @if ($errors->any() && ! $errors->has('pickup_address') && ! $errors->has('dropoff_address'))
           <div style="color:var(--pa-signal);font-size:12px;margin-bottom:10px">{{ $errors->first() }}</div>
@@ -104,6 +136,20 @@
                   <option value="{{ $km }}" @selected($km === $shRadius)>{{ $km }} km</option>
                 @endforeach
               </select>
+            </div>
+            @php
+              $shMinLater = now('Africa/Johannesburg')->addMinutes(20)->format('Y-m-d\TH:i');
+              $shMaxLater = now('Africa/Johannesburg')->addDays(60)->format('Y-m-d\TH:i');
+            @endphp
+            <div class="pa-label" style="margin:0 0 6px">When</div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;margin:0 0 10px;font-size:14px">
+              <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="when" value="now" checked onchange="document.getElementById('confirm-later').style.display='none'"> Now</label>
+              <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="when" value="later" onchange="document.getElementById('confirm-later').style.display='block'"> Schedule for later</label>
+            </div>
+            <div id="confirm-later" style="display:none;margin:0 0 10px">
+              <label class="pa-label" for="confirm-scheduled">Pickup date &amp; time</label>
+              <input class="pa-field" type="datetime-local" name="scheduled_for" id="confirm-scheduled" min="{{ $shMinLater }}" max="{{ $shMaxLater }}" value="{{ $shMinLater }}" style="max-width:260px">
+              <div class="pa-sh-sub" style="margin-top:4px">The fare shown is held for this booking. We match a driver before the pickup time.</div>
             </div>
             <label class="pa-label" for="confirm-notes">Note for the driver (optional)</label>
             <input class="pa-field" type="text" name="pickup_notes" id="confirm-notes" maxlength="500" placeholder="e.g. Gate 2, I use a walker" style="margin-bottom:10px">

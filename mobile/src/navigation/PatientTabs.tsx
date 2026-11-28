@@ -36,6 +36,7 @@ import MedicationsScreen from '../screens/patient/health/MedicationsScreen';
 import VitalsScreen from '../screens/patient/health/VitalsScreen';
 import MedicalIdScreen from '../screens/patient/health/MedicalIdScreen';
 import RescheduleScreen from '../screens/patient/health/RescheduleScreen';
+import SavedPlacesScreen from '../screens/patient/SavedPlacesScreen';
 import { pa, paFonts } from '../theme';
 import { tabBarScreenOptions, tabIcon } from './tabBarTheme';
 import { featureOn, useSiteContent } from '../services/siteContent';
@@ -108,6 +109,7 @@ function RecordStackNavigator() {
       <RecordStack.Screen name="RecordHome" component={RecordScreen} options={{ headerShown: false }} />
       <RecordStack.Screen name="Appointments" component={AppointmentsScreen} options={{ title: 'Appointments' }} />
       <RecordStack.Screen name="Reschedule" component={RescheduleScreen} options={{ title: 'Reschedule' }} />
+      <RecordStack.Screen name="SavedPlaces" component={SavedPlacesScreen} options={{ title: 'Saved places' }} />
       <RecordStack.Screen name="MyDoctors" component={MyDoctorsScreen} options={{ title: 'My doctors' }} />
       <RecordStack.Screen name="FamilyMembers" component={FamilyMembersScreen} options={{ title: 'Family members' }} />
       <RecordStack.Screen name="Medications" component={MedicationsScreen} options={{ title: 'Medications' }} />

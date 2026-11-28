@@ -127,6 +127,11 @@ export default function RecordScreen({ navigation }: any) {
         onPress={() => navigation.navigate('LabResults')}
       />
       <PaRow
+        title="Saved places"
+        subtitle="Home, Work and places for quick shuttle booking"
+        onPress={() => navigation.navigate('SavedPlaces')}
+      />
+      <PaRow
         title="Prescriptions & orders"
         subtitle={outstandingLabel}
         right={<PaBadge tone="wait" label="Order" />}

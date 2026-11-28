@@ -35,6 +35,10 @@
             @endif
             @if ($ride->isActive())
               <a class="pa-btn-ghost pa-btn-sm" href="{{ route('rides.track', $ride) }}">Track</a>
+            @elseif (in_array($ride->status, ['completed', 'cancelled'], true))
+              {{-- Same trip again, or the way back, pre-filled on the shuttle form. --}}
+              <a class="pa-btn-ghost pa-btn-sm" href="{{ route('shuttle', ['from' => $ride->pickup_address, 'from_lat' => $ride->pickup_lat, 'from_lng' => $ride->pickup_lng, 'to' => $ride->dropoff_address, 'to_lat' => $ride->dropoff_lat, 'to_lng' => $ride->dropoff_lng]) }}#request">Ride again</a>
+              <a class="pa-btn-ghost pa-btn-sm" href="{{ route('shuttle', ['from' => $ride->dropoff_address, 'from_lat' => $ride->dropoff_lat, 'from_lng' => $ride->dropoff_lng, 'to' => $ride->pickup_address, 'to_lat' => $ride->pickup_lat, 'to_lng' => $ride->pickup_lng]) }}#request">Return trip</a>
             @endif
           </td>
         </tr>
@@ -43,6 +47,61 @@
       @endforelse
     </tbody>
   </table></div>
+
+  @php
+    $savedPlaces = \Illuminate\Support\Facades\Schema::hasTable('saved_places')
+        ? \App\Models\SavedPlace::query()->where('user_id', auth()->id())->orderByRaw("CASE kind WHEN 'home' THEN 0 WHEN 'work' THEN 1 ELSE 2 END")->orderBy('label')->get()
+        : collect();
+  @endphp
+  <section class="pa-card" style="margin-top:24px" id="saved-places">
+    <div class="pa-spread" style="margin-bottom:12px">
+      <div><h2 style="font-size:20px;margin:0">Saved places</h2><p class="pa-muted" style="margin:4px 0 0;font-size:13px">Home, Work and places you go often show first when you book a shuttle (website and app).</p></div>
+    </div>
+    @if ($savedPlaces->isNotEmpty())
+      <div class="pa-tablewrap" style="margin-bottom:14px"><table class="pa-table">
+        <tbody>
+          @foreach ($savedPlaces as $place)
+            <tr>
+              <td><div class="t-main">{{ $place->label }}</div><div class="t-sub">{{ ucfirst($place->kind) }}</div></td>
+              <td>{{ $place->address }}</td>
+              <td class="t-right">
+                <a class="pa-btn-ghost pa-btn-sm" href="{{ route('shuttle', ['to' => $place->address, 'to_lat' => $place->lat, 'to_lng' => $place->lng]) }}#request">Go here</a>
+                <form method="POST" action="{{ route('account.saved-places.destroy', $place->id) }}" style="display:inline" onsubmit="return confirm('Remove this place?');">
+                  @csrf @method('DELETE')
+                  <button class="pa-btn-ghost pa-btn-sm" type="submit">Remove</button>
+                </form>
+              </td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table></div>
+    @endif
+    <form method="POST" action="{{ route('account.saved-places.store') }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end">
+      @csrf
+      <div>
+        <label class="pa-label" for="sp-kind">Type</label>
+        <select class="pa-field" name="kind" id="sp-kind">
+          <option value="home">Home</option>
+          <option value="work">Work</option>
+          <option value="custom" selected>Other place</option>
+        </select>
+      </div>
+      <div>
+        <label class="pa-label" for="sp-label">Name (optional)</label>
+        <input class="pa-field" name="label" id="sp-label" maxlength="60" placeholder="e.g. Dialysis centre">
+      </div>
+      <div style="grid-column:span 2;min-width:0">
+        <label class="pa-label" for="sp-address">Address</label>
+        <input class="pa-field" name="place_address" id="sp-address" required maxlength="255" placeholder="Start typing the address" data-pa-address-autocomplete>
+        <input type="hidden" name="place_lat"><input type="hidden" name="place_lng">
+      </div>
+      <div><button class="pa-btn" type="submit">Save place</button></div>
+    </form>
+    @if ($errors->has('place_lat') || $errors->has('place_address'))
+      <div style="color:var(--pa-signal);font-size:12px;margin-top:6px">{{ $errors->first('place_lat') ?: $errors->first('place_address') }}</div>
+    @endif
+  </section>
+
   @include('payments.plan-offer', ['scope' => 'shuttle_pass', 'heading' => 'Regular trips (e.g. dialysis)? Get a shuttle pass'])
 </div>
 </div>

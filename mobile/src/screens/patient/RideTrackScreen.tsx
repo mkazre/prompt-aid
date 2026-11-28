@@ -1,5 +1,6 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import * as Location from 'expo-location';
 import { api, apiErrorMessage } from '../../api/client';
@@ -41,8 +42,14 @@ interface LiveRide {
   fare?: { quoted: number | null; final: number | null };
   trip_pin?: string | null;
   share_url?: string | null;
-  rating?: { rating: number; comment: string | null } | false | null;
+  rating?: { rating: number; comment: string | null; tags?: string[] } | false | null;
+  rating_tags?: { praise: string[]; issue: string[] } | null;
   cancellation?: { reason: string | null; fee: number } | null;
+  /** Driver has arrived: free waiting minutes, then a per-minute fee. */
+  waiting?: { arrived_at: string; free_wait_min: number; rate_per_min: number } | null;
+  created_at?: string | null;
+  completed_at?: string | null;
+  server_time?: string;
   poll_ms: number;
 }
 
@@ -68,6 +75,9 @@ export default function RideTrackScreen({ route: navRoute, navigation }: any) {
   const [tripRoute, setTripRoute] = useState<Point[] | null>(null);
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
+  const [now, setNow] = useState(Date.now());
+  const clockSkew = useRef(0); // server time minus phone time, for the waiting countdown
   const [busy, setBusy] = useState(false);
   const keys = useRef<{ rk: string | null; tk: string | null }>({ rk: null, tk: null });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -81,6 +91,7 @@ export default function RideTrackScreen({ route: navRoute, navigation }: any) {
       if (!live.route?.key) setActiveRoute(null);
       if (live.trip_route?.points) setTripRoute(live.trip_route.points);
       keys.current = { rk: live.route?.key ?? null, tk: live.trip_route?.key ?? null };
+      if (live.server_time) clockSkew.current = Date.parse(live.server_time) - Date.now();
       setRide(live);
       if (live.poll_ms > 0) {
         timer.current = setTimeout(poll, Math.max(3000, live.poll_ms));
@@ -157,11 +168,48 @@ export default function RideTrackScreen({ route: navRoute, navigation }: any) {
     ]);
   }
 
+  // Waiting countdown ticks every second while the driver waits at the pickup.
+  const waiting = ride?.waiting ?? null;
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [!!waiting]);
+
+  function toggleTag(t: string) {
+    setTags((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
+  }
+
+  function rideAgain(reverse: boolean) {
+    if (!ride) return;
+    const [a, b] = reverse ? [ride.dropoff, ride.pickup] : [ride.pickup, ride.dropoff];
+    navigation.navigate('ShuttleRequest', {
+      from: a.address ?? '', fromLat: a.lat, fromLng: a.lng,
+      to: b.address ?? '', toLat: b.lat, toLng: b.lng,
+      vehicle: ride.vehicle_type,
+    });
+  }
+
+  function getHelp(issue: 'help' | 'lost_item') {
+    if (!ride) return;
+    const when = ride.created_at ? new Date(ride.created_at).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+    // SupportNew lives on the signed-in root stack; navigate() bubbles up to it.
+    navigation.navigate('SupportNew', {
+      rideId: ride.id,
+      rideIssue: issue,
+      category: 'shuttle',
+      subject: issue === 'lost_item' ? `Lost item - trip ${ride.ride_ref}` : `Help with trip ${ride.ride_ref}`,
+      message: issue === 'lost_item' ? `I think I left something in the vehicle on my trip${when ? ` on ${when}` : ''}. The item is: ` : 'What went wrong: ',
+    });
+  }
+
   async function rate() {
     if (!stars) return;
     setBusy(true);
     try {
-      await api.post(`/rides/${rideId}/review`, { rating: stars, comment: comment || undefined });
+      const allowed = (stars >= 4 ? ride?.rating_tags?.praise : ride?.rating_tags?.issue) ?? [];
+      const chosen = tags.filter((t) => allowed.includes(t));
+      await api.post(`/rides/${rideId}/review`, { rating: stars, comment: comment || undefined, ...(chosen.length ? { tags: chosen } : {}) });
       poll();
     } catch (e) {
       Alert.alert('Could not save rating', apiErrorMessage(e));
@@ -170,7 +218,7 @@ export default function RideTrackScreen({ route: navRoute, navigation }: any) {
     }
   }
 
-  if (!ride) return <View style={styles.container} />;
+  if (!ride) return <TrackSkeleton />;
 
   const d = ride.driver;
   const colour = STATUS_COLOURS[ride.status] ?? pa.ink;
@@ -208,6 +256,7 @@ export default function RideTrackScreen({ route: navRoute, navigation }: any) {
           <Text style={styles.statusSub}>This request has closed. You were not charged.</Text>
         ) : null}
         {d && d.lat == null && ride.is_active ? <Text style={styles.statusSub}>Waiting for the driver's location…</Text> : null}
+        {waiting ? <WaitingClock waiting={waiting} now={now + clockSkew.current} /> : null}
       </View>
 
       <View style={styles.sheet}>
@@ -219,12 +268,18 @@ export default function RideTrackScreen({ route: navRoute, navigation }: any) {
         ) : null}
 
         <View style={styles.driverRow}>
-          <PaAvatar name={d?.name ?? '?'} size={50} />
+          {d?.photo_url ? <Image source={{ uri: d.photo_url }} style={styles.photo} /> : <PaAvatar name={d?.name ?? '?'} size={56} />}
           <View style={{ flex: 1 }}>
             <Text style={styles.driverName}>{d?.name ?? 'Matching you with a driver…'}</Text>
-            {d ? <Text style={styles.driverMeta}>{[d.vehicle, d.plate].filter(Boolean).join(' · ')}</Text> : null}
+            {d?.vehicle ? <Text style={styles.driverMeta}>{d.vehicle}</Text> : null}
+            {d?.rating ? <Text style={styles.driverMeta}>★ {Number(d.rating).toFixed(1)}</Text> : null}
           </View>
-          {d?.rating ? <Text style={styles.rating}>★ {Number(d.rating).toFixed(1)}</Text> : null}
+          {/* The plate is what you look for on the street, so make it big. */}
+          {d?.plate ? (
+            <View style={styles.plate} accessibilityLabel={`Number plate ${d.plate}`}>
+              <Text style={styles.plateText}>{d.plate}</Text>
+            </View>
+          ) : null}
         </View>
 
         <View style={styles.actions}>
@@ -258,24 +313,109 @@ export default function RideTrackScreen({ route: navRoute, navigation }: any) {
             <Text style={styles.rateTitle}>How was your trip?</Text>
             <View style={{ flexDirection: 'row', gap: 6, marginBottom: 10 }}>
               {[1, 2, 3, 4, 5].map((n) => (
-                <Pressable key={n} onPress={() => setStars(n)}><Text style={{ fontSize: 30, color: n <= stars ? pa.beacon : pa.line }}>★</Text></Pressable>
+                <Pressable key={n} onPress={() => setStars(n)} hitSlop={6}><Text style={{ fontSize: 34, color: n <= stars ? pa.beacon : pa.line }}>★</Text></Pressable>
               ))}
             </View>
+            {stars && ride.rating_tags ? (
+              <>
+                <Text style={styles.chipsTitle}>{stars >= 4 ? 'What went well?' : 'What went wrong?'}</Text>
+                <View style={styles.chips}>
+                  {(stars >= 4 ? ride.rating_tags.praise : ride.rating_tags.issue).map((t) => (
+                    <Pressable key={t} onPress={() => toggleTag(t)} style={[styles.chip, tags.includes(t) && styles.chipOn]}>
+                      <Text style={[styles.chipText, tags.includes(t) && { color: '#fff' }]}>{t}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </>
+            ) : null}
             <TextInput value={comment} onChangeText={setComment} placeholder="Anything to add? (optional)" style={styles.input} multiline />
             <PaButton title="Submit rating" onPress={rate} loading={busy} disabled={!stars} />
           </View>
         ) : null}
 
-        {ride.status === 'completed' ? (
-          <PaButton title="Book another shuttle" variant="ghost" onPress={() => navigation.navigate('ShuttleRequest')} style={{ marginTop: 12 }} />
+        {ride.status === 'completed' && ride.rating && ride.rating.tags?.length ? (
+          <Text style={styles.ratedTags}>You said: {ride.rating.tags.join(' · ')}</Text>
+        ) : null}
+
+        {!ride.is_active && (ride.status === 'completed' || ride.status === 'cancelled' || ride.is_expired) ? (
+          <>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
+              <PaButton title="Ride again" onPress={() => rideAgain(false)} style={{ flex: 1 }} />
+              <PaButton title="Return trip" variant="ghost" onPress={() => rideAgain(true)} style={{ flex: 1 }} />
+            </View>
+            <View style={styles.helpBox}>
+              <Pressable style={styles.helpRow} onPress={() => getHelp('help')}>
+                <Feather name="help-circle" size={18} color={pa.ink} />
+                <Text style={styles.helpText}>Get help with this trip</Text>
+                <Feather name="chevron-right" size={16} color={pa.muted} />
+              </Pressable>
+              {ride.status === 'completed' ? (
+                <Pressable style={[styles.helpRow, { borderTopWidth: 1, borderTopColor: pa.lineSoft }]} onPress={() => getHelp('lost_item')}>
+                  <Feather name="briefcase" size={18} color={pa.ink} />
+                  <Text style={styles.helpText}>I left something in the vehicle</Text>
+                  <Feather name="chevron-right" size={16} color={pa.muted} />
+                </Pressable>
+              ) : null}
+            </View>
+          </>
         ) : null}
       </View>
     </ScrollView>
   );
 }
 
+/** Driver waiting at the pickup: free minutes left, then the waiting fee. */
+function WaitingClock({ waiting, now }: { waiting: NonNullable<LiveRide['waiting']>; now: number }) {
+  const freeUntil = Date.parse(waiting.arrived_at) + Math.max(0, waiting.free_wait_min) * 60000;
+  const left = Math.round((freeUntil - now) / 1000);
+  if (left > 0) {
+    const m = Math.floor(left / 60);
+    const s = String(left % 60).padStart(2, '0');
+    return <Text style={styles.waitText}>⏱ Driver is waiting · {m}:{s} free waiting left</Text>;
+  }
+  return (
+    <Text style={styles.waitText}>
+      ⏱ Free waiting is over{waiting.rate_per_min > 0 ? ` · R ${Number(waiting.rate_per_min).toFixed(2)}/min waiting fee applies` : ''}
+    </Text>
+  );
+}
+
+/** Grey outline of the screen while the trip loads (instead of a blank page). */
+function TrackSkeleton() {
+  return (
+    <View style={styles.container}>
+      <View style={{ height: 300, backgroundColor: pa.lineSoft }} />
+      <View style={{ padding: 16, gap: 12 }}>
+        <View style={[styles.skel, { height: 56, marginTop: -20 }]} />
+        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+          <View style={[styles.skel, { width: 56, height: 56, borderRadius: 28 }]} />
+          <View style={{ flex: 1, gap: 8 }}>
+            <View style={[styles.skel, { height: 14, width: '60%' }]} />
+            <View style={[styles.skel, { height: 12, width: '40%' }]} />
+          </View>
+        </View>
+        <View style={[styles.skel, { height: 90 }]} />
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: pa.paper },
+  skel: { backgroundColor: pa.lineSoft, borderRadius: 10 },
+  photo: { width: 56, height: 56, borderRadius: 28, backgroundColor: pa.lineSoft },
+  plate: { borderWidth: 2, borderColor: pa.ink, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: '#FFF8D6' },
+  plateText: { fontFamily: paFonts.black, fontSize: 17, letterSpacing: 1.5, color: pa.ink },
+  waitText: { fontFamily: paFonts.bold, fontSize: 13, color: '#fff', marginTop: 6 },
+  chipsTitle: { fontFamily: paFonts.bold, fontSize: 13, color: pa.ink, marginBottom: 6 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
+  chip: { borderWidth: 1, borderColor: pa.line, backgroundColor: pa.paper, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  chipOn: { backgroundColor: pa.ink, borderColor: pa.ink },
+  chipText: { fontFamily: paFonts.bold, fontSize: 12, color: pa.ink },
+  ratedTags: { fontFamily: paFonts.regular, fontSize: 12, color: pa.muted, marginTop: 8 },
+  helpBox: { borderWidth: 1, borderColor: pa.line, backgroundColor: pa.surface, borderRadius: 12, marginTop: 14 },
+  helpRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 },
+  helpText: { flex: 1, fontFamily: paFonts.bold, fontSize: 14, color: pa.ink },
   statusBanner: { marginHorizontal: 16, marginTop: -24, borderRadius: 14, padding: 14 },
   statusText: { fontFamily: paFonts.black, fontSize: 17, color: '#fff' },
   statusSub: { fontFamily: paFonts.regular, fontSize: 13, color: 'rgba(255,255,255,0.9)', marginTop: 3 },

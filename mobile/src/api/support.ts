@@ -108,8 +108,15 @@ function withFile(fields: Record<string, string>, file?: PickedFile | null) {
   return form;
 }
 
-export async function createTicket(input: { subject: string; category: string; message: string }, file?: PickedFile | null): Promise<SupportTicket> {
-  const { data } = await api.post('/support/tickets', withFile(input, file), { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 });
+export async function createTicket(
+  input: { subject: string; category: string; message: string; ride_id?: string; ride_issue?: 'help' | 'lost_item' },
+  file?: PickedFile | null,
+): Promise<SupportTicket> {
+  const fields: Record<string, string> = { subject: input.subject, category: input.category, message: input.message };
+  // Opened from a shuttle trip: the server adds the trip details (and tells the driver about a lost item).
+  if (input.ride_id) fields.ride_id = input.ride_id;
+  if (input.ride_issue) fields.ride_issue = input.ride_issue;
+  const { data } = await api.post('/support/tickets', withFile(fields, file), { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 });
   return data.data;
 }
 

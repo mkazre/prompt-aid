@@ -143,6 +143,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/record', [AccountRecordController::class, 'index'])->name('record');
         Route::get('/orders', [AccountOrdersController::class, 'index'])->name('orders');
         Route::get('/rides', [AccountRidesController::class, 'index'])->name('rides');
+        Route::post('/saved-places', [\App\Http\Controllers\Account\SavedPlacesController::class, 'store'])->middleware('throttle:30,1')->name('saved-places.store');
+        Route::delete('/saved-places/{id}', [\App\Http\Controllers\Account\SavedPlacesController::class, 'destroy'])->whereNumber('id')->middleware('throttle:30,1')->name('saved-places.destroy');
         Route::get('/invoices', [AccountInvoicesController::class, 'index'])->name('invoices');
         Route::get('/profile', [AccountProfileController::class, 'edit'])->name('profile');
         Route::post('/profile', [AccountProfileController::class, 'update'])->name('profile.update');

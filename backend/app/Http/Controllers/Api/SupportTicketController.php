@@ -46,9 +46,39 @@ class SupportTicketController extends Controller
             'category' => ['required', 'in:'.implode(',', array_keys(SupportTicket::CATEGORIES))],
             'message' => ['required', 'string', 'max:5000'],
             'attachment' => ['nullable', 'file', 'mimes:'.SupportTicketReply::ATTACHMENT_MIMES, 'max:'.SupportTicketReply::ATTACHMENT_MAX_KB],
+            // Opened from a shuttle trip ("Get help" / "I left something behind").
+            'ride_id' => ['nullable', 'integer'],
+            'ride_issue' => ['nullable', 'in:help,lost_item'],
         ]);
 
+        $ride = null;
+        if (! empty($data['ride_id'])) {
+            $patientId = $request->user()->patientProfile?->id;
+            $ride = $patientId ? \App\Models\Ride::query()->with('driver.user')->where('patient_profile_id', $patientId)->find((int) $data['ride_id']) : null;
+            abort_unless($ride, 404, 'Trip not found.');
+            // Trip facts from the server (not the client) so support sees the real trip.
+            $data['category'] = 'shuttle';
+            $data['message'] = rtrim($data['message'])."\n\n— Trip {$ride->ride_ref} · ".($ride->created_at?->timezone('Africa/Johannesburg')->format('D j M Y H:i') ?? '')
+                ."\nFrom: {$ride->pickup_address}\nTo: {$ride->dropoff_address}"
+                .($ride->driver?->user ? "\nDriver: {$ride->driver->user->name}".($ride->driver->vehicle_plate_no ? " ({$ride->driver->vehicle_plate_no})" : '') : '');
+        }
+        unset($data['ride_id'], $data['ride_issue']);
+
         $ticket = $service->open($request->user(), $data, $request->file('attachment'));
+
+        // Lost item: let the driver know straight away (support follows up on the ticket).
+        if ($ride && $request->input('ride_issue') === 'lost_item' && $ride->driver?->user) {
+            try {
+                app(\App\Contracts\NotificationDispatcherInterface::class)->push(
+                    $ride->driver->user,
+                    'Item left in your vehicle?',
+                    "A patient may have left something in your vehicle on trip {$ride->ride_ref}. Please check, and support will contact you.",
+                    ['type' => 'ride', 'data' => ['route' => 'driver_trip', 'params' => ['ride_id' => $ride->id]]],
+                );
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
 
         return response()->json(['data' => $ticket->load('replies.user')->toApiArray(true)], 201);
     }

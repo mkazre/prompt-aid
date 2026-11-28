@@ -87,9 +87,56 @@ class RideLocationService
                 'phase' => $ride->status === Ride::STATUS_IN_PROGRESS ? 'to_dropoff' : 'to_pickup',
                 'recorded_at' => now(),
             ]);
+            if (! $simulated) {
+                $this->maybeNotifyNearPickup($ride, $driver, $lat, $lng);
+            }
         }
 
         return ['accepted' => true, 'reason' => null, 'ride_id' => $ride?->id];
+    }
+
+    /**
+     * "Your driver is about 2 minutes away" — sent once per trip while the
+     * driver heads to the pickup. Cheap straight-line check first; the road
+     * ETA (cached) only when the driver is within ~2 km.
+     */
+    public const NEAR_PICKUP_MINUTES = 2;
+
+    protected function maybeNotifyNearPickup(Ride $ride, DriverProfile $driver, float $lat, float $lng): void
+    {
+        try {
+            if (! in_array($ride->status, [Ride::STATUS_ACCEPTED, Ride::STATUS_DRIVER_ENROUTE], true) || $ride->near_pickup_notified_at) {
+                return;
+            }
+            if ($ride->pickup_lat === null || RoutingService::haversineKm($lat, $lng, (float) $ride->pickup_lat, (float) $ride->pickup_lng) > 2.0) {
+                return;
+            }
+            $ride->setRelation('driver', $driver);
+            $eta = $this->driverEta($ride);
+            if (! $eta || $eta['target'] !== 'pickup' || $eta['minutes'] > self::NEAR_PICKUP_MINUTES) {
+                return;
+            }
+            // Claim the alert atomically so two location pings can't both send it.
+            $claimed = Ride::query()->whereKey($ride->id)->whereNull('near_pickup_notified_at')->update(['near_pickup_notified_at' => now()]);
+            if (! $claimed) {
+                return;
+            }
+            $ride->loadMissing('patient.user');
+            $user = $ride->patient?->user;
+            if (! $user) {
+                return;
+            }
+            $car = trim(implode(' ', array_filter([$driver->vehicle_color, $driver->vehicle_make, $driver->vehicle_model])));
+            $mins = max(1, (int) $eta['minutes']);
+            app(\App\Contracts\NotificationDispatcherInterface::class)->push(
+                $user,
+                'Your driver is almost there',
+                "About {$mins} min away".($car !== '' ? " · {$car}" : '').($driver->vehicle_plate_no ? " · {$driver->vehicle_plate_no}" : '').'. Please get ready at the pickup point.',
+                ['type' => 'ride', 'data' => ['route' => 'ride', 'params' => ['ride_id' => $ride->id], 'url' => '/rides/'.$ride->id.'/track']],
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     /**

@@ -158,6 +158,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/reviews', [ReviewController::class, 'store']);
 
         Route::get('/rides', [RideController::class, 'index']);
+        // "Where to?" suggestions + saved places (registered before /rides/{ride}).
+        Route::middleware('throttle:60,1')->get('/rides/suggestions', [\App\Http\Controllers\Api\SavedPlaceController::class, 'suggestions']);
+        Route::get('/saved-places', [\App\Http\Controllers\Api\SavedPlaceController::class, 'index']);
+        Route::middleware('throttle:30,1')->post('/saved-places', [\App\Http\Controllers\Api\SavedPlaceController::class, 'store']);
+        Route::middleware('throttle:30,1')->put('/saved-places/{id}', [\App\Http\Controllers\Api\SavedPlaceController::class, 'update'])->whereNumber('id');
+        Route::middleware('throttle:30,1')->delete('/saved-places/{id}', [\App\Http\Controllers\Api\SavedPlaceController::class, 'destroy'])->whereNumber('id');
         Route::post('/rides', [RideController::class, 'store']);
         Route::post('/rides/{ride}/review', [RideController::class, 'review']);
         Route::post('/rides/{ride}/return', [RideController::class, 'requestReturn']);

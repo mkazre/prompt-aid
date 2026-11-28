@@ -89,6 +89,7 @@ class Ride extends Model
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
             'scheduled_for' => 'datetime',
+            'near_pickup_notified_at' => 'datetime',
             'is_return' => 'boolean',
             'wait_and_return' => 'boolean',
             'dispatch_started_at' => 'datetime',

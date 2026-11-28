@@ -17,12 +17,16 @@ const FALLBACK_CATEGORIES = [
 ];
 
 /** Open a new help & support ticket: subject, category, message, optional attachment. */
-export default function SupportNewScreen() {
+export default function SupportNewScreen({ route }: any) {
   const navigation = useNavigation<any>();
+  // Opened from a shuttle trip ("Get help" / "I left something behind"): pre-filled and linked to the trip.
+  const p = route?.params ?? {};
+  const rideId: number | undefined = p.rideId;
+  const rideIssue: 'help' | 'lost_item' | undefined = p.rideIssue;
   const [categories, setCategories] = useState(FALLBACK_CATEGORIES);
-  const [category, setCategory] = useState('booking');
-  const [subject, setSubject] = useState('');
-  const [message, setMessage] = useState('');
+  const [category, setCategory] = useState<string>(p.category ?? 'booking');
+  const [subject, setSubject] = useState<string>(p.subject ?? '');
+  const [message, setMessage] = useState<string>(p.message ?? '');
   const [file, setFile] = useState<PickedFile | null>(null);
   const [sending, setSending] = useState(false);
 
@@ -49,7 +53,10 @@ export default function SupportNewScreen() {
     }
     setSending(true);
     try {
-      const t = await createTicket({ subject: subject.trim(), category, message: message.trim() }, file);
+      const t = await createTicket(
+        { subject: subject.trim(), category, message: message.trim(), ...(rideId ? { ride_id: String(rideId), ride_issue: rideIssue ?? 'help' } : {}) },
+        file,
+      );
       navigation.replace('SupportThread', { ticketId: t.id });
     } catch (e) {
       Alert.alert('Could not send', apiErrorMessage(e));
