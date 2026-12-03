@@ -34,6 +34,21 @@ const SERVICES: Service[] = [
     go: (tabs) => tabs.navigate('Care', { screen: 'FindCare', params: { group: 'all' } }),
   },
   {
+    key: 'transport',
+    title: 'Patient Transportation',
+    text: 'Arrange a shuttle to and from your care.',
+    image: require('../../../assets/home/transport.jpg'),
+    feature: 'shuttle',
+    go: (tabs) => tabs.navigate('Rides', { screen: 'ShuttleRequest' }),
+  },
+  {
+    key: 'clinics',
+    title: 'Clinics & Healthcare Facilities',
+    text: 'Discover healthcare facilities near you.',
+    image: require('../../../assets/home/clinics.jpg'),
+    go: (tabs) => tabs.navigate('Care', { screen: 'Clinics' }),
+  },
+  {
     key: 'pharmacy',
     title: 'Pharmacy Services',
     text: 'Order medicine and send your scripts to a pharmacy.',
@@ -56,21 +71,6 @@ const SERVICES: Service[] = [
     image: require('../../../assets/home/radiology.jpg'),
     feature: 'labs',
     go: (tabs) => tabs.navigate('Care', { screen: 'FindCare', params: { group: 'radiology' } }),
-  },
-  {
-    key: 'clinics',
-    title: 'Clinics & Healthcare Facilities',
-    text: 'Discover healthcare facilities near you.',
-    image: require('../../../assets/home/clinics.jpg'),
-    go: (tabs) => tabs.navigate('Care', { screen: 'Clinics' }),
-  },
-  {
-    key: 'transport',
-    title: 'Patient Transportation',
-    text: 'Arrange a shuttle to and from your care.',
-    image: require('../../../assets/home/transport.jpg'),
-    feature: 'shuttle',
-    go: (tabs) => tabs.navigate('Rides', { screen: 'ShuttleRequest' }),
   },
 ];
 
