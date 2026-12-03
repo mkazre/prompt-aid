@@ -55,6 +55,9 @@ class DispatchSettings
         'dispatch_ride_searching_expiry_minutes' => '15',
         'dispatch_ride_scheduled_grace_minutes' => '60',
         'dispatch_ride_active_stale_hours' => '6',
+        // Trips (with or without a driver) that never started this long after the
+        // pickup time (scheduled time, else when it was requested) are cancelled.
+        'dispatch_ride_not_started_minutes' => '120',
         'dispatch_appt_autoclose_hours' => '24',
         'dispatch_appt_autoclose_status' => 'completed',
         'dispatch_order_pending_payment_hours' => '0',

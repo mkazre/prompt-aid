@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from '../screens/patient/HomeScreen';
 import FindCareScreen from '../screens/patient/FindCareScreen';
 import DoctorDetailScreen from '../screens/patient/DoctorDetailScreen';
+import ClinicsScreen from '../screens/patient/ClinicsScreen';
 import AppointmentsScreen from '../screens/patient/AppointmentsScreen';
 import ShuttleRequestScreen from '../screens/patient/ShuttleRequestScreen';
 import RideTrackScreen from '../screens/patient/RideTrackScreen';
@@ -76,6 +77,7 @@ function CareStackNavigator() {
     <CareStack.Navigator screenOptions={stackHeaderOptions}>
       <CareStack.Screen name="FindCare" component={FindCareScreen} options={{ headerShown: false }} />
       <CareStack.Screen name="DoctorDetail" component={DoctorDetailScreen} options={{ title: 'Book appointment' }} />
+      <CareStack.Screen name="Clinics" component={ClinicsScreen} options={{ title: 'Clinics & facilities' }} />
       <CareStack.Screen name="Search" component={SearchScreen} options={{ headerShown: false, animation: 'fade' }} />
     </CareStack.Navigator>
   );

@@ -211,6 +211,15 @@ class Ride extends Model
         $settings = \App\Support\DispatchSettings::class;
         $now = now();
 
+        // Never started: still not in progress long after the pickup time.
+        if ($this->status !== self::STATUS_IN_PROGRESS) {
+            $notStarted = $settings::int('dispatch_ride_not_started_minutes');
+            $pickup = $this->scheduled_for ?? $this->requested_at ?? $this->created_at;
+            if ($notStarted > 0 && $pickup && $pickup->lt($now->copy()->subMinutes($notStarted))) {
+                return true;
+            }
+        }
+
         if ($this->status === self::STATUS_REQUESTED) {
             if ($this->scheduled_for) {
                 $grace = max(15, $settings::int('dispatch_ride_scheduled_grace_minutes'));

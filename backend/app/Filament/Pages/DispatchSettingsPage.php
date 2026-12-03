@@ -115,6 +115,8 @@ class DispatchSettingsPage extends Page
                             $num('dispatch_ride_searching_expiry_minutes', 'Shuttle: close unanswered requests after (min)', 0, 1440),
                             $num('dispatch_ride_scheduled_grace_minutes', 'Shuttle: close scheduled rides this long after pickup time with no driver (min)', 15, 1440),
                             $num('dispatch_ride_active_stale_hours', 'Shuttle: close trips with no driver activity for (hours)', 0, 72),
+                            $num('dispatch_ride_not_started_minutes', 'Shuttle: cancel trips not started this long after the pickup time (min, 0 = off)', 0, 2880)
+                                ->helperText('Covers trips a driver accepted but never started. Pickup time = the scheduled time, or when the trip was requested.'),
                             $num('dispatch_appt_autoclose_hours', 'Appointments: close this long after the end time (hours)', 0, 168),
                             Select::make('dispatch_appt_autoclose_status')->label('…confirmed appointments become')->options(['completed' => 'Completed', 'no_show' => 'No-show'])->required(),
                             $num('dispatch_doctor_now_matched_hours', 'See-a-doctor-now: complete matched consults after (hours)', 0, 72),

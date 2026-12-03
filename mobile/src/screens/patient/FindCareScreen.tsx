@@ -10,7 +10,7 @@ import { pa, paFonts, paRadius } from '../../theme';
 import WidgetHost from '../../widgets/WidgetHost';
 import { TriagePromptModal } from '../../components/pa/triage-extras';
 import { PaLiveStatus, navigateForEmergencyAction, openEmergencyLevel } from '../../components/pa/care-extras';
-import { CareTab, featureOn, useSiteContent } from '../../services/siteContent';
+import { CareTab, STATUS_COLOURS, featureOn, useSiteContent } from '../../services/siteContent';
 
 type Group = CareTab | 'video' | 'all';
 const DOCTOR_GROUPS: Group[] = ['all', 'gp', 'dentists', 'specialists', 'video'];
@@ -45,6 +45,12 @@ export default function FindCareScreen({ navigation, route }: any) {
   const [scaleOpen, setScaleOpen] = useState(false);
   const isDoctors = DOCTOR_GROUPS.includes(group);
   const [refreshKey, setRefreshKey] = useState(0);
+  // Top-rated providers (moved here from the home page).
+  const [topServices, setTopServices] = useState<{ kind: string; group: string; id: number; name: string; rating_avg: number; rating_count: number }[]>([]);
+  useEffect(() => {
+    api.get('/top-rated').then(({ data }) => setTopServices(data.services ?? [])).catch(() => undefined);
+  }, [refreshKey]);
+  const visibleTop = topServices.filter((sv) => (sv.group === 'pharmacy' ? featureOn(content, 'shop') : ['radiology', 'laboratories'].includes(sv.group) ? featureOn(content, 'labs') : true));
   const scrollRef = useRef<ScrollView>(null);
   const listY = useRef(0);
 
@@ -143,6 +149,35 @@ export default function FindCareScreen({ navigation, route }: any) {
             <Text style={styles.seeNowBtnText}>{content.care.see_now_button}</Text>
           </Pressable>
         </View>
+
+        {/* Practitioner status colours (moved here from the home page). */}
+        {content.home.status_note ? (
+          <View style={styles.statusNote}>
+            <View style={{ flexDirection: 'row', gap: 5, marginBottom: 6 }}>
+              {(['green', 'orange', 'red'] as const).map((c) => <View key={c} style={[styles.statusDot, { backgroundColor: STATUS_COLOURS[c].fg }]} />)}
+            </View>
+            <Text style={styles.statusNoteText}>{content.home.status_note}</Text>
+          </View>
+        ) : null}
+
+        {group === 'all' && visibleTop.length ? (
+          <View style={{ marginBottom: 18 }}>
+            <Text style={styles.topHeading}>{content.home.top_services_heading}</Text>
+            {visibleTop.map((sv) => (
+              <Pressable
+                key={sv.kind}
+                style={styles.topRow}
+                onPress={() => (sv.group === 'pharmacy' ? navigation.getParent()?.navigate('Pharmacy') : setGroup(sv.group as Group))}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.topTitle}>{sv.name}</Text>
+                  <Text style={styles.topSub}>{sv.kind}{sv.rating_count ? ` · ★ ${sv.rating_avg.toFixed(1)} (${sv.rating_count})` : ''}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={16} color={pa.muted} />
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
 
         <WidgetHost
           screen="find_care"
@@ -249,4 +284,11 @@ const styles = StyleSheet.create({
   seeNowBtn: { backgroundColor: pa.beacon, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 8 },
   seeNowBtnText: { fontFamily: paFonts.black, fontSize: 13, color: pa.ink },
   shuttleText: { fontFamily: paFonts.bold, fontSize: 13, color: pa.signal },
+  statusNote: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, padding: 12, marginBottom: 14 },
+  statusDot: { width: 10, height: 10, borderRadius: 5 },
+  statusNoteText: { fontFamily: paFonts.regular, fontSize: 12, lineHeight: 17, color: pa.inkSoft },
+  topHeading: { fontFamily: paFonts.black, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', color: pa.muted, marginBottom: 8 },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, padding: 12, marginBottom: 6 },
+  topTitle: { fontFamily: paFonts.bold, fontSize: 14, color: pa.ink },
+  topSub: { fontFamily: paFonts.regular, fontSize: 12, color: pa.muted, marginTop: 2 },
 });

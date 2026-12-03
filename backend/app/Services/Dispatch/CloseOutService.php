@@ -86,7 +86,28 @@ class CloseOutService
                 $n++;
             });
 
-        // 3: trips with a driver but no activity for hours.
+        // 3: never started long after the pickup time (incl. accepted by a driver who never came).
+        $notStarted = DispatchSettings::int('dispatch_ride_not_started_minutes');
+        if ($notStarted > 0) {
+            Ride::query()->whereIn('status', [Ride::STATUS_REQUESTED, Ride::STATUS_ACCEPTED, Ride::STATUS_DRIVER_ENROUTE, Ride::STATUS_ARRIVED])
+                ->whereRaw('COALESCE(scheduled_for, requested_at, created_at) < ?', [now()->subMinutes($notStarted)->toDateTimeString()])
+                ->with('driver.user')->orderBy('id')->limit(200)->get()
+                ->each(function (Ride $ride) use (&$n) {
+                    $hadDriver = (bool) $ride->driver_profile_id;
+                    $driverUser = $ride->driver?->user;
+                    $this->rides->expireRide($ride, 'not_started_in_time', 'Cancelled automatically: the trip was not started in time after the pickup time. You were not charged.');
+                    $this->notifyPatient($ride, 'Shuttle trip cancelled', 'Your trip '.$ride->ride_ref.' was cancelled automatically because it did not start in time. You were not charged — book again any time.');
+                    if ($hadDriver && $driverUser) {
+                        try {
+                            app(InAppNotifier::class)->send($driverUser, 'ride', 'Trip cancelled', 'Trip '.$ride->ride_ref.' was cancelled automatically because it was not started in time.', ['route' => 'ride', 'params' => ['ride_id' => $ride->id]]);
+                        } catch (\Throwable) {
+                        }
+                    }
+                    $n++;
+                });
+        }
+
+        // 4: trips with a driver but no activity for hours.
         if ($activeHours > 0) {
             Ride::query()->whereIn('status', Ride::DRIVER_ACTIVE_STATUSES)->where('updated_at', '<', now()->subHours($activeHours))
                 ->with('driver')->orderBy('id')->limit(100)->get()
