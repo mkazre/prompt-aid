@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Image, ImageSourcePropType, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ImageSourcePropType, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { PaAvatar } from '../../components/pa';
-import { paFonts } from '../../theme';
+import { pa, paFonts } from '../../theme';
 import { useAuth } from '../../context/AuthContext';
 import CommsHeaderIcons from '../../components/CommsHeaderIcons';
 import AnnouncementBanner from '../../components/AnnouncementBanner';
@@ -84,6 +84,7 @@ const SERVICES: Service[] = [
  */
 export default function HomeScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const { user } = useAuth();
   const content = useSiteContent();
   const [scaleOpen, setScaleOpen] = useState(false);
@@ -99,21 +100,26 @@ export default function HomeScreen({ navigation }: any) {
 
   // Switched-off services (Staff → System → Features) lose their card.
   const cards = SERVICES.filter((s) => !s.feature || featureOn(content, s.feature));
+  // Fixed pixel sizes (two per row) so cards never stretch; image keeps the artwork's 4:3 shape.
+  const cardW = Math.floor((width - PAD * 2 - GAP) / 2);
+  const imgH = Math.round(cardW * 0.75);
+  const rows: Service[][] = [];
+  for (let i = 0; i < cards.length; i += 2) rows.push(cards.slice(i, i + 2));
   const first = user?.name?.split(' ')[0];
 
   return (
     <View style={styles.page}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 12, paddingBottom: 36 }}
-        refreshControl={<RefreshControl tintColor="#fff" refreshing={false} onRefresh={() => setRefreshKey((k) => k + 1)} />}
+        contentContainerStyle={{ paddingHorizontal: PAD, paddingTop: insets.top + 12, paddingBottom: 36 }}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={() => setRefreshKey((k) => k + 1)} />}
       >
         <View style={styles.header}>
           <View style={{ flex: 1, marginRight: 10 }}>
             <Text style={styles.hello}>Good {timeOfDay()}</Text>
             {first ? <Text style={styles.name} numberOfLines={1}>{first}</Text> : null}
           </View>
-          <CommsHeaderIcons showMessages dark />
+          <CommsHeaderIcons showMessages />
           <Pressable onPress={() => tabs.navigate('Profile', { screen: 'ProfileHome', initial: false })} accessibilityLabel="Profile" hitSlop={8} style={{ marginLeft: 10 }}>
             <PaAvatar name={user?.name} size={42} />
           </Pressable>
@@ -142,19 +148,33 @@ export default function HomeScreen({ navigation }: any) {
         </Pressable>
 
         <Text style={styles.heading}>Our major healthcare services</Text>
-        <View style={styles.grid}>
-          {cards.map((s) => (
-            <Pressable key={s.key} onPress={() => s.go(tabs)} style={({ pressed }) => [styles.card, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]} accessibilityRole="button" accessibilityLabel={s.title}>
-              <Image source={s.image} style={styles.image} resizeMode="cover" />
-              <Text style={styles.cardTitle}>{s.title}</Text>
-              <Text style={styles.cardText}>{s.text}</Text>
-            </Pressable>
-          ))}
-        </View>
+        {rows.map((row, ri) => (
+          <View key={ri} style={styles.row}>
+            {row.map((s) => (
+              <Pressable
+                key={s.key}
+                onPress={() => s.go(tabs)}
+                style={({ pressed }) => [styles.card, { width: cardW }, pressed && { opacity: 0.85 }]}
+                accessibilityRole="button"
+                accessibilityLabel={s.title}
+              >
+                <Image source={s.image} style={{ width: cardW, height: imgH }} resizeMode="cover" />
+                <View style={styles.cardBody}>
+                  <Text style={styles.cardTitle} numberOfLines={2}>{s.title}</Text>
+                  <Text style={styles.cardText} numberOfLines={3}>{s.text}</Text>
+                </View>
+              </Pressable>
+            ))}
+            {row.length === 1 ? <View style={{ width: cardW }} /> : null}
+          </View>
+        ))}
       </ScrollView>
     </View>
   );
 }
+
+const PAD = 16;
+const GAP = 12;
 
 function timeOfDay() {
   const h = new Date().getHours();
@@ -164,18 +184,29 @@ function timeOfDay() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#0B0B0D' },
+  page: { flex: 1, backgroundColor: pa.paper },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
-  hello: { fontFamily: paFonts.regular, fontSize: 13, color: 'rgba(255,255,255,0.7)' },
-  name: { fontFamily: paFonts.black, fontSize: 24, color: '#fff', marginTop: 1 },
-  emergency: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#D0211C', borderRadius: 16, padding: 14, marginBottom: 24 },
+  hello: { fontFamily: paFonts.regular, fontSize: 13, color: pa.muted },
+  name: { fontFamily: paFonts.black, fontSize: 24, color: pa.ink, marginTop: 1 },
+  emergency: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#D0211C', borderRadius: 16, padding: 14, marginBottom: 22 },
   emIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
   emTitle: { fontFamily: paFonts.black, fontSize: 16, color: '#fff' },
-  emSub: { fontFamily: paFonts.regular, fontSize: 12, color: 'rgba(255,255,255,0.88)', marginTop: 2 },
-  heading: { fontFamily: paFonts.black, fontSize: 22, color: '#fff', marginBottom: 14 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 22 },
-  card: { width: '48%' },
-  image: { width: '100%', aspectRatio: 4 / 3, borderRadius: 18, backgroundColor: '#F2EEE6' },
-  cardTitle: { fontFamily: paFonts.black, fontSize: 16, lineHeight: 20, color: '#fff', marginTop: 10 },
-  cardText: { fontFamily: paFonts.regular, fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.68)', marginTop: 4 },
+  emSub: { fontFamily: paFonts.regular, fontSize: 12, color: 'rgba(255,255,255,0.9)', marginTop: 2 },
+  heading: { fontFamily: paFonts.black, fontSize: 20, color: pa.ink, marginBottom: 12 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'stretch', marginBottom: GAP },
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: pa.line,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+  cardBody: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
+  cardTitle: { fontFamily: paFonts.black, fontSize: 15, lineHeight: 19, color: pa.ink },
+  cardText: { fontFamily: paFonts.regular, fontSize: 12, lineHeight: 17, color: pa.muted, marginTop: 4 },
 });
