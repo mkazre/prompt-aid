@@ -52,6 +52,11 @@ Route::post('/contact', [PageController::class, 'contactSubmit'])->name('contact
 Route::get('/for-providers', [StaticPageController::class, 'forProviders'])->name('for-providers');
 Route::post('/for-providers', [StaticPageController::class, 'forProvidersSubmit'])->name('for-providers.submit');
 
+// Careers: open vacancies and online applications (HR → Recruitment).
+Route::get('/careers', [\App\Http\Controllers\CareersController::class, 'index'])->name('careers.index');
+Route::get('/careers/{slug}', [\App\Http\Controllers\CareersController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('careers.show');
+Route::middleware('throttle:6,10')->post('/careers/{slug}/apply', [\App\Http\Controllers\CareersController::class, 'apply'])->where('slug', '[a-z0-9-]+')->name('careers.apply');
+
 Route::get('/emergency', [StaticPageController::class, 'emergency'])->name('emergency');
 Route::get('/emergency-results', [EmergencyResultsController::class, 'show'])->name('emergency.results');
 Route::post('/emergency/submit', [\App\Http\Controllers\TriageSubmissionController::class, 'store'])->name('emergency.submit');
@@ -224,5 +229,5 @@ require __DIR__.'/web_dashboards.php';
 // exclusion is baked into the route's own pattern rather than relying on
 // "runs after everything else" alone.
 Route::get('/{path}', [PageBuilderRenderController::class, 'render'])
-    ->where('path', '^(?!(login|register|join|dashboard|account|logout|appointments|checkout|rides|staff|vendor|partner|api|contact|doctors|clinics|pharmacies|storage|build|about|how-it-works|for-providers|faq|privacy|terms|legal-popia|shop|labs|specialists|shuttle|emergency|assets|driver|trip|tick|health-articles|general-practitioners|dentists|virtual-consult|radiology|laboratories|allied|see-a-doctor-now|topic-of-the-month|topics|testimonials|pay|payments)(/|$)).+$')
+    ->where('path', '^(?!(login|register|join|dashboard|account|logout|appointments|checkout|rides|staff|vendor|partner|api|contact|doctors|clinics|pharmacies|storage|build|about|how-it-works|for-providers|faq|privacy|terms|legal-popia|shop|labs|specialists|shuttle|emergency|assets|driver|trip|tick|health-articles|general-practitioners|dentists|virtual-consult|radiology|laboratories|allied|see-a-doctor-now|topic-of-the-month|topics|testimonials|pay|payments|careers)(/|$)).+$')
     ->name('page-builder.render');

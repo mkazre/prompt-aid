@@ -174,6 +174,36 @@ class Employee extends Model
         return $this->hasMany(\App\Models\Hr\ExpenseClaim::class);
     }
 
+    public function goals(): HasMany
+    {
+        return $this->hasMany(\App\Models\Hr\Goal::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(\App\Models\Hr\Review::class);
+    }
+
+    public function trainingRecords(): HasMany
+    {
+        return $this->hasMany(\App\Models\Hr\TrainingRecord::class);
+    }
+
+    public function checklists(): HasMany
+    {
+        return $this->hasMany(\App\Models\Hr\Checklist::class);
+    }
+
+    public function disciplinaryCases(): HasMany
+    {
+        return $this->hasMany(\App\Models\Hr\DisciplinaryCase::class);
+    }
+
+    public function grievances(): HasMany
+    {
+        return $this->hasMany(\App\Models\Hr\Grievance::class);
+    }
+
     /** The employee record of whoever is signed in (self-service), if their login is linked to one. */
     public static function forUser(?User $user): ?self
     {

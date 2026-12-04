@@ -26,6 +26,8 @@ class Acc
 
     public const HR_SETUP_GROUP = 'Payroll setup';
 
+    public const TALENT_GROUP = 'People & talent';
+
     public static function can(string $level = 'view'): bool
     {
         $u = Auth::user();
@@ -41,6 +43,9 @@ class Acc
         return match ($level) {
             'payroll' => $u->hasPermission('payroll.manage'),
             'hr' => $u->hasPermission('hr.approve') || $u->hasPermission('payroll.manage'),
+            'recruit' => $u->hasPermission('hr.recruit') || $u->hasPermission('hr.approve') || $u->hasPermission('payroll.manage'),
+            'cases' => $u->hasPermission('hr.cases') || $u->hasPermission('payroll.manage'),
+            'people' => $u->hasPermission('hr.approve') || $u->hasPermission('payroll.manage') || $u->hasPermission('hr.recruit') || $u->hasPermission('hr.cases'),
             'manage' => $u->hasPermission('accounting.manage'),
             'post' => $u->hasPermission('accounting.post') || $u->hasPermission('accounting.manage'),
             default => $u->hasPermission('accounting.view') || $u->hasPermission('accounting.post') || $u->hasPermission('accounting.manage'),

@@ -17,6 +17,12 @@
         </a>
     @endif
 
+    @foreach ($todo as $t)
+        <a href="{{ $t['url'] }}" style="{{ $card }};border-color:rgba(37,125,224,.45);background:rgba(37,125,224,.06)">
+            <span style="font-weight:800">{{ $t['n'] }}</span> {{ $t['label'] }} →
+        </a>
+    @endforeach
+
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
         @foreach ($balances as $b)
             <a href="{{ $url(\App\Filament\Pages\SelfService\MyLeave::class) }}" style="{{ $card }};border-left:4px solid {{ $b['type']->color ?: '#1F4E7A' }}">
@@ -58,6 +64,9 @@
                 <a href="{{ $url(\App\Filament\Pages\SelfService\MyTimesheets::class) }}" style="color:#D0211C">Timesheets{{ $sheetsOpen ? ' ('.$sheetsOpen.' not submitted)' : '' }} →</a>
                 <a href="{{ $url(\App\Filament\Pages\SelfService\MyClaims::class) }}" style="color:#D0211C">Expense claims{{ $claimsOpen ? ' ('.$claimsOpen.' open)' : '' }} →</a>
                 <a href="{{ $url(\App\Filament\Pages\SelfService\MyProfile::class) }}" style="color:#D0211C">My details & bank account →</a>
+                @if (\App\Filament\Pages\SelfService\MyPerformance::canAccess())<a href="{{ $url(\App\Filament\Pages\SelfService\MyPerformance::class) }}" style="color:#D0211C">Goals & performance reviews →</a>@endif
+                @if (\App\Filament\Pages\SelfService\MyTraining::canAccess())<a href="{{ $url(\App\Filament\Pages\SelfService\MyTraining::class) }}" style="color:#D0211C">My training & certificates →</a>@endif
+                @if (\App\Filament\Pages\SelfService\MyHrMatters::canAccess())<a href="{{ $url(\App\Filament\Pages\SelfService\MyHrMatters::class) }}" style="color:#D0211C">Raise a grievance / HR matters →</a>@endif
             </div>
         </div>
     </div>

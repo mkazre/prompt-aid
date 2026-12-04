@@ -65,6 +65,9 @@ class SelfServiceController extends Controller
 
     public function file(string $kind, int $id)
     {
+        if (in_array($kind, ['cv', 'task', 'training'], true)) {
+            return $this->talentFile($kind, $id);
+        }
         [$employee, $path, $name, $hrOnly] = match ($kind) {
             'leave' => (function () use ($id) {
                 $r = LeaveRequest::query()->with('employee')->findOrFail($id);
@@ -87,6 +90,46 @@ class SelfServiceController extends Controller
         abort_unless($u && $u->status === 'active' && $employee, 403);
         $own = $employee->user_id === $u->id;
         abort_unless($own || EssAccess::isHr($u) || (! $hrOnly && EssAccess::canApprove($employee, $u)), 403);
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+        $ext = pathinfo($path, PATHINFO_EXTENSION);
+        $name = $name ?: basename($path);
+        if ($ext && ! str_ends_with(strtolower($name), '.'.strtolower($ext))) {
+            $name .= '.'.$ext;
+        }
+
+        return Storage::disk('local')->response($path, $name);
+    }
+
+    /**
+     * CVs (recruitment staff and the vacancy's hiring manager / interviewers), onboarding task documents (HR, the employee,
+     * their manager) and training certificates (HR, the employee, their manager).
+     */
+    private function talentFile(string $kind, int $id)
+    {
+        $u = Auth::user();
+        abort_unless($u && $u->status === 'active', 403);
+        $me = EssAccess::employee($u);
+        if ($kind === 'cv') {
+            $a = \App\Models\Hr\JobApplication::query()->with('vacancy')->findOrFail($id);
+            $allowed = $u->hasPermission('hr.recruit') || EssAccess::isHr($u)
+                || ($me && $a->vacancy?->hiring_manager_id === $me->id)
+                || \App\Models\Hr\Interview::query()->where('application_id', $a->id)->where('interviewer_id', $u->id)->exists();
+            [$path, $name] = [$a->cv_path, $a->cv_name];
+        } else {
+            [$employee, $path, $name] = $kind === 'task'
+                ? (function () use ($id) {
+                    $t = \App\Models\Hr\ChecklistTask::query()->with('checklist.employee')->findOrFail($id);
+
+                    return [$t->checklist?->employee, $t->file_path, $t->file_name];
+                })()
+                : (function () use ($id) {
+                    $r = \App\Models\Hr\TrainingRecord::query()->with('employee')->findOrFail($id);
+
+                    return [$r->employee, $r->certificate_path, $r->certificate_name];
+                })();
+            $allowed = $employee && (EssAccess::isHr($u) || $employee->user_id === $u->id || ($me && $employee->manager_id === $me->id));
+        }
+        abort_unless($allowed, 403);
         abort_unless($path && Storage::disk('local')->exists($path), 404);
         $ext = pathinfo($path, PATHINFO_EXTENSION);
         $name = $name ?: basename($path);

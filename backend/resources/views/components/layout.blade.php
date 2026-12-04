@@ -142,7 +142,7 @@
     <div class="ft">Company</div>
     <div class="fl"><a href="{{ route('about') }}">About</a><a href="{{ route('how-it-works') }}">How it works</a>@if ($featOn['topic'])<a href="{{ route('topic.show') }}">Topic of the month</a>@endif
 @if ($featOn['testimonials'])<a href="{{ route('testimonials.create') }}">Submit a testimonial</a>@endif
-<a href="{{ route('help') }}">Help centre</a><a href="{{ route('contact') }}">Contact</a><a href="{{ route('legal-popia') }}">POPIA notice</a></div>
+@if (\Illuminate\Support\Facades\Route::has('careers.index'))<a href="{{ route('careers.index') }}">Careers</a>@endif<a href="{{ route('help') }}">Help centre</a><a href="{{ route('contact') }}">Contact</a><a href="{{ route('legal-popia') }}">POPIA notice</a></div>
   </div>
 </div>
 @include('partials.support.newsletter')

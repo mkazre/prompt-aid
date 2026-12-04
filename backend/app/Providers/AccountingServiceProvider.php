@@ -26,6 +26,9 @@ class AccountingServiceProvider extends ServiceProvider
 
         Tick::register('accounting.platform_posting', 120, fn () => $safe('platform posting', fn () => app(PlatformBridge::class)->run()));
         Tick::register('accounting.recurring', 3600, fn () => $safe('recurring documents', fn () => app(Planning::class)->runRecurring()));
+        // POPIA: anonymise unsuccessful applicants once their retention period has passed.
+        Tick::register('hr.applicant_retention', 86400, fn () => $safe('applicant retention', fn () => \Illuminate\Support\Facades\Schema::hasTable('hr_applications')
+            && app(\App\Services\Hr\RecruitmentService::class)->purgeExpired()));
     }
 
     /** Tables exist (deploy migrates after the code lands; never break requests in between). */

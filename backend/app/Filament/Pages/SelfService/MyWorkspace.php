@@ -26,6 +26,22 @@ class MyWorkspace extends SelfServicePage
 
     protected string $view = 'filament.pages.self-service.workspace';
 
+    /** Things waiting for this person in the HR pages (only pages they can open). */
+    public static function todoList(): array
+    {
+        $rows = [];
+        foreach ([[MyTasks::class, fn () => (int) MyTasks::getNavigationBadge(), 'onboarding task(s) to do'],
+            [MyPerformance::class, fn () => MyPerformance::todo(), 'performance review(s) waiting for you'],
+            [MyTeam::class, fn () => (int) MyTeam::getNavigationBadge(), 'team item(s): reviews, interviews or applicants'],
+            [MyHrMatters::class, fn () => (int) MyHrMatters::getNavigationBadge(), 'HR letter(s) to acknowledge']] as [$cls, $count, $label]) {
+            if ($cls::canAccess() && ($n = $count()) > 0) {
+                $rows[] = ['url' => $cls::getUrl(), 'n' => $n, 'label' => $label];
+            }
+        }
+
+        return $rows;
+    }
+
     protected function getViewData(): array
     {
         $e = $this->me();
@@ -44,6 +60,7 @@ class MyWorkspace extends SelfServicePage
             'approvals' => EssAccess::isApprover() ? Approvals::pendingCounts() : null,
             'holidays' => $holidays,
             'manager' => $e->manager,
+            'todo' => self::todoList(),
         ];
     }
 }

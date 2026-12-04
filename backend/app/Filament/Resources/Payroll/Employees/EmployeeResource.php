@@ -301,6 +301,8 @@ class EmployeeResource extends Resource
             RelationManagers\DocumentsRelationManager::class,
             RelationManagers\LeaveRelationManager::class,
             RelationManagers\SalaryHistoryRelationManager::class,
+            RelationManagers\TrainingRelationManager::class,
+            RelationManagers\DisciplineRelationManager::class,
             RelationManagers\PayslipsRelationManager::class,
         ];
     }

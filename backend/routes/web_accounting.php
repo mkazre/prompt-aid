@@ -29,5 +29,13 @@ Route::middleware(['auth', 'throttle:60,1'])->prefix('my-hr')->name('ess.')->gro
     Route::get('/payslip/{payslip}', [\App\Http\Controllers\Payroll\SelfServiceController::class, 'payslip'])->whereNumber('payslip')->name('payslip');
     Route::get('/payslip/{payslip}/pdf', [\App\Http\Controllers\Payroll\SelfServiceController::class, 'payslipPdf'])->whereNumber('payslip')->name('payslip-pdf');
     Route::get('/tax-certificate', [\App\Http\Controllers\Payroll\SelfServiceController::class, 'certificate'])->name('certificate');
-    Route::get('/file/{kind}/{id}', [\App\Http\Controllers\Payroll\SelfServiceController::class, 'file'])->where('kind', 'leave|receipt|change')->whereNumber('id')->name('file');
+    Route::get('/file/{kind}/{id}', [\App\Http\Controllers\Payroll\SelfServiceController::class, 'file'])->where('kind', 'leave|receipt|change|cv|task|training')->whereNumber('id')->name('file');
+});
+
+// HR letters and forms: offer letter, disciplinary notice / outcome, performance review, certificate of service (access checked in the controller).
+Route::middleware(['auth', 'throttle:60,1'])->prefix('hr-print')->name('hr.print.')->group(function () {
+    Route::get('/offer/{application}', [\App\Http\Controllers\Payroll\HrPrintController::class, 'offer'])->whereNumber('application')->name('offer');
+    Route::get('/case/{case}/{letter}', [\App\Http\Controllers\Payroll\HrPrintController::class, 'disciplinary'])->whereNumber('case')->whereIn('letter', ['notice', 'outcome'])->name('case');
+    Route::get('/review/{review}', [\App\Http\Controllers\Payroll\HrPrintController::class, 'review'])->whereNumber('review')->name('review');
+    Route::get('/certificate-of-service/{employee}', [\App\Http\Controllers\Payroll\HrPrintController::class, 'service'])->whereNumber('employee')->name('service');
 });

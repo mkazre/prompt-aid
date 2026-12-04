@@ -61,6 +61,9 @@ class EditEmployee extends EditRecord
                             ->afterStateUpdated(fn ($state, \Filament\Schemas\Components\Utilities\Set $set) => $state ? $set('leave_days', app(\App\Services\Hr\LeaveService::class)->payoutDays($this->getRecord(), $state)) : null),
                         Select::make('reason')->label('Reason (UI-19 code)')->options(Employee::TERMINATION_REASONS)->required(),
                         TextInput::make('note')->label('Note')->maxLength(255)->columnSpanFull(),
+                    \Filament\Forms\Components\Toggle::make('offboarding')->label('Start the offboarding checklist')->default(true)->columnSpanFull()
+                        ->visible(fn () => (bool) \App\Models\Hr\ChecklistTemplate::defaultFor('offboarding', $this->getRecord()->department_id))
+                        ->helperText('Return of equipment, access removal, exit interview, final pay and the certificate of service.'),
                     ]),
                     Section::make('Final pay')->schema([Grid::make(2)->schema([
                         TextInput::make('leave_days')->label('Leave days to pay out')->numeric()->minValue(0)
@@ -74,7 +77,14 @@ class EditEmployee extends EditRecord
                     ])]),
                 ])
                 ->action(function (array $data) {
+                    $offboard = (bool) ($data['offboarding'] ?? false);
+                    unset($data['offboarding']);
                     Acc::orHalt(fn () => app(PayrollService::class)->terminate($this->getRecord(), $data, Auth::user()), 'Termination recorded');
+                    $e = $this->getRecord()->refresh();
+                    $t = $offboard ? \App\Models\Hr\ChecklistTemplate::defaultFor('offboarding', $e->department_id) : null;
+                    if ($t && ! $e->checklists()->where('kind', 'offboarding')->where('status', 'open')->exists()) {
+                        app(\App\Services\Hr\OnboardingService::class)->start($e, $t, $e->end_date->toDateString(), Auth::user());
+                    }
                     $this->refreshFormData(['end_date', 'termination_reason']);
                 }),
             Action::make('selfService')->label(fn () => $this->getRecord()->user_id ? 'Self-service: on' : 'Give self-service access')
@@ -107,6 +117,20 @@ class EditEmployee extends EditRecord
                     $this->refreshFormData(['user_id']);
                 }),
             ActionGroup::make([
+                \App\Filament\Resources\Talent\Onboarding\ChecklistResource::startAction(fn () => $this->getRecord(), 'onboarding')
+                    ->visible(fn () => Acc::can('people') && ! $this->getRecord()->end_date),
+                \App\Filament\Resources\Talent\Onboarding\ChecklistResource::startAction(fn () => $this->getRecord(), 'offboarding')
+                    ->visible(fn () => Acc::can('people') && (bool) $this->getRecord()->end_date),
+                Action::make('checklists')->label('Onboarding / offboarding tasks')->icon('heroicon-o-clipboard-document-list')
+                    ->visible(fn () => Acc::can('people') && $this->getRecord()->checklists()->exists())
+                    ->url(fn () => \App\Filament\Resources\Talent\Onboarding\ChecklistResource::getUrl('index', ['search' => $this->getRecord()->name])),
+                Action::make('certificate')->label('Certificate of service')->icon('heroicon-o-document-check')
+                    ->visible(fn () => (bool) $this->getRecord()->end_date)
+                    ->modalHeading('Certificate of service')->modalWidth('md')
+                    ->modalDescription('BCEA s42: give it to the employee when employment ends. The reason for leaving is only shown if the employee asks for it.')
+                    ->schema([\Filament\Forms\Components\Toggle::make('reason')->label('Show the reason for leaving (employee asked for it)')])
+                    ->modalSubmitActionLabel('Open')
+                    ->action(fn (array $data) => $this->js('window.open('.json_encode(route('hr.print.service', ['employee' => $this->getRecord()->id] + (($data['reason'] ?? false) ? ['reason' => 1] : []))).', "_blank")')),
                 Action::make('ui19')->label('UI-19 (UIF declaration)')->icon('heroicon-o-printer')
                     ->visible(fn () => (bool) $this->getRecord()->end_date)
                     ->url(fn () => route('payroll.print.ui19', ['employee' => $this->getRecord()->id]), shouldOpenInNewTab: true),

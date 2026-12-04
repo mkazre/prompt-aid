@@ -108,6 +108,12 @@ class EssAccess
         }
     }
 
+    /** In-app notification to some staff users, with an "Open" button to a My workspace / HR page (see url()). */
+    public static function notifyUsers(Collection $users, string $title, string $body, string $page, array $query = [], string $color = 'info', string $icon = 'heroicon-o-bell-alert'): void
+    {
+        self::send($users, $title, $body, $icon, $color, self::url($page, $query));
+    }
+
     private static function send(Collection $users, string $title, string $body, string $icon, string $color, ?string $url): void
     {
         if ($users->isEmpty()) {
@@ -130,9 +136,21 @@ class EssAccess
             'approvals' => \App\Filament\Pages\SelfService\Approvals::class, 'workspace' => \App\Filament\Pages\SelfService\MyWorkspace::class,
             'leave' => \App\Filament\Pages\SelfService\MyLeave::class, 'timesheets' => \App\Filament\Pages\SelfService\MyTimesheets::class,
             'claims' => \App\Filament\Pages\SelfService\MyClaims::class, 'profile' => \App\Filament\Pages\SelfService\MyProfile::class,
+            'tasks' => \App\Filament\Pages\SelfService\MyTasks::class, 'performance' => \App\Filament\Pages\SelfService\MyPerformance::class,
+            'training' => \App\Filament\Pages\SelfService\MyTraining::class, 'cases' => \App\Filament\Pages\SelfService\MyHrMatters::class,
+            'team' => \App\Filament\Pages\SelfService\MyTeam::class,
+            'hr_applicants' => \App\Filament\Resources\Talent\Applicants\JobApplicationResource::class,
+            'hr_tasks' => \App\Filament\Resources\Talent\Onboarding\ChecklistTaskResource::class,
+            'hr_reviews' => \App\Filament\Resources\Talent\Reviews\ReviewResource::class,
+            'hr_training' => \App\Filament\Resources\Talent\Training\TrainingRecordResource::class,
+            'hr_grievances' => \App\Filament\Resources\Talent\Grievances\GrievanceResource::class,
         ][$page] ?? null;
         try {
-            return $class ? $class::getUrl($query, panel: 'admin') : null;
+            if (! $class) {
+                return null;
+            }
+
+            return is_subclass_of($class, \Filament\Resources\Resource::class) ? $class::getUrl('index', $query, panel: 'admin') : $class::getUrl($query, panel: 'admin');
         } catch (\Throwable) {
             return null;
         }
