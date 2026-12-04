@@ -113,6 +113,10 @@ class PaymentService
             foreach ($payment->allocations()->with('document')->get() as $a) {
                 $a->document?->refreshPaymentStatus();
             }
+            // Keep any credit note this payment refunded in step.
+            foreach (\App\Models\Accounting\CreditAllocation::query()->where('payment_id', $payment->id)->with('creditNote')->get() as $a) {
+                $a->creditNote?->refreshUsage();
+            }
 
             return $payment->fresh(['allocations', 'journal']);
         });
@@ -240,6 +244,10 @@ class PaymentService
             $payment->update(['status' => 'void']);
             foreach ($payment->allocations()->with('document')->get() as $a) {
                 $a->document?->refreshPaymentStatus();
+            }
+            // A voided refund puts the value back on its credit note.
+            foreach (\App\Models\Accounting\CreditAllocation::query()->where('payment_id', $payment->id)->with('creditNote')->get() as $a) {
+                $a->creditNote?->refreshUsage();
             }
 
             return $payment;

@@ -51,7 +51,7 @@ class PaymentResource extends Resource
 
     protected static ?string $modelLabel = 'payment';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 8;
 
     protected static ?string $slug = 'accounting/payments';
 

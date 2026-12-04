@@ -31,7 +31,7 @@ class PayrollRunResource extends Resource
 
     protected static ?string $modelLabel = 'payroll run';
 
-    protected static ?int $navigationSort = 13;
+    protected static ?int $navigationSort = 16;
 
     protected static ?string $slug = 'accounting/payroll';
 

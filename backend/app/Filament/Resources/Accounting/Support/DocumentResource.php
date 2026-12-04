@@ -75,6 +75,7 @@ abstract class DocumentResource extends Resource
         $vat = AccountingSetting::current()->vat_registered;
         $contactKind = static::isInvoice() ? 'customer' : 'supplier';
         $dueDays = (int) AccountingSetting::current()->invoice_due_days;
+        $cc = \App\Models\Accounting\CostCentre::query()->where('is_active', true)->exists();
 
         return [
             Grid::make(4)->schema([
@@ -99,11 +100,12 @@ abstract class DocumentResource extends Resource
                 ->schema([
                     Grid::make(12)->schema([
                         Select::make('account_id')->label('Account')->required()->searchable()->options(fn () => static::lineAccountOptions())->columnSpan(3),
-                        TextInput::make('description')->required()->maxLength(255)->columnSpan($vat ? 4 : 5),
+                        TextInput::make('description')->required()->maxLength(255)->columnSpan(($vat ? 4 : 5) - ($cc ? 2 : 0)),
                         TextInput::make('quantity')->label('Qty')->numeric()->required()->default(1)->minValue(0.01)->live(onBlur: true)->columnSpan(1),
                         TextInput::make('unit_price')->label('Unit price (excl. VAT)')->numeric()->required()->step(0.01)->live(onBlur: true)->columnSpan($vat ? 2 : 3),
                         Select::make('tax_rate_id')->label('VAT')->options(fn () => TaxRate::options())->default(fn () => TaxRate::defaultId())
                             ->visible($vat)->live()->columnSpan(2),
+                        Select::make('cost_centre_id')->label('Cost centre')->options(fn () => \App\Models\Accounting\CostCentre::options())->visible($cc)->columnSpan(2),
                     ]),
                 ]),
             Placeholder::make('totals')->hiddenLabel()->content(fn (Get $get) => static::totalsHtml((array) $get('lines'))),
@@ -132,7 +134,7 @@ abstract class DocumentResource extends Resource
             'contact_id' => $doc->contact_id, 'date' => $doc->date?->toDateString(), 'due_date' => $doc->due_date?->toDateString(),
             'reference' => $doc->reference, 'notes' => $doc->notes,
             'lines' => $doc->lines->map(fn ($l) => ['account_id' => $l->account_id, 'description' => $l->description, 'quantity' => $l->quantity,
-                'unit_price' => $l->unit_price, 'tax_rate_id' => $l->tax_rate_id])->values()->all(),
+                'unit_price' => $l->unit_price, 'tax_rate_id' => $l->tax_rate_id, 'cost_centre_id' => $l->cost_centre_id])->values()->all(),
         ];
     }
 
@@ -189,8 +191,42 @@ abstract class DocumentResource extends Resource
                     static::paymentAction(),
                     Action::make('print')->label($isInvoice ? 'Print / PDF' : 'Print')->icon('heroicon-o-printer')
                         ->url(fn (Model $r) => route('accounting.print.document', ['kind' => static::kind(), 'id' => $r->id]), shouldOpenInNewTab: true),
+                    ...($isInvoice ? [Acc::emailAction('invoice')] : []),
+                    Action::make('creditNote')->label($isInvoice ? 'Raise credit note' : 'Capture supplier credit')->icon('heroicon-o-receipt-refund')
+                        ->visible(fn (Model $r) => Acc::can('post') && $r->isOpen())
+                        ->requiresConfirmation()
+                        ->modalDescription('Creates a draft credit note with the same lines. Adjust the amounts, then approve it: it is applied to this '.($isInvoice ? 'invoice' : 'bill').' automatically.')
+                        ->action(fn (Model $record) => Acc::attempt(function () use ($record, $isInvoice) {
+                            $cn = app(\App\Services\Accounting\CreditNoteService::class)->save(new \App\Models\Accounting\CreditNote(['kind' => $isInvoice ? 'customer' : 'supplier']),
+                                \App\Services\Accounting\CreditNoteService::fromDocument($record), Auth::user());
+                            $res = $isInvoice ? \App\Filament\Resources\Accounting\CreditNotes\CustomerCreditNoteResource::class : \App\Filament\Resources\Accounting\CreditNotes\SupplierCreditNoteResource::class;
+                            \Filament\Notifications\Notification::make()->title('Draft '.$cn->number.' created')->body('Edit the amounts if it is a partial credit, then approve it.')
+                                ->success()->actions([Action::make('open')->label('Open credit notes')->url($res::getUrl())])->send();
+                        })),
+                    ...($isInvoice ? [Action::make('writeOff')->label('Write off (bad debt)')->icon('heroicon-o-archive-box-x-mark')->color('danger')
+                        ->visible(fn (Model $r) => Acc::can('post') && $r->isOpen())
+                        ->fillForm(fn (Model $record) => ['amount' => $record->balanceDue(), 'date' => now()->toDateString()])
+                        ->schema([
+                            Grid::make(2)->schema([
+                                TextInput::make('amount')->numeric()->required()->prefix('R')->minValue(0.01),
+                                DatePicker::make('date')->required()->native(false)->displayFormat('d M Y'),
+                                TextInput::make('reason')->maxLength(255)->columnSpanFull()->placeholder('e.g. Customer liquidated / uncollectable after 120 days'),
+                            ]),
+                        ])
+                        ->modalDescription('Posts the unpaid amount to Bad Debts and closes it on this invoice (a write-off credit note is created for the audit trail).')
+                        ->action(fn (Model $record, array $data) => Acc::orHalt(fn () => app(\App\Services\Accounting\CreditNoteService::class)
+                            ->writeOff($record, (float) $data['amount'], $data['date'], $data['reason'] ?? null, Auth::user()), 'Written off'))] : []),
+                    Action::make('duplicate')->label('Duplicate')->icon('heroicon-o-document-duplicate')
+                        ->visible(fn () => Acc::can('post'))
+                        ->action(fn (Model $record) => Acc::attempt(function () use ($record) {
+                            $data = static::fillFrom($record->load('lines'));
+                            $days = max(0, (int) $record->date->diffInDays($record->due_date));
+                            $data['date'] = now()->toDateString();
+                            $data['due_date'] = now()->addDays($days)->toDateString();
+                            app(DocumentService::class)->save(new (static::getModel()), $data, Auth::user());
+                        }, 'Copied as a new draft')),
                     Action::make('void')->label('Void')->icon('heroicon-o-no-symbol')->color('danger')
-                        ->visible(fn (Model $r) => Acc::can('post') && $r->status !== 'void' && (float) $r->amount_paid <= 0)
+                        ->visible(fn (Model $r) => Acc::can('post') && $r->status !== 'void' && (float) $r->amount_paid <= 0 && (float) $r->amount_credited <= 0)
                         ->requiresConfirmation()->modalDescription('Voiding removes it from the books (the posting stays in the audit trail).')
                         ->action(fn (Model $record) => Acc::attempt(fn () => app(DocumentService::class)->void($record), 'Voided')),
                     Action::make('deleteDraft')->label('Delete draft')->icon('heroicon-o-trash')->color('danger')

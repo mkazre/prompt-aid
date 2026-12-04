@@ -18,6 +18,14 @@ class JournalEntry extends Model
 
     public const SOURCE_PAYOUT = 'platform_payout';
 
+    public const SOURCE_TRANSFER = 'transfer';
+
+    public const SOURCE_OPENING = 'opening_balances';
+
+    public const SOURCE_DEPRECIATION = 'depreciation';
+
+    public const SOURCE_YEAR_END = 'year_end';
+
     protected function casts(): array
     {
         return ['date' => \App\Casts\DateOnly::class];
@@ -57,6 +65,12 @@ class JournalEntry extends Model
             PayrollRun::class => 'Payroll',
             self::SOURCE_PLATFORM => 'Platform',
             self::SOURCE_PAYOUT => 'Provider payout',
+            self::SOURCE_TRANSFER => 'Bank transfer',
+            self::SOURCE_OPENING => 'Opening balances',
+            self::SOURCE_DEPRECIATION => 'Depreciation',
+            self::SOURCE_YEAR_END => 'Year-end close',
+            CreditNote::class => 'Credit note',
+            FixedAsset::class => 'Fixed asset',
             null => $this->reverses_id ? 'Reversal' : 'Manual journal',
             default => class_basename((string) $this->source_type),
         };

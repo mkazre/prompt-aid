@@ -30,15 +30,15 @@ class AccountingSettingsPage extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
-    protected static string|UnitEnum|null $navigationGroup = Acc::GROUP;
+    protected static string|UnitEnum|null $navigationGroup = Acc::SETUP_GROUP;
 
-    protected static ?string $navigationLabel = 'Accounting settings';
+    protected static ?string $navigationLabel = 'Settings';
 
     protected static ?string $title = 'Accounting settings';
 
     protected static ?string $slug = 'accounting/settings';
 
-    protected static ?int $navigationSort = 15;
+    protected static ?int $navigationSort = 1;
 
     protected string $view = 'filament.pages.payment-settings';
 
@@ -60,6 +60,8 @@ class AccountingSettingsPage extends Page
             'invoice_prefix' => $s->invoice_prefix,
             'invoice_due_days' => $s->invoice_due_days,
             'invoice_footer' => $s->invoice_footer,
+            'quote_prefix' => $s->quote_prefix, 'po_prefix' => $s->po_prefix, 'credit_note_prefix' => $s->credit_note_prefix,
+            'quote_valid_days' => $s->quote_valid_days, 'quote_terms' => $s->quote_terms, 'email_message' => $s->email_message, 'email_reply_to' => $s->email_reply_to,
             'default_bank_account_id' => $s->default_bank_account_id,
             'vat_registered' => $s->vat_registered,
             'vat_number' => $s->vat_number,
@@ -97,6 +99,25 @@ class AccountingSettingsPage extends Page
                     Textarea::make('invoice_footer')->label('Invoice footer (banking details etc.)')->rows(3)->maxLength(500)->columnSpanFull(),
                 ]),
             ]),
+            Section::make('Quotes, purchase orders & credit notes')->schema([
+                Grid::make(4)->schema([
+                    TextInput::make('quote_prefix')->label('Quote prefix')->required()->maxLength(10),
+                    TextInput::make('po_prefix')->label('Purchase order prefix')->required()->maxLength(10),
+                    TextInput::make('credit_note_prefix')->label('Credit note prefix')->required()->maxLength(10),
+                    TextInput::make('quote_valid_days')->label('Quotes valid for (days)')->numeric()->minValue(1)->maxValue(365)->required(),
+                    Textarea::make('quote_terms')->label('Default terms & conditions on quotes')->rows(3)->maxLength(5000)->columnSpanFull(),
+                ]),
+            ]),
+            Section::make('Email')->description(\App\Services\Accounting\DocumentMailer::mailConfigured()
+                    ? 'Invoices, quotes, credit notes and statements can be emailed from their row menu.'
+                    : 'Email is not configured on this server yet (MAIL_MAILER). Documents can still be printed / saved as PDF.')
+                ->schema([
+                    Grid::make(2)->schema([
+                        Textarea::make('email_message')->label('Default covering message')->rows(4)->maxLength(2000)
+                            ->placeholder("Good day,\n\nPlease find your document below. Contact us if you have any questions.\n\nKind regards\nPrompt Aid accounts"),
+                        TextInput::make('email_reply_to')->label('Replies go to')->email()->maxLength(255)->placeholder('accounts@promptaid.co.za'),
+                    ]),
+                ]),
             Section::make('Marketplace → books')
                 ->description('Patient payments, commission, patient fees, refunds and provider payouts are posted into the books automatically every few minutes.')
                 ->schema([
@@ -146,6 +167,9 @@ class AccountingSettingsPage extends Page
             'invoice_prefix' => trim((string) $d['invoice_prefix']) ?: 'INV-',
             'invoice_due_days' => max(0, min(365, (int) $d['invoice_due_days'])),
             'invoice_footer' => $d['invoice_footer'] ?? null,
+            'quote_prefix' => trim((string) ($d['quote_prefix'] ?? '')) ?: 'QUO-', 'po_prefix' => trim((string) ($d['po_prefix'] ?? '')) ?: 'PO-',
+            'credit_note_prefix' => trim((string) ($d['credit_note_prefix'] ?? '')) ?: 'CN-', 'quote_valid_days' => max(1, min(365, (int) ($d['quote_valid_days'] ?? 30))),
+            'quote_terms' => $d['quote_terms'] ?? null, 'email_message' => $d['email_message'] ?? null, 'email_reply_to' => $d['email_reply_to'] ?? null,
             'default_bank_account_id' => $d['default_bank_account_id'] ?: null,
             'vat_registered' => (bool) ($d['vat_registered'] ?? false),
             'vat_number' => $d['vat_number'] ?? null,

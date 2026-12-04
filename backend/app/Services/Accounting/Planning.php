@@ -87,7 +87,7 @@ class Planning
         [$months, $from, $to] = $this->fyMonths($year);
         $to = min($to, now()->toDateString());
         $budgets = Budget::query()->whereIn('period', $months)->get()->groupBy('account_id');
-        $actual = $this->reports->movements($from, $to);
+        $actual = $this->reports->movements($from, $to, true);
         $rows = Account::query()->whereIn('type', ['income', 'expense'])->orderBy('code')->get()->map(function ($a) use ($budgets, $actual, $months, $to) {
             $elapsed = collect($months)->filter(fn ($m) => $m <= substr($to, 0, 7));
             $budget = round((float) ($budgets[$a->id] ?? collect())->whereIn('period', $elapsed->all())->sum('amount'), 2);

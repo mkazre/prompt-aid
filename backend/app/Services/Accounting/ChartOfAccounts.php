@@ -35,7 +35,7 @@ class ChartOfAccounts
         ['1530', 'Vehicles (Shuttle Fleet)', 'asset', 'fixed_asset', null],
         ['1540', 'Medical Equipment', 'asset', 'fixed_asset', null],
         ['1550', 'Software & App Development (capitalised)', 'asset', 'fixed_asset', null],
-        ['1590', 'Accumulated Depreciation & Amortisation', 'asset', 'fixed_asset', null],
+        ['1590', 'Accumulated Depreciation & Amortisation', 'asset', 'fixed_asset', 'accumulated_depreciation'],
 
         // Liabilities
         ['2000', 'Accounts Payable (Creditors)', 'liability', 'payable', 'ap'],
@@ -75,6 +75,7 @@ class ChartOfAccounts
         ['4400', 'Advertising & Sponsorship Income', 'income', 'revenue', null],
         ['4500', 'Corporate & Wellness Contracts', 'income', 'revenue', null],
         ['4800', 'Interest Received', 'income', 'other_income', null],
+        ['4850', 'Profit / (Loss) on Disposal of Assets', 'income', 'other_income', 'asset_disposal'],
         ['4900', 'Sundry Income', 'income', 'other_income', null],
         ['4950', 'Platform Adjustments', 'income', 'other_income', 'platform_adjustments'],
 
@@ -107,11 +108,11 @@ class ChartOfAccounts
         ['6110', 'Software & Subscriptions', 'expense', 'operating_expense', null],
         ['6120', 'Repairs & Maintenance', 'expense', 'operating_expense', null],
         ['6130', 'Training & Development', 'expense', 'operating_expense', null],
-        ['6140', 'Depreciation & Amortisation', 'expense', 'operating_expense', null],
+        ['6140', 'Depreciation & Amortisation', 'expense', 'operating_expense', 'depreciation'],
         ['6150', 'Entertainment', 'expense', 'operating_expense', null],
         ['6160', 'Vehicle Running Costs (shuttle fleet)', 'expense', 'operating_expense', null],
         ['6170', 'Medical Supplies & PPE', 'expense', 'operating_expense', null],
-        ['6180', 'Bad Debts', 'expense', 'operating_expense', null],
+        ['6180', 'Bad Debts', 'expense', 'operating_expense', 'bad_debts'],
         ['6900', 'Sundry Expenses', 'expense', 'operating_expense', null],
         ['7000', 'Interest Paid', 'expense', 'other_expense', null],
         ['8000', 'Income Tax', 'expense', 'other_expense', null],
@@ -128,7 +129,15 @@ class ChartOfAccounts
         }
 
         foreach (self::ACCOUNTS as [$code, $name, $type, $subtype, $key]) {
-            if (($key && Account::query()->where('system_key', $key)->exists()) || Account::query()->where('code', $code)->exists()) {
+            if ($key && Account::query()->where('system_key', $key)->exists()) {
+                continue;
+            }
+            if ($existing = Account::query()->where('code', $code)->first()) {
+                // Older installs: an account that later became a system account gets its key (never overwrites one).
+                if ($key && ! $existing->system_key) {
+                    $existing->update(['system_key' => $key]);
+                }
+
                 continue;
             }
             Account::query()->create(['code' => $code, 'name' => $name, 'type' => $type, 'subtype' => $subtype, 'system_key' => $key]);

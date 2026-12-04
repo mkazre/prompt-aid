@@ -37,4 +37,9 @@ class JournalLine extends Model
     {
         return $this->belongsTo(TaxRate::class);
     }
+
+    public function costCentre(): BelongsTo
+    {
+        return $this->belongsTo(CostCentre::class);
+    }
 }

@@ -36,6 +36,21 @@ class ManageBanking extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('transfer')->label('Transfer between accounts')->icon('heroicon-o-arrows-right-left')->color('gray')
+                ->visible(fn () => Acc::can('post'))
+                ->fillForm(['date' => now()->toDateString()])
+                ->schema([
+                    \Filament\Schemas\Components\Grid::make(2)->schema([
+                        \Filament\Forms\Components\Select::make('from_account_id')->label('From')->options(fn () => \App\Models\Accounting\Account::options(subtypes: ['bank']) + \App\Models\Accounting\Account::options(['liability']))->searchable()->required(),
+                        \Filament\Forms\Components\Select::make('to_account_id')->label('To')->options(fn () => \App\Models\Accounting\Account::options(subtypes: ['bank']) + \App\Models\Accounting\Account::options(['liability']))->searchable()->required(),
+                        \Filament\Forms\Components\TextInput::make('amount')->numeric()->required()->prefix('R')->minValue(0.01),
+                        \Filament\Forms\Components\DatePicker::make('date')->required()->native(false)->displayFormat('d M Y'),
+                        \Filament\Forms\Components\TextInput::make('fee')->label('Bank fee (optional)')->numeric()->prefix('R'),
+                        \Filament\Forms\Components\TextInput::make('reference')->maxLength(255),
+                    ]),
+                ])
+                ->modalDescription('E.g. current account → savings, gateway payout → bank, or paying the credit card. Match the two bank lines to this transfer afterwards.')
+                ->action(fn (array $data) => Acc::orHalt(fn () => app(\App\Services\Accounting\Bookkeeping::class)->transfer($data, \Illuminate\Support\Facades\Auth::user()), 'Transfer posted')),
             Action::make('import')->label('Import statement')->icon('heroicon-o-arrow-up-tray')
                 ->visible(fn () => Acc::can('post'))
                 ->schema([

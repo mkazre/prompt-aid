@@ -25,6 +25,13 @@
         </div>
     @endif
 
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+        @foreach ($workLinks as $l)
+            <a href="{{ $l['url'] }}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.25);font-size:13px;font-weight:600">
+                <x-filament::icon :icon="$l['icon']" style="width:16px;height:16px;color:#D0211C" />{{ $l['label'] }}</a>
+        @endforeach
+    </div>
+
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
         @foreach ($tiles as [$label, $value, $sub, $url])
             <div style="{{ $card }}">
@@ -94,6 +101,17 @@
                 @endforelse
             </table>
         </div>
+    </div>
+
+    <div style="{{ $card }}">
+        <div style="font-weight:700;margin-bottom:10px">Reports</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px">
+            @foreach ($reportLinks as $l)
+                <a href="{{ $l['url'] }}" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.06);font-size:13px;font-weight:600">
+                    <x-filament::icon :icon="$l['icon']" style="width:18px;height:18px;color:#D0211C" />{{ $l['label'] }}</a>
+            @endforeach
+        </div>
+        <div style="{{ $muted }};margin-top:8px">All reports (including sales by customer, budgets, cost centres and the asset register) are under <b>Accounting reports</b> in the menu.</div>
     </div>
 
     <div style="{{ $muted }}">

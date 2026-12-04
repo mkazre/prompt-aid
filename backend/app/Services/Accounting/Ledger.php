@@ -19,7 +19,7 @@ class Ledger
 {
     /**
      * @param  array{date:string|\DateTimeInterface, reference?:?string, memo?:?string, reverses_id?:?int, source_type?:?string, source_id?:?int, source_event?:?string}  $header
-     * @param  array<int, array{account_id:int, debit?:float, credit?:float, description?:?string, contact_id?:?int, tax_rate_id?:?int, tax_base?:?float}>  $lines
+     * @param  array<int, array{account_id:int, debit?:float, credit?:float, description?:?string, contact_id?:?int, tax_rate_id?:?int, cost_centre_id?:?int, tax_base?:?float}>  $lines
      */
     public function post(array $header, array $lines, ?Model $source = null, ?User $by = null): JournalEntry
     {
@@ -65,7 +65,7 @@ class Ledger
             throw ValidationException::withMessages(['entry' => 'This entry has already been reversed.']);
         }
         $lines = $entry->lines->map(fn ($l) => [
-            'account_id' => $l->account_id, 'contact_id' => $l->contact_id, 'tax_rate_id' => $l->tax_rate_id,
+            'account_id' => $l->account_id, 'contact_id' => $l->contact_id, 'tax_rate_id' => $l->tax_rate_id, 'cost_centre_id' => $l->cost_centre_id,
             'description' => $l->description, 'debit' => $l->credit, 'credit' => $l->debit,
             'tax_base' => $l->tax_base !== null ? -$l->tax_base : null,
         ])->all();
@@ -120,6 +120,7 @@ class Ledger
                 'account_id' => $account->id,
                 'contact_id' => $l['contact_id'] ?? null,
                 'tax_rate_id' => $l['tax_rate_id'] ?? null,
+                'cost_centre_id' => ! empty($l['cost_centre_id']) ? (int) $l['cost_centre_id'] : null,
                 'description' => isset($l['description']) ? mb_substr((string) $l['description'], 0, 255) : null,
                 'debit' => max($net, 0) / 100,
                 'credit' => max(-$net, 0) / 100,

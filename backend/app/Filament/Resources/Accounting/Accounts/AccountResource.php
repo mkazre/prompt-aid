@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Accounting\Accounts;
 
-use App\Filament\Pages\Accounting\AccountingReports;
+use App\Filament\Pages\Accounting\Reports\GeneralLedgerReport;
 use App\Filament\Resources\Accounting\Accounts\Pages\ManageAccounts;
 use App\Filament\Resources\Accounting\Support\Acc;
 use App\Models\Accounting\Account;
@@ -32,13 +32,13 @@ class AccountResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-list-bullet';
 
-    protected static string|UnitEnum|null $navigationGroup = Acc::GROUP;
+    protected static string|UnitEnum|null $navigationGroup = Acc::SETUP_GROUP;
 
     protected static ?string $navigationLabel = 'Chart of accounts';
 
     protected static ?string $modelLabel = 'account';
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $slug = 'accounting/accounts';
 
@@ -119,7 +119,7 @@ class AccountResource extends Resource
             ->recordActions([
                 ActionGroup::make([
                     Action::make('ledger')->label('View ledger')->icon('heroicon-o-book-open')
-                        ->url(fn (Account $r) => AccountingReports::getUrl(['report' => 'ledger', 'account' => $r->id])),
+                        ->url(fn (Account $r) => GeneralLedgerReport::getUrl(['account' => $r->id])),
                     EditAction::make(),
                     Action::make('archive')->label(fn (Account $r) => $r->is_active ? 'Archive' : 'Restore')->icon('heroicon-o-archive-box')
                         ->visible(fn (Account $r) => Acc::can('manage') && ! $r->system_key)

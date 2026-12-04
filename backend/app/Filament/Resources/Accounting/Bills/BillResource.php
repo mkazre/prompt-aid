@@ -23,7 +23,7 @@ class BillResource extends DocumentResource
 
     protected static ?string $pluralModelLabel = 'bills';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 5;
 
     protected static ?string $slug = 'accounting/bills';
 

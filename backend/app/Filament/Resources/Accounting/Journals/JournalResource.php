@@ -47,13 +47,15 @@ class JournalResource extends Resource
 
     protected static ?string $modelLabel = 'journal';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 10;
 
     protected static ?string $slug = 'accounting/journals';
 
     public const SOURCES = [
         'manual' => 'Manual journals', JournalEntry::SOURCE_PLATFORM => 'Platform (marketplace)', JournalEntry::SOURCE_PAYOUT => 'Provider payouts',
         Invoice::class => 'Invoices', Bill::class => 'Bills', Payment::class => 'Payments', PayrollRun::class => 'Payroll',
+        \App\Models\Accounting\CreditNote::class => 'Credit notes', JournalEntry::SOURCE_TRANSFER => 'Bank transfers', JournalEntry::SOURCE_DEPRECIATION => 'Depreciation',
+        \App\Models\Accounting\FixedAsset::class => 'Fixed assets', JournalEntry::SOURCE_OPENING => 'Opening balances', JournalEntry::SOURCE_YEAR_END => 'Year-end close',
     ];
 
     public static function canViewAny(): bool
@@ -88,9 +90,11 @@ class JournalResource extends Resource
                 Repeater::make('lines')->required()->minItems(2)->defaultItems(2)->addActionLabel('Add line')->live()
                     ->schema([
                         Grid::make(12)->schema([
-                            Select::make('account_id')->label('Account')->required()->searchable()->options(fn () => Account::options())->columnSpan(4),
+                            Select::make('account_id')->label('Account')->required()->searchable()->options(fn () => Account::options())->columnSpan(3),
                             Select::make('contact_id')->label('Contact')->searchable()->options(fn () => Contact::options())->columnSpan(2),
-                            TextInput::make('description')->maxLength(255)->columnSpan(2),
+                            TextInput::make('description')->maxLength(255)->columnSpan(\App\Models\Accounting\CostCentre::query()->where('is_active', true)->exists() ? 1 : 3),
+                            Select::make('cost_centre_id')->label('Cost centre')->options(fn () => \App\Models\Accounting\CostCentre::options())
+                                ->visible(fn () => \App\Models\Accounting\CostCentre::query()->where('is_active', true)->exists())->columnSpan(2),
                             TextInput::make('debit')->numeric()->minValue(0)->live(onBlur: true)->columnSpan(2),
                             TextInput::make('credit')->numeric()->minValue(0)->live(onBlur: true)->columnSpan(2),
                         ]),

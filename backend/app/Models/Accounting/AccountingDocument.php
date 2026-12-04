@@ -14,7 +14,7 @@ trait AccountingDocument
     {
         return [
             'date' => \App\Casts\DateOnly::class, 'due_date' => \App\Casts\DateOnly::class,
-            'subtotal' => 'float', 'vat_total' => 'float', 'total' => 'float', 'amount_paid' => 'float',
+            'subtotal' => 'float', 'vat_total' => 'float', 'total' => 'float', 'amount_paid' => 'float', 'amount_credited' => 'float', 'emailed_at' => 'datetime',
         ];
     }
 
@@ -35,7 +35,7 @@ trait AccountingDocument
 
     public function balanceDue(): float
     {
-        return round($this->total - $this->amount_paid, 2);
+        return round($this->total - $this->amount_paid - (float) $this->amount_credited, 2);
     }
 
     public function isOverdue(): bool
@@ -48,16 +48,25 @@ trait AccountingDocument
         return in_array($this->status, ['approved', 'partial'], true);
     }
 
-    /** Re-derive amount paid + status from allocations on posted (not voided) payments. */
+    /** Credit notes / write-offs applied to this document (only credit notes that are still valid). */
+    public function creditAllocations(): MorphMany
+    {
+        return $this->morphMany(CreditAllocation::class, 'document');
+    }
+
+    /** Re-derive amount paid, amount credited + status from posted payments and valid credit notes. */
     public function refreshPaymentStatus(): void
     {
         if (in_array($this->status, ['draft', 'void'], true)) {
             return;
         }
         $paid = round((float) $this->allocations()->whereHas('payment', fn ($p) => $p->where('status', 'posted'))->sum('amount'), 2);
+        $credited = round((float) $this->creditAllocations()->whereHas('creditNote', fn ($c) => $c->whereIn('status', ['open', 'applied']))->sum('amount'), 2);
+        $settled = $paid + $credited;
         $this->update([
             'amount_paid' => $paid,
-            'status' => $paid <= 0 ? 'approved' : ($paid + 0.004 >= $this->total ? 'paid' : 'partial'),
+            'amount_credited' => $credited,
+            'status' => $settled <= 0 ? 'approved' : ($settled + 0.004 >= $this->total ? 'paid' : 'partial'),
         ]);
     }
 }

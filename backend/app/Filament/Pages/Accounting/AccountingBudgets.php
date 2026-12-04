@@ -25,7 +25,7 @@ class AccountingBudgets extends Page
 
     protected static ?string $slug = 'accounting/budgets';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 14;
 
     protected string $view = 'filament.pages.accounting.budgets';
 
@@ -109,7 +109,7 @@ class AccountingBudgets extends Page
             'accounts' => $this->accounts(),
             'years' => collect(range($start - 2, $start + 1))->mapWithKeys(fn ($y) => [$y => Carbon::parse($y.'-'.str_pad((string) AccountingSetting::current()->financial_year_start_month, 2, '0', STR_PAD_LEFT).'-01')->format('M Y').' – '.Carbon::parse($y.'-'.str_pad((string) AccountingSetting::current()->financial_year_start_month, 2, '0', STR_PAD_LEFT).'-01')->addYear()->subDay()->format('M Y')])->all(),
             'canEdit' => Acc::can('post'),
-            'reportUrl' => AccountingReports::getUrl(['report' => 'budget']),
+            'reportUrl' => \App\Filament\Pages\Accounting\Reports\BudgetVsActualReport::getUrl(),
         ];
     }
 }

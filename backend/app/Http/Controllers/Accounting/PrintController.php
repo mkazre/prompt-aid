@@ -8,10 +8,13 @@ use App\Models\Accounting\Account;
 use App\Models\Accounting\AccountingSetting;
 use App\Models\Accounting\Bill;
 use App\Models\Accounting\Contact;
+use App\Models\Accounting\CreditNote;
+use App\Models\Accounting\Estimate;
 use App\Models\Accounting\Invoice;
 use App\Models\Accounting\JournalLine;
 use App\Models\Accounting\PayrollRun;
 use App\Models\Accounting\Payslip;
+use App\Services\Accounting\ReportBuilder;
 use App\Support\CommerceSettings;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -19,7 +22,7 @@ use Illuminate\Http\Request;
 /** Printable (browser → PDF) invoice / bill, contact statement and payslips. */
 class PrintController extends Controller
 {
-    protected function company(): array
+    public function company(): array
     {
         $c = CommerceSettings::invoiceDetails();
         $s = AccountingSetting::current();
@@ -37,17 +40,64 @@ class PrintController extends Controller
     public function document(string $kind, int $id)
     {
         abort_unless(Acc::can('view'), 403);
-        $class = $kind === 'bill' ? Bill::class : Invoice::class;
-        $doc = $class::query()->with(['lines.taxRate', 'contact', 'allocations.payment'])->findOrFail($id);
+
+        return $this->documentView($kind, $id);
+    }
+
+    /** The printable document (no access check: callers check, e.g. the emailer runs for staff with "post"). */
+    public function documentView(string $kind, int $id)
+    {
+        $doc = self::findDocument($kind, $id);
 
         return view('accounting.print.document', [
             'doc' => $doc, 'kind' => $kind, 'company' => $this->company(), 'vat' => AccountingSetting::current()->vat_registered || (float) $doc->vat_total > 0,
         ]);
     }
 
+    /** Invoice, bill, quote, purchase order or credit note by its print "kind". */
+    public static function findDocument(string $kind, int $id)
+    {
+        return match ($kind) {
+            'bill' => Bill::query()->with(['lines.taxRate', 'contact'])->findOrFail($id),
+            'quote', 'purchase_order' => Estimate::query()->with(['lines.taxRate', 'contact'])->where('kind', $kind)->findOrFail($id),
+            'credit_note', 'supplier_credit' => CreditNote::query()->with(['lines.taxRate', 'contact'])->where('kind', $kind === 'credit_note' ? 'customer' : 'supplier')->findOrFail($id),
+            default => Invoice::query()->with(['lines.taxRate', 'contact'])->findOrFail($id),
+        };
+    }
+
+    public function report(Request $request, string $report)
+    {
+        abort_unless(Acc::can('view'), 403);
+        abort_unless(isset(ReportBuilder::REPORTS[$report]), 404);
+        $p = [
+            'from' => $this->date($request->query('from')) ?? AccountingSetting::current()->yearStart(now())->toDateString(),
+            'to' => $this->date($request->query('to')) ?? now()->toDateString(),
+            'compare' => (string) $request->query('compare', 'none'), 'view' => (string) $request->query('view', 'single'),
+            'account' => $request->integer('account') ?: null, 'contact' => $request->integer('contact') ?: null,
+            'cost_centre' => $request->query('cost_centre'), 'source' => $request->query('source'), 'type' => $request->query('type'),
+        ];
+        if ($p['from'] > $p['to']) {
+            [$p['from'], $p['to']] = [$p['to'], $p['from']];
+        }
+
+        return view('accounting.print.report', [
+            'report' => $report, 'title' => ReportBuilder::REPORTS[$report], 'data' => app(ReportBuilder::class)->build($report, $p),
+            'range' => in_array($report, ReportBuilder::PERIOD_REPORTS, true)
+                ? Carbon::parse($p['from'])->format('j M Y').' to '.Carbon::parse($p['to'])->format('j M Y')
+                : 'As at '.Carbon::parse($p['to'])->format('j M Y'),
+            'company' => $this->company(),
+        ]);
+    }
+
     public function statement(Request $request, int $contact)
     {
         abort_unless(Acc::can('view'), 403);
+
+        return $this->statementView($request, $contact);
+    }
+
+    public function statementView(Request $request, int $contact)
+    {
         $c = Contact::query()->findOrFail($contact);
         $settings = AccountingSetting::current();
         $from = $this->date($request->query('from')) ?? $settings->yearStart(now())->toDateString();

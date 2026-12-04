@@ -91,9 +91,21 @@ class AccountingDashboard extends Page
             'unmatched' => BankTransaction::query()->where('status', 'unmatched')->count(),
             'settings' => $settings,
             'pending' => app(PlatformBridge::class)->pendingCount(),
+            'reportLinks' => collect([
+                \App\Filament\Pages\Accounting\Reports\ExecutiveSummaryReport::class, \App\Filament\Pages\Accounting\Reports\ProfitLossReport::class,
+                \App\Filament\Pages\Accounting\Reports\BalanceSheetReport::class, \App\Filament\Pages\Accounting\Reports\TrialBalanceReport::class,
+                \App\Filament\Pages\Accounting\Reports\CashFlowReport::class, \App\Filament\Pages\Accounting\Reports\GeneralLedgerReport::class,
+                \App\Filament\Pages\Accounting\Reports\JournalReport::class, \App\Filament\Pages\Accounting\Reports\AgedReceivablesReport::class,
+                \App\Filament\Pages\Accounting\Reports\AgedPayablesReport::class, \App\Filament\Pages\Accounting\Reports\VatReport::class,
+            ])->map(fn ($p) => ['label' => $p::getNavigationLabel(), 'url' => $p::getUrl(), 'icon' => $p::getNavigationIcon()])->all(),
+            'workLinks' => collect([
+                [\App\Filament\Resources\Accounting\Invoices\InvoiceResource::class, 'Invoices'], [\App\Filament\Resources\Accounting\Estimates\QuoteResource::class, 'Quotes'],
+                [\App\Filament\Resources\Accounting\Bills\BillResource::class, 'Bills'], [\App\Filament\Resources\Accounting\Payments\PaymentResource::class, 'Payments'],
+                [\App\Filament\Resources\Accounting\Banking\BankTransactionResource::class, 'Banking'], [\App\Filament\Resources\Accounting\Journals\JournalResource::class, 'Journals'],
+            ])->map(fn ($r) => ['label' => $r[1], 'url' => $r[0]::getUrl('index'), 'icon' => $r[0]::getNavigationIcon()])->all(),
             'urls' => [
                 'invoices' => InvoiceResource::getUrl('index'), 'bills' => BillResource::getUrl('index'), 'banking' => BankTransactionResource::getUrl('index'),
-                'reports' => AccountingReports::getUrl(), 'settings' => Acc::can('manage') ? AccountingSettingsPage::getUrl() : null,
+                'reports' => \App\Filament\Pages\Accounting\Reports\ExecutiveSummaryReport::getUrl(), 'settings' => Acc::can('manage') ? AccountingSettingsPage::getUrl() : null,
             ],
         ];
     }

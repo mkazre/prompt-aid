@@ -43,7 +43,7 @@ class RecurringDocumentResource extends Resource
 
     protected static ?string $pluralModelLabel = 'recurring invoices & bills';
 
-    protected static ?int $navigationSort = 11;
+    protected static ?int $navigationSort = 13;
 
     protected static ?string $slug = 'accounting/recurring';
 

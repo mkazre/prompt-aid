@@ -21,7 +21,7 @@ class AccountingSetting extends Model
     {
         return [
             'lock_date' => \App\Casts\DateOnly::class, 'platform_posting_from' => \App\Casts\DateOnly::class, 'platform_last_run_at' => 'datetime',
-            'vat_registered' => 'boolean', 'platform_posting_enabled' => 'boolean',
+            'vat_registered' => 'boolean', 'quote_valid_days' => 'integer', 'platform_posting_enabled' => 'boolean',
         ];
     }
 

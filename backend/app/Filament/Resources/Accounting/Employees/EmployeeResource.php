@@ -37,7 +37,7 @@ class EmployeeResource extends Resource
 
     protected static ?string $modelLabel = 'employee';
 
-    protected static ?int $navigationSort = 12;
+    protected static ?int $navigationSort = 15;
 
     protected static ?string $slug = 'accounting/employees';
 

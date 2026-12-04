@@ -16,6 +16,10 @@ class Acc
 {
     public const GROUP = 'Accounting';
 
+    public const REPORTS_GROUP = 'Accounting reports';
+
+    public const SETUP_GROUP = 'Accounting setup';
+
     public static function can(string $level = 'view'): bool
     {
         $u = Auth::user();
@@ -78,5 +82,75 @@ class Acc
             Notification::make()->title('Not saved')->body($e->getMessage())->danger()->persistent()->send();
         }
         throw new \Filament\Support\Exceptions\Halt;
+    }
+
+    /** Line items repeater shared by quotes, purchase orders and credit notes (discount + cost centre aware). */
+    public static function linesRepeater(callable $accountOptions, bool $accountRequired = true, bool $discount = true): \Filament\Forms\Components\Repeater
+    {
+        $vat = \App\Models\Accounting\AccountingSetting::current()->vat_registered;
+        $cc = \App\Models\Accounting\CostCentre::query()->where('is_active', true)->exists();
+        $desc = 12 - 3 - 1 - 2 - ($discount ? 1 : 0) - ($vat ? 2 : 0) - ($cc ? 2 : 0);
+
+        return \Filament\Forms\Components\Repeater::make('lines')->label('Lines')->required()->minItems(1)->reorderable()->live()
+            ->defaultItems(1)->addActionLabel('Add line')
+            ->schema([
+                \Filament\Schemas\Components\Grid::make(12)->schema([
+                    \Filament\Forms\Components\Select::make('account_id')->label('Account')->required($accountRequired)->searchable()
+                        ->options($accountOptions)->placeholder($accountRequired ? 'Choose…' : 'Optional until invoiced')->columnSpan(3),
+                    \Filament\Forms\Components\TextInput::make('description')->required()->maxLength(255)->columnSpan(max($desc, 2)),
+                    \Filament\Forms\Components\TextInput::make('quantity')->label('Qty')->numeric()->required()->default(1)->minValue(0.01)->live(onBlur: true)->columnSpan(1),
+                    \Filament\Forms\Components\TextInput::make('unit_price')->label('Unit price')->numeric()->required()->step(0.01)->live(onBlur: true)->columnSpan(2),
+                    \Filament\Forms\Components\TextInput::make('discount_percent')->label('Disc. %')->numeric()->default(0)->minValue(0)->maxValue(100)
+                        ->live(onBlur: true)->visible($discount)->columnSpan(1),
+                    \Filament\Forms\Components\Select::make('tax_rate_id')->label('VAT')->options(fn () => \App\Models\Accounting\TaxRate::options())
+                        ->default(fn () => \App\Models\Accounting\TaxRate::defaultId())->visible($vat)->live()->columnSpan(2),
+                    \Filament\Forms\Components\Select::make('cost_centre_id')->label('Cost centre')->options(fn () => \App\Models\Accounting\CostCentre::options())
+                        ->visible($cc)->columnSpan(2),
+                ]),
+            ]);
+    }
+
+    /** Live totals under a lines repeater (handles discount %). */
+    public static function totals(array $lines): \Illuminate\Support\HtmlString
+    {
+        $rates = \App\Models\Accounting\TaxRate::query()->pluck('rate', 'id');
+        $sub = 0;
+        $vat = 0;
+        $disc = 0;
+        foreach ($lines as $l) {
+            $gross = round((float) ($l['quantity'] ?? 0) * (float) ($l['unit_price'] ?? 0), 2);
+            $net = round($gross * (1 - min(max((float) ($l['discount_percent'] ?? 0), 0), 100) / 100), 2);
+            $disc += $gross - $net;
+            $sub += $net;
+            $vat += round($net * (float) ($rates[$l['tax_rate_id'] ?? 0] ?? 0) / 100, 2);
+        }
+
+        return new \Illuminate\Support\HtmlString('<div style="text-align:right;font-variant-numeric:tabular-nums;line-height:1.8">'
+            .($disc > 0 ? 'Discount <b>'.e(self::money($disc)).'</b> &nbsp; ' : '')
+            .'Subtotal <b>'.e(self::money($sub)).'</b>'.($vat ? ' &nbsp; VAT <b>'.e(self::money($vat)).'</b>' : '')
+            .' &nbsp; Total <b style="font-size:1.15em">'.e(self::money($sub + $vat)).'</b></div>');
+    }
+
+    /** "Email" row action for a printable document kind (invoice, quote, purchase_order, credit_note, supplier_credit). */
+    public static function emailAction(string $kind): \Filament\Actions\Action
+    {
+        return \Filament\Actions\Action::make('email')->label('Email')->icon('heroicon-o-envelope')
+            ->visible(fn ($record) => self::can('post') && $record->status !== 'void')
+            ->fillForm(fn ($record) => ['to' => $record->contact?->email, 'message' => \App\Models\Accounting\AccountingSetting::current()->email_message])
+            ->modalDescription(fn ($record) => $record->emailed_at ? 'Last emailed '.$record->emailed_at->format('j M Y H:i').'.' : null)
+            ->schema([
+                \Filament\Forms\Components\TextInput::make('to')->label('To')->required()->helperText('Separate several addresses with commas.'),
+                \Filament\Forms\Components\TextInput::make('cc')->label('CC')->email(),
+                \Filament\Forms\Components\Textarea::make('message')->rows(4)->maxLength(2000),
+            ])
+            ->action(function ($record, array $data) use ($kind) {
+                if (! \App\Services\Accounting\DocumentMailer::mailConfigured()) {
+                    \Filament\Notifications\Notification::make()->title('Email is not set up on this server')
+                        ->body('Ask the developer to set MAIL_MAILER and the SMTP details in .env. You can still Print / PDF and attach it yourself.')->warning()->persistent()->send();
+
+                    throw new \Filament\Support\Exceptions\Halt;
+                }
+                self::orHalt(fn () => app(\App\Services\Accounting\DocumentMailer::class)->sendDocument($kind, $record->id, $data['to'], $data['message'] ?? null, $data['cc'] ?? null), 'Sent');
+            });
     }
 }

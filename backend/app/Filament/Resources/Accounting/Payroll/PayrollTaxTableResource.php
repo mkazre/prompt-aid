@@ -28,13 +28,13 @@ class PayrollTaxTableResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-table-cells';
 
-    protected static string|UnitEnum|null $navigationGroup = Acc::GROUP;
+    protected static string|UnitEnum|null $navigationGroup = Acc::SETUP_GROUP;
 
     protected static ?string $navigationLabel = 'SARS tax tables';
 
     protected static ?string $modelLabel = 'tax table';
 
-    protected static ?int $navigationSort = 14;
+    protected static ?int $navigationSort = 6;
 
     protected static ?string $slug = 'accounting/tax-tables';
 

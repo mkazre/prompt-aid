@@ -55,14 +55,16 @@ class DocumentService
                 'description' => mb_substr((string) ($l['description'] ?? ''), 0, 255) ?: '—', 'quantity' => (float) ($l['quantity'] ?? 1),
                 'unit_price' => (float) ($l['unit_price'] ?? 0), 'line_total' => $net / 100, 'vat_amount' => $tax / 100, 'position' => $i,
                 'contact_id' => ! empty($l['contact_id']) ? (int) $l['contact_id'] : null,
+                'cost_centre_id' => ! empty($l['cost_centre_id']) ? (int) $l['cost_centre_id'] : null,
             ];
         }
         $total = ($subtotal + $vat) / 100;
         if ($total < 0) {
             throw ValidationException::withMessages(['lines' => 'The total cannot be negative. Use a credit note (a negative journal) instead.']);
         }
-        if ($doc->exists && $total + 0.004 < $doc->amount_paid) {
-            throw ValidationException::withMessages(['lines' => 'The new total is less than what has already been paid (R'.number_format($doc->amount_paid, 2).').']);
+        $settled = $doc->exists ? (float) $doc->amount_paid + (float) $doc->amount_credited : 0;
+        if ($doc->exists && $total + 0.004 < $settled) {
+            throw ValidationException::withMessages(['lines' => 'The new total is less than what has already been paid or credited (R'.number_format($settled, 2).').']);
         }
 
         return DB::transaction(function () use ($doc, $data, $lines, $subtotal, $vat, $total, $by) {
@@ -122,8 +124,8 @@ class DocumentService
         if ($doc->status === 'void') {
             return $doc;
         }
-        if ($doc->amount_paid > 0) {
-            throw ValidationException::withMessages(['status' => 'Void the payments on this document first.']);
+        if ($doc->amount_paid > 0 || $doc->amount_credited > 0) {
+            throw ValidationException::withMessages(['status' => 'Void the payments and credit notes applied to this document first.']);
         }
 
         return DB::transaction(function () use ($doc) {
@@ -155,7 +157,7 @@ class DocumentService
         ]];
         foreach ($doc->lines as $l) {
             $lines[] = ['account_id' => $l->account_id, 'contact_id' => $l->contact_id ?? $doc->contact_id, 'tax_rate_id' => $l->tax_rate_id,
-                'description' => $l->description, $side => $l->line_total];
+                'cost_centre_id' => $l->cost_centre_id, 'description' => $l->description, $side => $l->line_total];
         }
         // One VAT line per rate so the VAT report can show the base each rate applied to.
         foreach ($doc->lines->where('vat_amount', '>', 0)->groupBy('tax_rate_id') as $rateId => $group) {

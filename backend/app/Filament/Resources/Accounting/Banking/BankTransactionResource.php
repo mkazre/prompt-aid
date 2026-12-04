@@ -39,7 +39,7 @@ class BankTransactionResource extends Resource
 
     protected static ?string $modelLabel = 'statement line';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 9;
 
     protected static ?string $slug = 'accounting/banking';
 
