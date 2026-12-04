@@ -154,6 +154,10 @@ class Permissions
         'hr.approve' => ['group' => 'Accounting', 'label' => 'HR: approve all leave, timesheets and expense claims; bank-detail changes; leave set-up (no salary access)'],
         'hr.recruit' => ['group' => 'Accounting', 'label' => 'HR: recruitment (vacancies, applicants and CVs, interviews, offers, hiring)'],
         'hr.cases' => ['group' => 'Accounting', 'label' => 'HR: disciplinary cases and grievances (confidential)'],
+        // CRM: leads, customers, proposals and contracts (business customers only).
+        'crm.view' => ['group' => 'CRM', 'label' => 'CRM: see leads, customers, proposals and contracts'],
+        'crm.manage' => ['group' => 'CRM', 'label' => 'CRM: add and work leads and customers; send proposals and contracts'],
+        'crm.setup' => ['group' => 'CRM', 'label' => 'CRM: lead stages and sources, products & services, contract templates, CRM settings'],
     ];
 
     /**

@@ -19,7 +19,7 @@ class Contact extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'last_activity_at' => 'datetime'];
     }
 
     public function invoices(): HasMany
@@ -30,6 +30,48 @@ class Contact extends Model
     public function bills(): HasMany
     {
         return $this->hasMany(Bill::class);
+    }
+
+    // ---------------------------------------------------------------- CRM
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function people(): HasMany
+    {
+        return $this->hasMany(\App\Models\Crm\Person::class, 'contact_id')->orderByDesc('is_primary')->orderBy('first_name');
+    }
+
+    public function primaryPerson(): ?\App\Models\Crm\Person
+    {
+        return $this->people()->where('is_active', true)->first();
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(\App\Models\Crm\Activity::class, 'subject_id')->where('subject_type', 'customer')->orderByDesc('occurred_at')->orderByDesc('id');
+    }
+
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(\App\Models\Crm\Reminder::class, 'subject_id')->where('subject_type', 'customer');
+    }
+
+    public function proposals(): HasMany
+    {
+        return $this->hasMany(\App\Models\Crm\Proposal::class, 'contact_id');
+    }
+
+    public function contracts(): HasMany
+    {
+        return $this->hasMany(\App\Models\Crm\Contract::class, 'contact_id');
+    }
+
+    public function estimates(): HasMany
+    {
+        return $this->hasMany(Estimate::class);
     }
 
     public function user(): BelongsTo

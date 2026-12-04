@@ -29,6 +29,25 @@ class AccountingServiceProvider extends ServiceProvider
         // POPIA: anonymise unsuccessful applicants once their retention period has passed.
         Tick::register('hr.applicant_retention', 86400, fn () => $safe('applicant retention', fn () => \Illuminate\Support\Facades\Schema::hasTable('hr_applications')
             && app(\App\Services\Hr\RecruitmentService::class)->purgeExpired()));
+
+        // CRM: follow-up reminders, then once a day expire old proposals and handle contract renewals.
+        Tick::register('crm.reminders', 120, fn () => $safe('CRM reminders', fn () => \App\Services\Crm\Crm::ready() && app(\App\Services\Crm\ActivityService::class)->sendDue()));
+        Tick::register('crm.daily', 86400, fn () => $safe('CRM daily', function () {
+            if (\App\Services\Crm\Crm::ready()) {
+                app(\App\Services\Crm\ProposalService::class)->expireOld();
+                app(\App\Services\Crm\ContractService::class)->renewalTick();
+            }
+        }));
+        // A provider application on the website becomes a CRM lead (never blocks the application itself).
+        \App\Models\ProviderApplication::created(function (\App\Models\ProviderApplication $app) {
+            try {
+                if (\App\Services\Crm\Crm::ready()) {
+                    app(\App\Services\Crm\LeadService::class)->fromProviderApplication($app);
+                }
+            } catch (\Throwable $e) {
+                Log::warning('[CRM] lead from provider application failed: '.$e->getMessage());
+            }
+        });
     }
 
     /** Tables exist (deploy migrates after the code lands; never break requests in between). */

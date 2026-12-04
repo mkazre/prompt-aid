@@ -57,6 +57,15 @@ Route::get('/careers', [\App\Http\Controllers\CareersController::class, 'index']
 Route::get('/careers/{slug}', [\App\Http\Controllers\CareersController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('careers.show');
 Route::middleware('throttle:6,10')->post('/careers/{slug}/apply', [\App\Http\Controllers\CareersController::class, 'apply'])->where('slug', '[a-z0-9-]+')->name('careers.apply');
 
+// CRM: proposal and contract links the customer opens (accept / decline / sign), the business enquiry form, and staff print views.
+Route::get('/proposal/{token}', [\App\Http\Controllers\Crm\CrmPublicController::class, 'proposal'])->where('token', '[A-Za-z0-9]{40,64}')->middleware('throttle:60,1')->name('crm.proposal.show');
+Route::post('/proposal/{token}', [\App\Http\Controllers\Crm\CrmPublicController::class, 'proposalDecide'])->where('token', '[A-Za-z0-9]{40,64}')->middleware('throttle:10,10')->name('crm.proposal.decide');
+Route::get('/contract/{token}', [\App\Http\Controllers\Crm\CrmPublicController::class, 'contract'])->where('token', '[A-Za-z0-9]{40,64}')->middleware('throttle:60,1')->name('crm.contract.show');
+Route::post('/contract/{token}', [\App\Http\Controllers\Crm\CrmPublicController::class, 'contractSign'])->where('token', '[A-Za-z0-9]{40,64}')->middleware('throttle:10,10')->name('crm.contract.sign');
+Route::get('/business', [\App\Http\Controllers\Crm\CrmPublicController::class, 'business'])->name('business');
+Route::post('/business', [\App\Http\Controllers\Crm\CrmPublicController::class, 'businessSubmit'])->middleware('throttle:5,10')->name('business.submit');
+Route::get('/crm-print/{kind}/{id}', [\App\Http\Controllers\Crm\CrmPublicController::class, 'print'])->whereIn('kind', ['proposal', 'contract'])->whereNumber('id')->middleware(['auth', 'throttle:60,1'])->name('crm.print');
+
 Route::get('/emergency', [StaticPageController::class, 'emergency'])->name('emergency');
 Route::get('/emergency-results', [EmergencyResultsController::class, 'show'])->name('emergency.results');
 Route::post('/emergency/submit', [\App\Http\Controllers\TriageSubmissionController::class, 'store'])->name('emergency.submit');
@@ -229,5 +238,5 @@ require __DIR__.'/web_dashboards.php';
 // exclusion is baked into the route's own pattern rather than relying on
 // "runs after everything else" alone.
 Route::get('/{path}', [PageBuilderRenderController::class, 'render'])
-    ->where('path', '^(?!(login|register|join|dashboard|account|logout|appointments|checkout|rides|staff|vendor|partner|api|contact|doctors|clinics|pharmacies|storage|build|about|how-it-works|for-providers|faq|privacy|terms|legal-popia|shop|labs|specialists|shuttle|emergency|assets|driver|trip|tick|health-articles|general-practitioners|dentists|virtual-consult|radiology|laboratories|allied|see-a-doctor-now|topic-of-the-month|topics|testimonials|pay|payments|careers)(/|$)).+$')
+    ->where('path', '^(?!(login|register|join|dashboard|account|logout|appointments|checkout|rides|staff|vendor|partner|api|contact|doctors|clinics|pharmacies|storage|build|about|how-it-works|for-providers|faq|privacy|terms|legal-popia|shop|labs|specialists|shuttle|emergency|assets|driver|trip|tick|health-articles|general-practitioners|dentists|virtual-consult|radiology|laboratories|allied|see-a-doctor-now|topic-of-the-month|topics|testimonials|pay|payments|careers|proposal|contract|business|crm-print)(/|$)).+$')
     ->name('page-builder.render');

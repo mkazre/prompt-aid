@@ -47,6 +47,7 @@ class ViewContactMessage extends ViewRecord
                     $record->update(['read_at' => null]);
                     $this->redirect(ContactMessageResource::getUrl('index'));
                 }),
+            \App\Filament\Support\CrmUi::leadFromMessageAction(),
             DeleteAction::make(),
         ];
     }
