@@ -151,6 +151,7 @@ class Permissions
         'accounting.post' => ['group' => 'Accounting', 'label' => 'Accounting: capture & approve invoices, bills, payments, journals; import & match bank statements; budgets'],
         'accounting.manage' => ['group' => 'Accounting', 'label' => 'Accounting: settings, lock date, chart of accounts, VAT, platform posting & backfill, reconciliations'],
         'payroll.manage' => ['group' => 'Accounting', 'label' => 'Payroll: employees (salary & ID data), payroll runs, payslips, EMP201'],
+        'hr.approve' => ['group' => 'Accounting', 'label' => 'HR: approve all leave, timesheets and expense claims; bank-detail changes; leave set-up (no salary access)'],
     ];
 
     /**

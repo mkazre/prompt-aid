@@ -40,6 +40,7 @@ class Acc
 
         return match ($level) {
             'payroll' => $u->hasPermission('payroll.manage'),
+            'hr' => $u->hasPermission('hr.approve') || $u->hasPermission('payroll.manage'),
             'manage' => $u->hasPermission('accounting.manage'),
             'post' => $u->hasPermission('accounting.post') || $u->hasPermission('accounting.manage'),
             default => $u->hasPermission('accounting.view') || $u->hasPermission('accounting.post') || $u->hasPermission('accounting.manage'),

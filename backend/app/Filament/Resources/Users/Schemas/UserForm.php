@@ -33,6 +33,7 @@ class UserForm
                         'driver' => 'Driver',
                         'patient' => 'Patient',
                         'practice_reception' => 'Practice reception (link to a clinic under Clinics → Reception team)',
+                        'employee' => 'Prompt Aid employee (self-service only: payslips, leave, timesheets, claims)',
                     ])
                     ->required()
                     ->default('patient')

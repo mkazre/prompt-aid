@@ -95,6 +95,17 @@ class PayslipPdf
             $y += 34;
         }
         $w = $p->workings ?? [];
+        $fmtDays = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.');
+        $leaveBits = [];
+        foreach ($w['leave_taken'] ?? [] as $k => $v) {
+            $leaveBits[] = $k.' taken '.$fmtDays($v);
+        }
+        foreach ($w['leave_balances'] ?? [] as $k => $v) {
+            $leaveBits[] = $k.' balance '.$fmtDays($v).' days';
+        }
+        if ($leaveBits) {
+            $y = $pdf->paragraph($L, $y, $R - $L, 'Leave: '.implode(' · ', $leaveBits).'.', 8.5, false, [0.2, 0.2, 0.2]) + 4;
+        }
         $pdf->paragraph($L, $y, $R - $L, 'PAYE: '.($w['periods_per_year'] ?? 12).' pay periods a year · annual taxable income '.$m($w['annual_taxable_income'] ?? 0)
             .' after retirement fund deductions of '.$m($w['retirement_deduction_annual'] ?? 0).' · rebates '.$m($w['rebates'] ?? 0)
             .(($w['medical_credits_period'] ?? 0) > 0 ? ' · medical tax credits '.$m($w['medical_credits_period']).' this period' : '')

@@ -23,3 +23,11 @@ Route::middleware(['auth', 'throttle:60,1'])->prefix('payroll-print')->name('pay
     Route::get('/certificates', [\App\Http\Controllers\Payroll\PayrollPrintController::class, 'certificates'])->name('certificates');
     Route::get('/emp201', [\App\Http\Controllers\Payroll\PayrollPrintController::class, 'emp201'])->name('emp201');
 });
+
+// Employee self-service downloads (own payslips / certificates; leave, claim and bank-change attachments for the owner, approver and HR).
+Route::middleware(['auth', 'throttle:60,1'])->prefix('my-hr')->name('ess.')->group(function () {
+    Route::get('/payslip/{payslip}', [\App\Http\Controllers\Payroll\SelfServiceController::class, 'payslip'])->whereNumber('payslip')->name('payslip');
+    Route::get('/payslip/{payslip}/pdf', [\App\Http\Controllers\Payroll\SelfServiceController::class, 'payslipPdf'])->whereNumber('payslip')->name('payslip-pdf');
+    Route::get('/tax-certificate', [\App\Http\Controllers\Payroll\SelfServiceController::class, 'certificate'])->name('certificate');
+    Route::get('/file/{kind}/{id}', [\App\Http\Controllers\Payroll\SelfServiceController::class, 'file'])->where('kind', 'leave|receipt|change')->whereNumber('id')->name('file');
+});

@@ -154,6 +154,36 @@ class Employee extends Model
         return $this->hasMany(SalaryChange::class)->orderByDesc('effective_date')->orderByDesc('id');
     }
 
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(\App\Models\Hr\LeaveRequest::class);
+    }
+
+    public function leaveAdjustments(): HasMany
+    {
+        return $this->hasMany(\App\Models\Hr\LeaveAdjustment::class);
+    }
+
+    public function timesheets(): HasMany
+    {
+        return $this->hasMany(\App\Models\Hr\Timesheet::class);
+    }
+
+    public function expenseClaims(): HasMany
+    {
+        return $this->hasMany(\App\Models\Hr\ExpenseClaim::class);
+    }
+
+    /** The employee record of whoever is signed in (self-service), if their login is linked to one. */
+    public static function forUser(?User $user): ?self
+    {
+        if (! $user) {
+            return null;
+        }
+
+        return self::query()->where('user_id', $user->id)->orderByDesc('is_active')->orderByDesc('id')->first();
+    }
+
     public function periodsPerYear(): int
     {
         return self::PERIODS_PER_YEAR[$this->pay_frequency ?? 'monthly'] ?? 12;

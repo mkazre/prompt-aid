@@ -33,6 +33,9 @@ class User extends Authenticatable implements FilamentUser
     /** Practice receptionist / secretary linked to one or more clinics (practice_staff). */
     public const ROLE_PRACTICE_RECEPTION = 'practice_reception';
 
+    /** Prompt Aid's own staff with no admin duties: /staff shows only My workspace (self-service). */
+    public const ROLE_EMPLOYEE = 'employee';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -242,6 +245,7 @@ class User extends Authenticatable implements FilamentUser
                 self::ROLE_CLINIC_ADMIN,
                 self::ROLE_DOCTOR,
                 self::ROLE_PRACTICE_RECEPTION,
+                self::ROLE_EMPLOYEE,
             ], true),
             'vendor' => $this->role === self::ROLE_PHARMACY_ADMIN,
             'partner' => $this->role === self::ROLE_THIRD_PARTY,

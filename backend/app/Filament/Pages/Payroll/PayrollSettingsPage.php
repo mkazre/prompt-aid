@@ -36,7 +36,7 @@ class PayrollSettingsPage extends Page
     public ?array $data = [];
 
     private const FIELDS = ['paye_reference', 'sdl_reference', 'uif_reference', 'uif_employer_number', 'coida_reference', 'sic_code', 'seta',
-        'payroll_contact_name', 'payroll_contact_phone', 'payroll_contact_email', 'eti_enabled', 'sdl_registered', 'payslip_password', 'payslip_message', 'monthly_pay_day'];
+        'payroll_contact_name', 'payroll_contact_phone', 'payroll_contact_email', 'eti_enabled', 'sdl_registered', 'payslip_password', 'payslip_message', 'monthly_pay_day', 'mileage_rate', 'receipt_required_over'];
 
     public static function canAccess(): bool
     {
@@ -74,6 +74,12 @@ class PayrollSettingsPage extends Page
                 TextInput::make('monthly_pay_day')->label('Monthly pay day')->numeric()->minValue(1)->maxValue(31)->default(25)
                     ->helperText('Suggested pay date for monthly runs (moves back to a weekday).'),
             ])]),
+            Section::make('Expense claims')->schema([Grid::make(2)->schema([
+                TextInput::make('mileage_rate')->label('Rate per business km (own car)')->numeric()->minValue(0)->prefix('R')->default(4.84)
+                    ->helperText('SARS simplified rate (R4.84 from 1 March 2025). Paying more than this rate makes the excess taxable.'),
+                TextInput::make('receipt_required_over')->label('Slip required for expenses over')->numeric()->minValue(0)->prefix('R')->default(0)
+                    ->helperText('0 = every expense needs a slip.'),
+            ])]),
             Section::make('Payslip emails')->schema([Grid::make(1)->schema([
                 Toggle::make('payslip_password')->label('Protect emailed payslips with the employee\'s ID / passport number')->inline(false),
                 Textarea::make('payslip_message')->label('Email message')->rows(3)->maxLength(1000)->placeholder('Your payslip for this period is attached.'),
@@ -90,6 +96,8 @@ class PayrollSettingsPage extends Page
             $d[$k] = ($d[$k] ?? null) ? strtoupper(preg_replace('/\s+/', '', $d[$k])) : null;
         }
         $d['monthly_pay_day'] = max(1, min(31, (int) ($d['monthly_pay_day'] ?? 25)));
+        $d['mileage_rate'] = round(max((float) ($d['mileage_rate'] ?? 4.84), 0), 2);
+        $d['receipt_required_over'] = round(max((float) ($d['receipt_required_over'] ?? 0), 0), 2);
         foreach (['eti_enabled', 'sdl_registered', 'payslip_password'] as $k) {
             $d[$k] = (bool) ($d[$k] ?? false);
         }

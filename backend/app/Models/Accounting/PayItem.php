@@ -20,7 +20,7 @@ class PayItem extends Model
     ];
 
     public const CALC_TYPES = [
-        'fixed' => 'Fixed amount', 'hours_x_rate' => 'Hours × hourly rate × multiplier', 'days_x_rate' => 'Days × daily rate × multiplier',
+        'fixed' => 'Fixed amount', 'hours_x_rate' => 'Hours Ã— hourly rate Ã— multiplier', 'days_x_rate' => 'Days Ã— daily rate Ã— multiplier',
         'percent_of_basic' => '% of basic pay', 'percent_of_value' => '% of a value (e.g. company car)',
     ];
 
@@ -64,7 +64,7 @@ class PayItem extends Model
     {
         return static::query()->where('is_active', true)
             ->when($categories, fn ($query) => $query->whereIn('category', $categories))
-            ->unless($includeSystemOnly, fn ($query) => $query->whereNotIn('code', ['BASIC', 'LOAN', 'ADVANCE', 'LOANFB']))
+            ->unless($includeSystemOnly, fn ($query) => $query->whereNotIn('code', ['BASIC', 'LOAN', 'ADVANCE', 'LOANFB', 'EXPCLAIM']))
             ->orderBy('category')->orderBy('sort')->orderBy('name')->get()
             ->mapWithKeys(fn (self $i) => [$i->id => $i->name.' ('.(self::CATEGORIES[$i->category] ?? $i->category).')'])->all();
     }

@@ -52,6 +52,7 @@ class ChartOfAccounts
         ['2340', 'Retirement Fund & Other Deductions Payable', 'liability', 'current_liability', 'payroll_deductions'],
         ['2350', 'Medical Aid Payable', 'liability', 'current_liability', 'medical_payable'],
         ['2360', 'Pension & Provident Funds Payable', 'liability', 'current_liability', 'retirement_payable'],
+        ['2370', 'Employee Expense Claims Payable', 'liability', 'current_liability', 'claims_payable'],
         ['2400', 'Accrued Expenses', 'liability', 'current_liability', null],
         ['2500', 'Credit Card', 'liability', 'current_liability', null],
         ['2700', 'Long-term Loan', 'liability', 'long_term_liability', null],
@@ -150,6 +151,7 @@ class ChartOfAccounts
 
         self::taxTables();
         \App\Services\Payroll\PayItemCatalogue::ensure();
+        \App\Services\Hr\LeaveTypeCatalogue::ensure();
 
         $settings = AccountingSetting::current();
         if (! $settings->default_bank_account_id) {

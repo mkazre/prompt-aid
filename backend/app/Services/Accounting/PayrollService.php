@@ -228,6 +228,7 @@ class PayrollService
             foreach ($slips->where('is_final', true) as $s) {
                 $s->employee?->update(['is_active' => false]);
             }
+            \App\Services\Hr\ExpenseClaimService::payrollFinalised(PayrollInput::query()->where('payroll_run_id', $run->id)->pluck('id')->all(), true);
 
             return $run->fresh(['payslips.employee', 'taxTable']);
         });
@@ -290,6 +291,7 @@ class PayrollService
             }
             Loan::query()->where('status', 'settled')->whereHas('recoveries.payslip', fn ($query) => $query->where('payroll_run_id', $run->id))
                 ->update(['status' => 'active']);
+            \App\Services\Hr\ExpenseClaimService::payrollFinalised(PayrollInput::query()->where('payroll_run_id', $run->id)->pluck('id')->all(), false);
 
             return $run->fresh();
         });
@@ -351,6 +353,11 @@ class PayrollService
             };
             if ((float) ($d['leave_days'] ?? 0) > 0) {
                 $add('LEAVEPAY', ['quantity' => (float) $d['leave_days']]);
+                // The days paid out come off the annual leave balance.
+                if ($annual = \App\Models\Hr\LeaveType::byCode('ANNUAL')) {
+                    \App\Models\Hr\LeaveAdjustment::query()->create(['employee_id' => $e->id, 'leave_type_id' => $annual->id, 'date' => $last->toDateString(),
+                        'days' => -round((float) $d['leave_days'], 2), 'kind' => 'payout', 'reason' => 'Paid out on termination', 'created_by' => $by?->id]);
+                }
             }
             if ((float) ($d['notice_pay'] ?? 0) > 0) {
                 $add('NOTICE', ['amount' => (float) $d['notice_pay']]);

@@ -70,6 +70,23 @@ class PayslipCalculator
             $warnings[] = 'Basic salary is zero.';
         }
 
+        // ---- Leave taken in the period ----
+        // Unpaid leave comes off the pay; staff paid from timesheets (hours / days entered) get paid leave added instead.
+        $leaveSvc = app(\App\Services\Hr\LeaveService::class);
+        $leave = $leaveSvc->inPeriod($e, $from, $to);
+        $fromSheets = ($basis === 'hourly' && $inputs->where('kind', 'hours')->isNotEmpty()) || ($basis === 'daily' && $inputs->where('kind', 'days')->isNotEmpty());
+        if ($leave['unpaid'] > 0 && ! $fromSheets && ($item = $byCode['UNPAID'] ?? null)) {
+            $deduct = min(round($leave['unpaid'] * $e->dailyRate(), 2), $basic);
+            $lines[] = $this->line($item, 'Unpaid leave ('.self::num($leave['unpaid']).' '.($leave['unpaid'] == 1 ? 'day' : 'days').')', -$deduct, $leave['unpaid'], round($e->dailyRate(), 2));
+        }
+        if ($leave['paid'] > 0 && $fromSheets && ($item = $byCode['LEAVE'] ?? null)) {
+            $lines[] = $this->line($item, 'Leave pay ('.self::num($leave['paid']).' '.($leave['paid'] == 1 ? 'day' : 'days').')', round($leave['paid'] * $e->dailyRate(), 2), $leave['paid'], round($e->dailyRate(), 2));
+        }
+        $leaveBalances = [];
+        foreach (\App\Models\Hr\LeaveType::query()->where('is_active', true)->whereIn('accrual', ['monthly', 'sick_cycle'])->orderBy('sort')->get() as $lt) {
+            $leaveBalances[$lt->name] = $leaveSvc->balance($e, $lt, $to)['available'];
+        }
+
         // ---- Recurring pay items ----
         $recurring = $e->payItems()->with('payItem')->get()->filter(fn ($r) => $r->payItem && $r->payItem->is_active
             && (! $r->starts_on || $r->starts_on->lte($end)) && (! $r->ends_on || $r->ends_on->gte($start)));
@@ -136,6 +153,7 @@ class PayslipCalculator
         $retirementEe = $retirementEr = $uifRem = $sdlRem = 0.0;
         $hasMedical = false;
         $allowances = 0.0;
+        $reimbursements = 0.0; // non-taxable cash that isn't remuneration (expense claims): left out of ETI
         foreach ($lines as &$l) {
             $item = $l['pay_item_id'] ? $items->get($l['pay_item_id']) : null;
             $cat = $l['category'];
@@ -149,6 +167,9 @@ class PayslipCalculator
                     $cash += $l['amount'];
                     if ($cat === 'allowance') {
                         $allowances += $l['amount'];
+                        if ($item && (float) $item->taxable_percent <= 0 && ! $item->irp5_code) {
+                            $reimbursements += $l['amount'];
+                        }
                     }
                 }
                 if ($l['is_irregular']) {
@@ -238,7 +259,7 @@ class PayslipCalculator
         $eti = 0.0;
         $etiNote = null;
         if ($s->eti_enabled && ! $e->eti_excluded) {
-            [$eti, $etiNote] = $this->eti($e, $t, $end, $cash, $P, $hours);
+            [$eti, $etiNote] = $this->eti($e, $t, $end, $cash - $reimbursements, $P, $hours);
         }
 
         // ---- Net pay ----
@@ -295,6 +316,7 @@ class PayslipCalculator
                     'paye_regular' => round($payeRegular, 2), 'paye_irregular' => round($payeIrregular, 2), 'tax_directive' => round($taxOverride, 2),
                     'uif_base' => round($uifBase, 2), 'uif_ceiling' => $uifCeiling, 'sdl_liable' => $sdlLiable,
                     'eti_note' => $etiNote, 'working_days' => $periodDays, 'days_worked' => $workedDays,
+                    'leave_taken' => $leave['by_type'], 'leave_balances' => $leaveBalances,
                     // kept for the older payslip view
                     'medical_credits_monthly' => $t->medicalCreditsMonthly($members), 'annual_paye' => round(($payeRegular + $payeIrregular) * $P, 2),
                 ],

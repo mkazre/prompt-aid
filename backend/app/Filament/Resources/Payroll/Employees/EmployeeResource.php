@@ -80,9 +80,48 @@ class EmployeeResource extends Resource
         return false;
     }
 
+    /** Users who can be linked to an employee: staff-type logins not already linked to someone else. */
+    public static function userSelect(): Select
+    {
+        return Select::make('user_id')->label('Staff login (self-service)')->searchable()
+            ->getSearchResultsUsing(fn (string $search, ?Model $record) => User::query()->whereNotIn('role', \App\Services\Hr\EssAccess::NON_STAFF_ROLES)
+                ->whereNotIn('id', Employee::query()->whereNotNull('user_id')->when($record?->id, fn ($query, $id) => $query->whereKeyNot($id))->pluck('user_id'))
+                ->where(fn ($query) => $query->where('name', 'like', "%$search%")->orWhere('email', 'like', "%$search%"))->orderBy('name')->limit(30)->get()
+                ->mapWithKeys(fn (User $u) => [$u->id => $u->name.' — '.$u->email.' ('.str_replace('_', ' ', $u->role).')'])->all())
+            ->getOptionLabelUsing(fn ($value) => ($u = User::query()->find($value)) ? $u->name.' — '.$u->email : null)
+            ->rule(fn (?Model $record) => function ($attribute, $value, $fail) use ($record) {
+                if (! $value || ! ($u = User::query()->find($value))) {
+                    return;
+                }
+                try {
+                    \App\Services\Hr\EssAccess::assertLinkable($u, $record instanceof Employee ? $record : null);
+                } catch (\Illuminate\Validation\ValidationException $e) {
+                    $fail(collect($e->errors())->flatten()->first());
+                }
+            });
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
+            Section::make('Existing user')->visibleOn('create')->compact()
+                ->description('Is this person already on Prompt Aid (e.g. an admin)? Pick their user to fill in the name and contact details and link their login — they then also get My workspace in /staff. Leave blank for someone new; you can give them a login afterwards.')
+                ->schema([Grid::make(2)->schema([
+                    self::userSelect()->label('Link an existing user (optional)')->live()
+                        ->afterStateUpdated(function ($state, Set $set, Get $get) {
+                            $u = $state ? User::query()->find($state) : null;
+                            if (! $u) {
+                                return;
+                            }
+                            $parts = preg_split('/\s+/', trim($u->name));
+                            $last = count($parts) > 1 ? array_pop($parts) : '';
+                            foreach (['first_name' => implode(' ', $parts), 'last_name' => $last, 'email' => $u->email, 'phone' => $u->phone] as $k => $v) {
+                                if (! $get($k) && $v) {
+                                    $set($k, $v);
+                                }
+                            }
+                        }),
+                ])]),
             Tabs::make('employee')->persistTabInQueryString()->columnSpanFull()->tabs([
                 Tab::make('Personal')->icon('heroicon-o-identification')->schema([
                     Grid::make(4)->schema([
@@ -129,10 +168,7 @@ class EmployeeResource extends Resource
                         TextInput::make('personal_email')->email()->maxLength(255),
                         TextInput::make('phone')->label('Mobile')->tel()->maxLength(40),
                         TextInput::make('alt_phone')->label('Other phone')->tel()->maxLength(40),
-                        Select::make('user_id')->label('Staff login (for self-service)')->searchable()
-                            ->getSearchResultsUsing(fn (string $search) => User::query()->whereNotIn('role', [User::ROLE_PATIENT])
-                                ->where(fn ($query) => $query->where('name', 'like', "%$search%")->orWhere('email', 'like', "%$search%"))->limit(30)->pluck('name', 'id')->all())
-                            ->getOptionLabelUsing(fn ($value) => User::query()->whereKey($value)->value('name')),
+                        self::userSelect()->hiddenOn('create')->helperText('Their /staff sign-in. Use "Give self-service access" at the top to create one.'),
                     ]),
                     Grid::make(2)->schema([
                         Textarea::make('residential_address')->rows(3)->maxLength(500),
@@ -263,6 +299,7 @@ class EmployeeResource extends Resource
             RelationManagers\LoansRelationManager::class,
             RelationManagers\DependantsRelationManager::class,
             RelationManagers\DocumentsRelationManager::class,
+            RelationManagers\LeaveRelationManager::class,
             RelationManagers\SalaryHistoryRelationManager::class,
             RelationManagers\PayslipsRelationManager::class,
         ];

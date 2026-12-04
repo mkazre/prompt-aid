@@ -93,6 +93,14 @@
                 <tr><td class="muted">{{ $run->tax_year }}</td><td class="r">{{ $m($ytd['gross'] ?? 0) }}</td><td class="r">{{ $m($ytd['taxable'] ?? 0) }}</td><td class="r">{{ $m($ytd['paye'] ?? 0) }}</td><td class="r">{{ $m($ytd['uif'] ?? 0) }}</td><td class="r">{{ $m($ytd['net'] ?? 0) }}</td></tr>
             </table>
         @endif
+        @php
+            $fd = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.');
+            $leaveLine = collect($w['leave_taken'] ?? [])->map(fn ($v, $k) => $k.' taken '.$fd($v))
+                ->concat(collect($w['leave_balances'] ?? [])->map(fn ($v, $k) => $k.' balance '.$fd($v).' days'))->implode(' · ');
+        @endphp
+        @if ($leaveLine)
+            <div class="muted" style="margin-top:8px;font-size:12px"><b>Leave:</b> {{ $leaveLine }}</div>
+        @endif
         <div class="foot">PAYE: {{ $w['periods_per_year'] ?? 12 }} pay periods a year · annual taxable income {{ $m($w['annual_taxable_income'] ?? 0) }}@if (($w['retirement_deduction_annual'] ?? 0) > 0) after retirement fund deductions of {{ $m($w['retirement_deduction_annual']) }}@endif · rebates {{ $m($w['rebates'] ?? 0) }}@if (($w['medical_credits_period'] ?? 0) > 0) · medical tax credits {{ $m($w['medical_credits_period']) }} this period @endif @if (($w['paye_irregular'] ?? 0) > 0) · tax on irregular payments {{ $m($w['paye_irregular']) }}@endif.</div>
     </div>
 @endforeach

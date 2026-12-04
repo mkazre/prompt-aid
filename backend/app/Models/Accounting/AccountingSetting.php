@@ -22,7 +22,7 @@ class AccountingSetting extends Model
         return [
             'lock_date' => \App\Casts\DateOnly::class, 'platform_posting_from' => \App\Casts\DateOnly::class, 'platform_last_run_at' => 'datetime',
             'vat_registered' => 'boolean', 'quote_valid_days' => 'integer', 'platform_posting_enabled' => 'boolean',
-            'eti_enabled' => 'boolean', 'sdl_registered' => 'boolean', 'payslip_password' => 'boolean', 'monthly_pay_day' => 'integer',
+            'eti_enabled' => 'boolean', 'sdl_registered' => 'boolean', 'payslip_password' => 'boolean', 'monthly_pay_day' => 'integer', 'mileage_rate' => 'float', 'receipt_required_over' => 'float',
         ];
     }
 
