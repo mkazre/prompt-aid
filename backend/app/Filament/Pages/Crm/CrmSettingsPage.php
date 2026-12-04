@@ -35,7 +35,7 @@ class CrmSettingsPage extends Page
 
     public ?array $data = [];
 
-    private const FIELDS = ['proposal_prefix', 'contract_prefix', 'proposal_valid_days', 'proposal_terms', 'business_form_enabled'];
+    private const FIELDS = ['proposal_prefix', 'contract_prefix', 'project_prefix', 'proposal_valid_days', 'proposal_terms', 'business_form_enabled', 'default_hourly_rate'];
 
     public static function canAccess(): bool
     {
@@ -52,10 +52,15 @@ class CrmSettingsPage extends Page
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Numbering')->schema([Grid::make(2)->schema([
+            Section::make('Numbering')->schema([Grid::make(3)->schema([
                 TextInput::make('proposal_prefix')->label('Proposal number prefix')->required()->maxLength(10)->regex('/^[A-Za-z0-9\-\/]+$/')->helperText('e.g. PRO- gives PRO-00012'),
                 TextInput::make('contract_prefix')->label('Contract number prefix')->required()->maxLength(10)->regex('/^[A-Za-z0-9\-\/]+$/'),
+                TextInput::make('project_prefix')->label('Project number prefix')->required()->maxLength(10)->regex('/^[A-Za-z0-9\-\/]+$/'),
             ])]),
+            Section::make('Projects')->schema([
+                TextInput::make('default_hourly_rate')->label('Default hourly rate (excl. VAT)')->numeric()->prefix('R')->minValue(0)->required()
+                    ->helperText('Used for hourly projects that don\'t set their own rate. Time keeps the rate it was logged at.'),
+            ]),
             Section::make('Proposals')->schema([
                 TextInput::make('proposal_valid_days')->label('Valid for (days)')->numeric()->minValue(1)->maxValue(365)->required()->default(30),
                 Textarea::make('proposal_terms')->label('Standard terms')->rows(5)->maxLength(10000)->helperText('Added to every new proposal; you can change them per proposal.'),
@@ -73,6 +78,8 @@ class CrmSettingsPage extends Page
         $d = $this->form->getState();
         $d['proposal_prefix'] = strtoupper(trim((string) $d['proposal_prefix']));
         $d['contract_prefix'] = strtoupper(trim((string) $d['contract_prefix']));
+        $d['project_prefix'] = strtoupper(trim((string) $d['project_prefix']));
+        $d['default_hourly_rate'] = round(max((float) ($d['default_hourly_rate'] ?? 0), 0), 2);
         $d['proposal_valid_days'] = max(1, min(365, (int) ($d['proposal_valid_days'] ?? 30) ?: 30));
         $d['proposal_terms'] = trim((string) ($d['proposal_terms'] ?? '')) ?: null;
         $d['business_form_enabled'] = (bool) ($d['business_form_enabled'] ?? false);

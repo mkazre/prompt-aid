@@ -78,6 +78,18 @@ class Crm
             ->filter(fn (User $u) => self::can('manage', $u))->values();
     }
 
+    /** Everyone with CRM access (view or manage): project teams and task assignees. */
+    public static function team(): Collection
+    {
+        return User::query()->where('status', 'active')->whereNotIn('role', self::NO_CRM_ROLES)->orderBy('name')->get()
+            ->filter(fn (User $u) => self::can('view', $u))->values();
+    }
+
+    public static function teamOptions(): array
+    {
+        return self::team()->pluck('name', 'id')->all();
+    }
+
     public static function staffOptions(): array
     {
         return self::staff()->pluck('name', 'id')->all();

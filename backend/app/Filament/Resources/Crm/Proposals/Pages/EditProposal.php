@@ -148,6 +148,15 @@ class EditProposal extends EditRecord
                         $c = Acc::orHalt(fn () => app(ContractService::class)->fromProposal($p(), (int) $data['type_id'], Auth::user()));
                         $this->redirect(ContractResource::getUrl('edit', ['record' => $c]));
                     }),
+                Action::make('project')->label('Make project')->icon('heroicon-o-rectangle-stack')
+                    ->visible(fn () => $manage() && $this->getRecord()->status === 'accepted' && $this->getRecord()->contact_id
+                        && ! \App\Models\Crm\Project::query()->where('proposal_id', $this->getRecord()->id)->exists())
+                    ->requiresConfirmation()->modalDescription('Starts a fixed-price project at the proposal price (excl. VAT), so the team can plan tasks and log time.')
+                    ->action(function () use ($p) {
+                        if ($pr = Acc::orHalt(fn () => app(\App\Services\Crm\ProjectService::class)->fromProposal($p(), Auth::user()))) {
+                            $this->redirect(\App\Filament\Resources\Crm\Projects\ProjectResource::getUrl('edit', ['record' => $pr]));
+                        }
+                    }),
                 Action::make('duplicate')->label('Duplicate')->icon('heroicon-o-square-2-stack')->visible($manage)
                     ->requiresConfirmation()
                     ->action(function () use ($svc, $p) {

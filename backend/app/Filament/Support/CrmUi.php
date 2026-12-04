@@ -54,7 +54,7 @@ class CrmUi
     {
         return [Grid::make(2)->schema([
             DateTimePicker::make('remind_at')->label('Remind on')->native(false)->seconds(false)->required()->minDate(now())->default(now()->addDay()->setTime(9, 0)),
-            Select::make('user_id')->label('Remind')->options(fn () => Crm::staff()->pluck('name', 'id')->all() + [Auth::id() => Auth::user()?->name])->default(fn () => Auth::id())->required(),
+            Select::make('user_id')->label('Remind')->options(fn () => Crm::teamOptions() + [Auth::id() => Auth::user()?->name])->default(fn () => Auth::id())->required(),
             TextInput::make('note')->label('About')->required()->maxLength(255)->columnSpanFull(),
         ])];
     }

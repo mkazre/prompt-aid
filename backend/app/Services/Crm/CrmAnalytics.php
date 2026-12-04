@@ -42,6 +42,27 @@ class CrmAnalytics
             'reminders' => $me ? Reminder::query()->where('user_id', $me->id)->whereNull('done_at')->where('remind_at', '<=', $now->copy()->endOfDay()->addDays(7))->orderBy('remind_at')->limit(10)->get() : collect(),
             'stale' => Lead::query()->open()->where(fn ($q) => $q->whereNull('last_contacted_at')->where('created_at', '<', $now->copy()->subDays(7))
                 ->orWhere('last_contacted_at', '<', $now->copy()->subDays(14)))->count(),
+        ] + $this->work($me);
+    }
+
+    /** Projects, tasks and time for the dashboard (release B). */
+    public function work(?User $me): array
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasTable('crm_projects')) {
+            return ['projects_open' => 0, 'projects_late' => 0, 'unbilled_value' => 0.0, 'unbilled_minutes' => 0, 'my_tasks' => collect(), 'my_week_minutes' => 0];
+        }
+        $unbilled = \App\Models\Crm\TimeEntry::query()->where('is_billable', true)->whereNull('invoice_id')->whereNull('started_at')
+            ->whereHas('project', fn ($q) => $q->where('billing_type', 'hourly'))->get(['minutes', 'hourly_rate']);
+
+        return [
+            'projects_open' => \App\Models\Crm\Project::query()->open()->count(),
+            'projects_late' => \App\Models\Crm\Project::query()->open()->whereNotNull('due_date')->whereDate('due_date', '<', now()->toDateString())->count(),
+            'unbilled_minutes' => (int) $unbilled->sum('minutes'),
+            'unbilled_value' => round($unbilled->sum(fn ($t) => $t->minutes / 60 * (float) $t->hourly_rate), 2),
+            'my_tasks' => $me ? \App\Models\Crm\Task::query()->open()->where('assignee_id', $me->id)->with(['project.customer', 'customer'])
+                ->orderByRaw('due_date IS NULL')->orderBy('due_date')->limit(8)->get() : collect(),
+            'my_week_minutes' => $me ? (int) \App\Models\Crm\TimeEntry::query()->where('user_id', $me->id)->whereNull('started_at')
+                ->whereBetween('date', [now()->startOfWeek()->toDateString(), now()->endOfWeek()->toDateString()])->sum('minutes') : 0,
         ];
     }
 

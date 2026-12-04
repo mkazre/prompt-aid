@@ -67,7 +67,30 @@
         </div>
     </div>
 
+    {{-- Projects and work --}}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <a href="{{ \App\Filament\Resources\Crm\Projects\ProjectResource::getUrl('index') }}" style="{{ $s['card'] }};text-decoration:none;color:inherit"><div style="{{ $s['lab'] }}">Open projects</div><div style="{{ $s['val'] }};font-size:28px">{{ $d['projects_open'] }}</div><div style="{{ $sub }}">{{ $d['projects_late'] ? $d['projects_late'].' past deadline' : 'none past deadline' }}</div></a>
+        <a href="{{ \App\Filament\Resources\Crm\Projects\ProjectResource::getUrl('index', ['filters' => ['unbilled' => ['isActive' => true]]]) }}" style="{{ $s['card'] }};text-decoration:none;color:inherit"><div style="{{ $s['lab'] }}">Time not yet invoiced</div><div style="{{ $s['val'] }};font-size:28px">{{ $money($d['unbilled_value']) }}</div><div style="{{ $sub }}">{{ \App\Models\Crm\TimeEntry::format($d['unbilled_minutes']) }} hours on hourly projects</div></a>
+        <a href="{{ \App\Filament\Resources\Crm\Time\TimeEntryResource::getUrl('index') }}" style="{{ $s['card'] }};text-decoration:none;color:inherit"><div style="{{ $s['lab'] }}">My time this week</div><div style="{{ $s['val'] }};font-size:28px">{{ \App\Models\Crm\TimeEntry::format($d['my_week_minutes']) }}</div><div style="{{ $sub }}">hours logged</div></a>
+    </div>
+
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+        {{-- My tasks --}}
+        <div style="{{ $s['panel'] }}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <div style="font-weight:800">My tasks</div>
+                <a href="{{ \App\Filament\Pages\Crm\TaskBoardPage::getUrl() }}" style="font-size:12px;color:#D0211C;font-weight:600">Board →</a>
+            </div>
+            @forelse ($d['my_tasks'] as $tk)
+                <div style="{{ $row }}">
+                    <span><b>{{ $tk->title }}</b> <span style="color:#6b7280">· {{ $tk->context() }}</span></span>
+                    <span style="white-space:nowrap;font-weight:700;color:{{ $tk->isOverdue() ? '#C8102E' : '#374151' }}">{{ $tk->due_date ? ($tk->isOverdue() ? '⚠ ' : '').$tk->due_date->format('j M') : '' }}</span>
+                </div>
+            @empty
+                <div style="{{ $sub }}">No open tasks.</div>
+            @endforelse
+        </div>
+
         {{-- My follow-ups --}}
         <div style="{{ $s['panel'] }}">
             <div style="font-weight:800;margin-bottom:8px">My follow-ups · next 7 days</div>
