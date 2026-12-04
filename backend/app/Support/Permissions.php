@@ -146,6 +146,11 @@ class Permissions
         'recording-storage.manage' => ['group' => 'System', 'label' => 'Recording storage (Bunny.net, retention, JaaS webhook) — super admin only'],
         'practice-billing.view' => ['group' => 'Finance', 'label' => 'Practice billing overview (MRR, renewals, failed payments) — super admin only'],
         'practice-billing-settings.manage' => ['group' => 'Finance', 'label' => 'Practice billing settings (enforcement, gated features, grace period) — super admin only'],
+        // Accounting suite (Prompt Aid's own books). Grant to an "Accountant" role as needed.
+        'accounting.view' => ['group' => 'Accounting', 'label' => 'Accounting: view the books (dashboard, invoices, bills, payments, journals, banking, reports)'],
+        'accounting.post' => ['group' => 'Accounting', 'label' => 'Accounting: capture & approve invoices, bills, payments, journals; import & match bank statements; budgets'],
+        'accounting.manage' => ['group' => 'Accounting', 'label' => 'Accounting: settings, lock date, chart of accounts, VAT, platform posting & backfill, reconciliations'],
+        'payroll.manage' => ['group' => 'Accounting', 'label' => 'Payroll: employees (salary & ID data), payroll runs, payslips, EMP201'],
     ];
 
     /**

@@ -7,6 +7,7 @@ return [
     App\Providers\DispatchServiceProvider::class,
     App\Providers\ConsultHubServiceProvider::class,
     App\Providers\FinanceServiceProvider::class,
+    App\Providers\AccountingServiceProvider::class,
     App\Providers\PracticeCallServiceProvider::class,
     App\Providers\PracticeBillingServiceProvider::class,
     App\Providers\Filament\AdminPanelProvider::class,
