@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Resources\Accounting\Payroll;
+namespace App\Filament\Resources\Payroll\TaxTables;
 
-use App\Filament\Resources\Accounting\Payroll\Pages\ManagePayrollTaxTables;
+use App\Filament\Resources\Payroll\TaxTables\Pages\ManagePayrollTaxTables;
 use App\Filament\Resources\Accounting\Support\Acc;
 use App\Models\Accounting\PayrollTaxTable;
 use BackedEnum;
@@ -21,22 +21,22 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 use UnitEnum;
 
-/** Staff → Accounting → SARS tax tables (one per tax year; update from the Budget each February). */
+/** Staff → Payroll setup → SARS tax tables (one per tax year; update from the Budget each February). */
 class PayrollTaxTableResource extends Resource
 {
     protected static ?string $model = PayrollTaxTable::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-table-cells';
 
-    protected static string|UnitEnum|null $navigationGroup = Acc::SETUP_GROUP;
+    protected static string|UnitEnum|null $navigationGroup = Acc::HR_SETUP_GROUP;
 
     protected static ?string $navigationLabel = 'SARS tax tables';
 
     protected static ?string $modelLabel = 'tax table';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 3;
 
-    protected static ?string $slug = 'accounting/tax-tables';
+    protected static ?string $slug = 'payroll/tax-tables';
 
     public static function canViewAny(): bool
     {
@@ -89,6 +89,25 @@ class PayrollTaxTableResource extends Resource
                 ]),
                 TextInput::make('source_note')->label('Source / note')->maxLength(255),
             ]),
+            Section::make('Related rates for the year')->schema([
+                Grid::make(3)->schema([
+                    TextInput::make('official_interest_rate')->label('Official interest rate % (repo + 1%)')->numeric()->default(8.25)
+                        ->helperText('Low-interest staff loan fringe benefit. Update when the repo rate changes.'),
+                    TextInput::make('minimum_wage_hourly')->label('National minimum wage (per hour)')->numeric()->prefix('R'),
+                    TextInput::make('coida_earnings_ceiling')->label('COIDA earnings ceiling (annual)')->numeric()->prefix('R')
+                        ->helperText('From the Compensation Fund notice; blank = not capped'),
+                ]),
+                Repeater::make('eti_bands')->label('Employment Tax Incentive (monthly)')->addActionLabel('Add band')->collapsed()
+                    ->helperText('ETI = base + % × (remuneration − from). First 12 qualifying months, then the second 12.')
+                    ->schema([Grid::make(6)->schema([
+                        TextInput::make('from')->numeric()->required()->prefix('R'),
+                        TextInput::make('to')->numeric()->required()->prefix('R'),
+                        TextInput::make('first_base')->label('Yr 1 base')->numeric()->required(),
+                        TextInput::make('first_pct')->label('Yr 1 %')->numeric()->required(),
+                        TextInput::make('second_base')->label('Yr 2 base')->numeric()->required(),
+                        TextInput::make('second_pct')->label('Yr 2 %')->numeric()->required(),
+                    ])]),
+            ])->collapsed(),
         ]);
     }
 

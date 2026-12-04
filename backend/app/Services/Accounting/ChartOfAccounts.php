@@ -27,6 +27,7 @@ class ChartOfAccounts
         ['1060', 'Payment Gateway Clearing (PayFast / Paystack / Ozow)', 'asset', 'bank', 'gateway_clearing'],
         ['1100', 'Accounts Receivable (Debtors)', 'asset', 'receivable', 'ar'],
         ['1150', 'Amounts Owed by Providers (cash collected)', 'asset', 'current_asset', null],
+        ['1160', 'Staff Loans & Advances', 'asset', 'current_asset', 'staff_loans'],
         ['1200', 'Prepayments & Deposits Paid', 'asset', 'current_asset', null],
         ['1300', 'VAT Input', 'asset', 'vat_input', 'vat_input'],
         ['1500', 'Computer Equipment', 'asset', 'fixed_asset', null],
@@ -49,6 +50,8 @@ class ChartOfAccounts
         ['2320', 'SDL Payable', 'liability', 'current_liability', 'sdl_payable'],
         ['2330', 'Net Salaries Payable', 'liability', 'current_liability', 'salaries_payable'],
         ['2340', 'Retirement Fund & Other Deductions Payable', 'liability', 'current_liability', 'payroll_deductions'],
+        ['2350', 'Medical Aid Payable', 'liability', 'current_liability', 'medical_payable'],
+        ['2360', 'Pension & Provident Funds Payable', 'liability', 'current_liability', 'retirement_payable'],
         ['2400', 'Accrued Expenses', 'liability', 'current_liability', null],
         ['2500', 'Credit Card', 'liability', 'current_liability', null],
         ['2700', 'Long-term Loan', 'liability', 'long_term_liability', null],
@@ -76,6 +79,7 @@ class ChartOfAccounts
         ['4500', 'Corporate & Wellness Contracts', 'income', 'revenue', null],
         ['4800', 'Interest Received', 'income', 'other_income', null],
         ['4850', 'Profit / (Loss) on Disposal of Assets', 'income', 'other_income', 'asset_disposal'],
+        ['4860', 'Employment Tax Incentive (ETI)', 'income', 'other_income', 'eti_income'],
         ['4900', 'Sundry Income', 'income', 'other_income', null],
         ['4950', 'Platform Adjustments', 'income', 'other_income', 'platform_adjustments'],
 
@@ -94,7 +98,8 @@ class ChartOfAccounts
         ['6010', 'Bank Charges', 'expense', 'operating_expense', 'bank_charges'],
         ['6020', 'Salaries & Wages', 'expense', 'operating_expense', 'salaries'],
         ['6025', 'Employer UIF & SDL', 'expense', 'operating_expense', 'employer_contributions'],
-        ['6027', 'Retirement Fund Contributions (employer)', 'expense', 'operating_expense', null],
+        ['6027', 'Retirement Fund Contributions (employer)', 'expense', 'operating_expense', 'employer_retirement'],
+        ['6028', 'Medical Aid Contributions (employer)', 'expense', 'operating_expense', 'employer_medical'],
         ['6030', 'Rent & Office Costs', 'expense', 'operating_expense', null],
         ['6040', 'Telephone & Internet', 'expense', 'operating_expense', null],
         ['6050', 'Electricity & Water', 'expense', 'operating_expense', null],
@@ -144,6 +149,7 @@ class ChartOfAccounts
         }
 
         self::taxTables();
+        \App\Services\Payroll\PayItemCatalogue::ensure();
 
         $settings = AccountingSetting::current();
         if (! $settings->default_bank_account_id) {
@@ -187,5 +193,15 @@ class ChartOfAccounts
             'retirement_cap_percent' => 27.5, 'retirement_cap_annual' => 350000,
             'source_note' => 'SARS rates of tax for individuals and medical tax credit rates, 2027 tax year (1 Mar 2026 – 28 Feb 2027). UIF ceiling, SDL and retirement cap carried over from 2025/26 — confirm if they change.',
         ]);
+
+        // Payroll release A fields: fill only what is still empty, so admins' edits are never overwritten.
+        if (Schema::hasColumn('acc_payroll_tax_tables', 'eti_bands')) {
+            foreach (PayrollTaxTable::query()->get() as $t) {
+                $t->update(array_filter([
+                    'eti_bands' => $t->eti_bands ?: PayrollTaxTable::DEFAULT_ETI_BANDS,
+                    'minimum_wage_hourly' => $t->minimum_wage_hourly ?: 28.79,
+                ], fn ($v) => $v !== null));
+            }
+        }
     }
 }

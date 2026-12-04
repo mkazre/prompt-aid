@@ -15,3 +15,11 @@ Route::middleware(['auth', 'throttle:60,1'])->prefix('accounting-print')->name('
     Route::get('/report/{report}', [PrintController::class, 'report'])->name('report');
     Route::get('/payroll/{run}', [PrintController::class, 'payroll'])->whereNumber('run')->name('payroll');
 });
+
+Route::middleware(['auth', 'throttle:60,1'])->prefix('payroll-print')->name('payroll.print.')->group(function () {
+    Route::get('/document/{document}', [\App\Http\Controllers\Payroll\PayrollPrintController::class, 'document'])->whereNumber('document')->name('document');
+    Route::get('/payslip-pdf/{payslip}', [\App\Http\Controllers\Payroll\PayrollPrintController::class, 'payslipPdf'])->whereNumber('payslip')->name('payslip-pdf');
+    Route::get('/ui19/{employee}', [\App\Http\Controllers\Payroll\PayrollPrintController::class, 'ui19'])->whereNumber('employee')->name('ui19');
+    Route::get('/certificates', [\App\Http\Controllers\Payroll\PayrollPrintController::class, 'certificates'])->name('certificates');
+    Route::get('/emp201', [\App\Http\Controllers\Payroll\PayrollPrintController::class, 'emp201'])->name('emp201');
+});

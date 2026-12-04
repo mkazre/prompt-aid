@@ -129,7 +129,7 @@ class PrintController extends Controller
     public function payslip(int $payslip)
     {
         abort_unless(Acc::can('payroll'), 403);
-        $p = Payslip::query()->with(['employee', 'run.taxTable'])->findOrFail($payslip);
+        $p = Payslip::query()->with(['employee.department', 'employee.position', 'lines', 'run.taxTable'])->findOrFail($payslip);
 
         return view('accounting.print.payslips', ['slips' => collect([$p]), 'company' => $this->company()]);
     }
@@ -137,7 +137,7 @@ class PrintController extends Controller
     public function payroll(int $run)
     {
         abort_unless(Acc::can('payroll'), 403);
-        $r = PayrollRun::query()->with(['payslips.employee', 'taxTable'])->findOrFail($run);
+        $r = PayrollRun::query()->with(['payslips.employee.department', 'payslips.employee.position', 'payslips.lines', 'taxTable'])->findOrFail($run);
         $r->payslips->each->setRelation('run', $r);
 
         return view('accounting.print.payslips', ['slips' => $r->payslips->sortBy(fn ($p) => $p->employee?->name)->values(), 'company' => $this->company()]);

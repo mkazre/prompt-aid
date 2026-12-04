@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Resources\Accounting\Payroll\Pages;
+namespace App\Filament\Resources\Payroll\TaxTables\Pages;
 
-use App\Filament\Resources\Accounting\Payroll\PayrollTaxTableResource;
+use App\Filament\Resources\Payroll\TaxTables\PayrollTaxTableResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 

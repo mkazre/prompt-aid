@@ -7,7 +7,17 @@
         $run = $p->run;
         $e = $p->employee;
         $w = $p->workings ?? [];
-        $deductions = $p->paye + $p->uif_employee + $p->retirement + $p->other_deductions;
+        $earn = $p->lines->whereIn('category', ['earning', 'allowance']);
+        $ded = $p->lines->where('category', 'deduction');
+        $fringe = $p->lines->where('category', 'fringe_benefit');
+        $co = $p->lines->where('category', 'company_contribution');
+        // Payslips from before the pay-item lines existed
+        if ($earn->isEmpty()) {
+            $earn = collect([(object) ['name' => 'Basic salary', 'amount' => $p->basic_salary, 'quantity' => null]])
+                ->when($p->allowances > 0, fn ($c) => $c->push((object) ['name' => 'Taxable allowances', 'amount' => $p->allowances, 'quantity' => null]));
+        }
+        $totalDed = $p->total_deductions ?: ($p->paye + $p->uif_employee + $p->retirement + $p->other_deductions);
+        $ytd = $p->ytd ?? [];
     @endphp
     <div class="sheet">
         <div class="head">
@@ -17,52 +27,73 @@
             </div>
             <div style="text-align:right">
                 <h1>Payslip</h1>
-                <div><b>{{ \Carbon\Carbon::parse($run->period.'-01')->format('F Y') }}</b></div>
-                <div class="muted">Paid {{ $run->pay_date->format('j M Y') }}</div>
+                <div><b>{{ $run->label() }}</b></div>
+                <div class="muted">Paid {{ $run->pay_date->format('j M Y') }}@if ($p->is_final) · <b style="color:#C8102E">Final pay</b>@endif</div>
+                @if ($run->status !== 'finalised')<div class="badge" style="background:#B7791F1a;color:#B7791F;margin-top:6px">Draft</div>@endif
             </div>
         </div>
         <div class="grid2">
             <div class="box">
                 <div style="font-weight:700;font-size:15px">{{ $e?->name }}</div>
-                @if ($e?->job_title)<div>{{ $e->job_title }}</div>@endif
-                @if ($e?->employee_number)<div class="muted">Employee no. {{ $e->employee_number }}</div>@endif
-                @if ($e?->tax_number)<div class="muted">Tax no. {{ $e->tax_number }}</div>@endif
+                <div>{{ $e?->job_title ?: $e?->position?->title }}@if ($e?->department) · {{ $e->department->name }}@endif</div>
+                <div class="muted">Employee no. {{ $e?->employee_number ?? '—' }}@if ($e?->tax_number) · Tax no. {{ $e->tax_number }}@endif</div>
+                @if ($e?->start_date)<div class="muted">Employed since {{ $e->start_date->format('j M Y') }}</div>@endif
             </div>
             <div class="box">
+                <div class="muted">Tax year {{ $run->tax_year ?? ($w['tax_year'] ?? '') }} · {{ ucfirst($run->frequency ?? 'monthly') }}</div>
                 @if ($e?->bank_name)<div class="muted">Paid into {{ $e->bank_name }} @if ($e->bank_account_number) ···{{ substr((string) $e->bank_account_number, -4) }}@endif</div>@endif
-                <div style="font-size:12px" class="muted">Tax year {{ $w['tax_year'] ?? $run->taxTable?->label }}</div>
-                <div style="font-size:20px;font-weight:900;margin-top:6px">Net pay {{ $m($p->net) }}</div>
+                @if ($p->hours_worked !== null)<div class="muted">Hours worked {{ rtrim(rtrim(number_format($p->hours_worked, 2), '0'), '.') }}</div>@endif
+                <div style="font-size:22px;font-weight:900;margin-top:6px;color:#D0211C">Net pay {{ $m($p->net) }}</div>
             </div>
         </div>
         <div class="grid2">
             <div>
                 <table>
                     <thead><tr><th>Earnings</th><th class="r">Amount</th></tr></thead>
-                    <tr><td>Basic salary</td><td class="r">{{ $m($p->basic_salary) }}</td></tr>
-                    @if ($p->allowances > 0)<tr><td>Taxable allowances</td><td class="r">{{ $m($p->allowances) }}</td></tr>@endif
-                    <tr class="tot"><td>Gross pay</td><td class="r">{{ $m($p->gross) }}</td></tr>
+                    @foreach ($earn as $l)<tr><td>{{ $l->name }}</td><td class="r">{{ $m($l->amount) }}</td></tr>@endforeach
+                    <tr class="tot"><td>Total earnings</td><td class="r">{{ $m($p->gross) }}</td></tr>
                 </table>
             </div>
             <div>
                 <table>
                     <thead><tr><th>Deductions</th><th class="r">Amount</th></tr></thead>
-                    <tr><td>PAYE</td><td class="r">{{ $m($p->paye) }}</td></tr>
+                    <tr><td>PAYE (income tax)</td><td class="r">{{ $m($p->paye) }}</td></tr>
                     <tr><td>UIF</td><td class="r">{{ $m($p->uif_employee) }}</td></tr>
-                    @if ($p->retirement > 0)<tr><td>Pension / RA</td><td class="r">{{ $m($p->retirement) }}</td></tr>@endif
-                    @if ($p->other_deductions > 0)<tr><td>Other deductions</td><td class="r">{{ $m($p->other_deductions) }}</td></tr>@endif
-                    <tr class="tot"><td>Total deductions</td><td class="r">{{ $m($deductions) }}</td></tr>
+                    @forelse ($ded as $l)
+                        <tr><td>{{ $l->name }}</td><td class="r">{{ $m($l->amount) }}</td></tr>
+                    @empty
+                        @if ($p->retirement > 0)<tr><td>Pension / RA</td><td class="r">{{ $m($p->retirement) }}</td></tr>@endif
+                        @if ($p->other_deductions > 0)<tr><td>Other deductions</td><td class="r">{{ $m($p->other_deductions) }}</td></tr>@endif
+                    @endforelse
+                    <tr class="tot"><td>Total deductions</td><td class="r">{{ $m($totalDed) }}</td></tr>
                 </table>
             </div>
         </div>
-        <table style="margin-top:8px">
-            <thead><tr><th>Employer contributions</th><th class="r">Amount</th></tr></thead>
-            <tr><td>UIF (employer)</td><td class="r">{{ $m($p->uif_employer) }}</td></tr>
-            <tr><td>SDL</td><td class="r">{{ $m($p->sdl) }}</td></tr>
-        </table>
-        <div class="foot">
-            PAYE workings: annual taxable income {{ $m($w['annual_taxable_income'] ?? 0) }} · tax before rebates {{ $m($w['tax_before_rebates'] ?? 0) }}
-            · rebates {{ $m($w['rebates'] ?? 0) }} · medical credits {{ $m(($w['medical_credits_monthly'] ?? 0) * 12) }} per year · annual PAYE {{ $m($w['annual_paye'] ?? 0) }}.
+        <div class="grid2">
+            <div>
+                @if ($fringe->isNotEmpty())
+                <table>
+                    <thead><tr><th>Fringe benefits (taxable, not paid in cash)</th><th class="r">Amount</th></tr></thead>
+                    @foreach ($fringe as $l)<tr><td>{{ $l->name }}</td><td class="r">{{ $m($l->amount) }}</td></tr>@endforeach
+                </table>
+                @endif
+            </div>
+            <div>
+                <table>
+                    <thead><tr><th>Company contributions</th><th class="r">Amount</th></tr></thead>
+                    <tr><td>UIF (employer)</td><td class="r">{{ $m($p->uif_employer) }}</td></tr>
+                    @if ($p->sdl > 0)<tr><td>SDL</td><td class="r">{{ $m($p->sdl) }}</td></tr>@endif
+                    @foreach ($co as $l)<tr><td>{{ $l->name }}</td><td class="r">{{ $m($l->amount) }}</td></tr>@endforeach
+                </table>
+            </div>
         </div>
+        @if ($ytd)
+            <table style="margin-top:4px">
+                <thead><tr><th>Year to date</th><th class="r">Gross</th><th class="r">Taxable</th><th class="r">PAYE</th><th class="r">UIF</th><th class="r">Net pay</th></tr></thead>
+                <tr><td class="muted">{{ $run->tax_year }}</td><td class="r">{{ $m($ytd['gross'] ?? 0) }}</td><td class="r">{{ $m($ytd['taxable'] ?? 0) }}</td><td class="r">{{ $m($ytd['paye'] ?? 0) }}</td><td class="r">{{ $m($ytd['uif'] ?? 0) }}</td><td class="r">{{ $m($ytd['net'] ?? 0) }}</td></tr>
+            </table>
+        @endif
+        <div class="foot">PAYE: {{ $w['periods_per_year'] ?? 12 }} pay periods a year · annual taxable income {{ $m($w['annual_taxable_income'] ?? 0) }}@if (($w['retirement_deduction_annual'] ?? 0) > 0) after retirement fund deductions of {{ $m($w['retirement_deduction_annual']) }}@endif · rebates {{ $m($w['rebates'] ?? 0) }}@if (($w['medical_credits_period'] ?? 0) > 0) · medical tax credits {{ $m($w['medical_credits_period']) }} this period @endif @if (($w['paye_irregular'] ?? 0) > 0) · tax on irregular payments {{ $m($w['paye_irregular']) }}@endif.</div>
     </div>
 @endforeach
 @endsection

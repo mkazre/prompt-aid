@@ -20,6 +20,12 @@ class Acc
 
     public const SETUP_GROUP = 'Accounting setup';
 
+    public const HR_GROUP = 'Payroll & HR';
+
+    public const HR_COMPLIANCE_GROUP = 'Payroll compliance';
+
+    public const HR_SETUP_GROUP = 'Payroll setup';
+
     public static function can(string $level = 'view'): bool
     {
         $u = Auth::user();
