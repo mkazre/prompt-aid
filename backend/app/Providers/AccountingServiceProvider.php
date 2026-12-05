@@ -39,6 +39,9 @@ class AccountingServiceProvider extends ServiceProvider
                 if (\Illuminate\Support\Facades\Schema::hasTable('crm_tasks')) {
                     app(\App\Services\Crm\TaskService::class)->dueTick();
                 }
+                if (\App\Services\Crm\PortalService::ready()) {
+                    app(\App\Services\Crm\CredentialService::class)->noticeTick();
+                }
             }
         }));
         // A provider application on the website becomes a CRM lead (never blocks the application itself).

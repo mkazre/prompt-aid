@@ -13,6 +13,9 @@
   </div>
   <div class="pa-pop" style="padding:30px">
     <h3 style="margin-bottom:18px">Sign in</h3>
+    @if (session('status'))
+      <div class="pa-note" style="margin-bottom:16px">{{ session('status') }}</div>
+    @endif
     @if ($errors->any())
       <div class="pa-note" style="margin-bottom:16px;border-color:var(--pa-signal);color:var(--pa-signal)">{{ $errors->first() }}</div>
     @endif

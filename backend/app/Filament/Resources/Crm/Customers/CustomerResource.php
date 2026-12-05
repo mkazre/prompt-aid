@@ -159,6 +159,8 @@ class CustomerResource extends Resource
             RelationManagers\ContractsRelationManager::class,
             RelationManagers\ProjectsRelationManager::class,
             RelationManagers\InvoicesRelationManager::class,
+            RelationManagers\CredentialsRelationManager::class,
+            RelationManagers\SupportTicketsRelationManager::class,
             RelationManagers\RemindersRelationManager::class,
         ];
     }

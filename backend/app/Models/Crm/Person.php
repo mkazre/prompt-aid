@@ -16,7 +16,8 @@ class Person extends Model
 
     protected function casts(): array
     {
-        return ['is_primary' => 'boolean', 'gets_invoices' => 'boolean', 'gets_contracts' => 'boolean', 'is_active' => 'boolean'];
+        return ['is_primary' => 'boolean', 'gets_invoices' => 'boolean', 'gets_contracts' => 'boolean', 'is_active' => 'boolean',
+            'portal_enabled' => 'boolean', 'portal_token_expires_at' => 'datetime', 'portal_invited_at' => 'datetime', 'portal_last_seen_at' => 'datetime'];
     }
 
     public function customer(): BelongsTo
@@ -27,6 +28,21 @@ class Person extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** Sees invoices and the statement in the business portal. */
+    public function seesFinance(): bool
+    {
+        return $this->is_primary || $this->gets_invoices;
+    }
+
+    public function portalState(): string
+    {
+        return match (true) {
+            ! $this->portal_enabled => 'none',
+            $this->user_id !== null => 'active',
+            default => 'invited',
+        };
     }
 
     public function getNameAttribute(): string

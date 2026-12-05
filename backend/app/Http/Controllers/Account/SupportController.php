@@ -94,6 +94,8 @@ class SupportController extends Controller
 
     protected function authorizeOwner(Request $request, SupportTicket $ticket): void
     {
-        abort_unless((int) $ticket->user_id === (int) $request->user()->id, 404);
+        // Business portal tickets are shared with the colleagues who have portal access for the same customer.
+        abort_unless((int) $ticket->user_id === (int) $request->user()->id
+            || ($ticket->contact_id && \App\Services\Crm\PortalService::person($request->user(), (int) $ticket->contact_id)), 404);
     }
 }

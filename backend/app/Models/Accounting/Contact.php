@@ -74,6 +74,16 @@ class Contact extends Model
         return $this->hasMany(\App\Models\Crm\Project::class, 'contact_id');
     }
 
+    public function credentials(): HasMany
+    {
+        return $this->hasMany(\App\Models\Crm\Credential::class, 'contact_id');
+    }
+
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(\App\Models\SupportTicket::class, 'contact_id');
+    }
+
     public function estimates(): HasMany
     {
         return $this->hasMany(Estimate::class);

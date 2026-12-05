@@ -67,6 +67,15 @@
         </div>
     </div>
 
+    @if ($d['cred_ready'] ?? false)
+    {{-- Credentials, portal and business support --}}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <a href="{{ \App\Filament\Resources\Crm\Credentials\CredentialResource::getUrl('index', ['filters' => ['status' => ['value' => 'pending']]]) }}" style="{{ $s['card'] }};text-decoration:none;color:inherit"><div style="{{ $s['lab'] }}">Documents to check</div><div style="{{ $s['val'] }};font-size:28px">{{ $d['cred_pending'] }}</div><div style="{{ $sub }}">uploaded in the business portal</div></a>
+        <a href="{{ \App\Filament\Resources\Crm\Credentials\CredentialResource::getUrl('index', ['filters' => ['status' => ['value' => 'attention']]]) }}" style="{{ $s['card'] }};text-decoration:none;color:inherit"><div style="{{ $s['lab'] }}">Credentials</div><div style="{{ $s['val'] }};font-size:28px;{{ $d['cred_expired'] ? 'color:#dc2626' : '' }}">{{ $d['cred_expired'] }} <span style="font-size:14px;color:#6b7280">expired</span></div><div style="{{ $sub }}">{{ $d['cred_expiring'] }} expiring soon</div></a>
+        <a href="{{ \App\Filament\Resources\SupportTickets\SupportTicketResource::getUrl('index', ['filters' => ['business' => ['value' => '1']]]) }}" style="{{ $s['card'] }};text-decoration:none;color:inherit"><div style="{{ $s['lab'] }}">Business tickets</div><div style="{{ $s['val'] }};font-size:28px">{{ $d['biz_tickets'] }}</div><div style="{{ $sub }}">waiting for us · {{ $d['portal_users'] }} portal users</div></a>
+    </div>
+    @endif
+
     {{-- Projects and work --}}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
         <a href="{{ \App\Filament\Resources\Crm\Projects\ProjectResource::getUrl('index') }}" style="{{ $s['card'] }};text-decoration:none;color:inherit"><div style="{{ $s['lab'] }}">Open projects</div><div style="{{ $s['val'] }};font-size:28px">{{ $d['projects_open'] }}</div><div style="{{ $sub }}">{{ $d['projects_late'] ? $d['projects_late'].' past deadline' : 'none past deadline' }}</div></a>

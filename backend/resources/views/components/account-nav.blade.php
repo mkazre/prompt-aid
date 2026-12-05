@@ -14,6 +14,10 @@
       <div style="font-size:11px;color:var(--pa-muted)">{{ $acctSubtitle }}</div>
     </div>
   </div>
+  @if (\App\Services\Crm\PortalService::hasAccess($acctUser))
+    <div class="grp">Business</div>
+    <a href="{{ route('account.business.index') }}"><span class="d"></span>Business portal</a>
+  @endif
   <div class="grp">My care</div>
   <a href="{{ route('dashboard') }}" class="{{ $active === 'overview' ? 'is-on' : '' }}"><span class="d"></span>Overview</a>
   @if (\App\Support\Features::on('doctor_now'))<a href="{{ route('account.doctor-now') }}" class="{{ $active === 'doctor-now' ? 'is-on' : '' }}"><span class="d"></span>See a doctor now</a>@endif

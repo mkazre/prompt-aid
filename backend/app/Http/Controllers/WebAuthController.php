@@ -52,6 +52,12 @@ class WebAuthController extends Controller
             default => null,
         };
 
+        // A business customer's login (whatever its role) goes back to the business portal when that is where they were heading.
+        $intended = (string) $request->session()->get('url.intended', '');
+        if ($panelPath !== null && str_contains($intended, '/account/business') && \App\Services\Crm\PortalService::hasAccess($user)) {
+            return redirect()->intended();
+        }
+
         if ($panelPath !== null) {
             return redirect($panelPath);
         }

@@ -15,6 +15,7 @@ class Faq extends Model
         'patient' => 'Patients',
         'doctor' => 'Doctors',
         'driver' => 'Drivers',
+        'business' => 'Business customers',
     ];
 
     protected $fillable = ['faq_category_id', 'question', 'answer', 'audience', 'sort', 'is_active'];
@@ -40,7 +41,7 @@ class Faq extends Model
             ->where(fn (Builder $q) => $q->whereNull('faq_category_id')
                 ->orWhereHas('category', fn (Builder $c) => $c->where('is_active', true)));
 
-        if ($everything || ! in_array($role, ['patient', 'doctor', 'driver'], true)) {
+        if ($everything || ! in_array($role, ['patient', 'doctor', 'driver', 'business'], true)) {
             return $query;
         }
 

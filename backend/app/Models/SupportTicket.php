@@ -56,7 +56,7 @@ class SupportTicket extends Model
 
     protected $fillable = [
         'reference', 'user_id', 'subject', 'category', 'status', 'priority',
-        'assigned_to', 'last_reply_at', 'last_reply_by', 'resolved_at', 'closed_at',
+        'assigned_to', 'last_reply_at', 'last_reply_by', 'resolved_at', 'closed_at', 'contact_id', 'first_response_at',
     ];
 
     protected function casts(): array
@@ -65,6 +65,7 @@ class SupportTicket extends Model
             'last_reply_at' => 'datetime',
             'resolved_at' => 'datetime',
             'closed_at' => 'datetime',
+            'first_response_at' => 'datetime',
         ];
     }
 
@@ -109,6 +110,12 @@ class SupportTicket extends Model
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    /** The business customer, when the ticket was opened from the business portal. */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Accounting\Contact::class, 'contact_id');
     }
 
     public function replies(): HasMany

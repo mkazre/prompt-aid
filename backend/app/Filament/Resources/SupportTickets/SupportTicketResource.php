@@ -104,7 +104,8 @@ class SupportTicketResource extends Resource
                     TextInput::make('subject')->required()->maxLength(255),
                     Placeholder::make('from')
                         ->label('From')
-                        ->content(fn (?SupportTicket $record) => $record?->user ? $record->user->name.' · '.$record->user->email.' · '.str_replace('_', ' ', $record->user->role) : '—'),
+                        ->content(fn (?SupportTicket $record) => ($record?->user ? $record->user->name.' · '.$record->user->email.' · '.str_replace('_', ' ', $record->user->role) : '—')
+                            .($record?->contact_id && $record->customer ? ' · for business customer '.$record->customer->name : '')),
                     Placeholder::make('opened')
                         ->label('Opened')
                         ->content(fn (?SupportTicket $record) => $record?->created_at?->format('j M Y H:i').' ('.$record?->created_at?->diffForHumans().')'),
@@ -129,12 +130,13 @@ class SupportTicketResource extends Resource
         };
 
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with(['user', 'assignee', 'customer']))
             ->defaultSort('last_reply_at', 'desc')
             ->columns([
                 TextColumn::make('reference')->searchable()->weight('bold')->copyable(),
                 TextColumn::make('subject')->searchable()->limit(50)->wrap(),
                 TextColumn::make('user.name')->label('From')->searchable()
-                    ->description(fn (SupportTicket $r) => str_replace('_', ' ', (string) $r->user?->role)),
+                    ->description(fn (SupportTicket $r) => $r->contact_id ? 'Business · '.$r->customer?->name : str_replace('_', ' ', (string) $r->user?->role)),
                 TextColumn::make('category')->badge()->color('gray')->formatStateUsing(fn ($state) => SupportTicket::CATEGORIES[$state] ?? $state),
                 TextColumn::make('status')->badge()->color($statusColor)->formatStateUsing(fn ($state) => SupportTicket::STAFF_STATUSES[$state] ?? $state),
                 TextColumn::make('priority')->badge()->formatStateUsing(fn ($state) => SupportTicket::PRIORITIES[$state] ?? $state)
@@ -148,6 +150,10 @@ class SupportTicketResource extends Resource
                 SelectFilter::make('status')->options(SupportTicket::STAFF_STATUSES),
                 SelectFilter::make('priority')->options(SupportTicket::PRIORITIES),
                 SelectFilter::make('category')->options(SupportTicket::CATEGORIES),
+                \Filament\Tables\Filters\TernaryFilter::make('business')->label('Business customers')->placeholder('All tickets')
+                    ->trueLabel('Only business customers')->falseLabel('Exclude business customers')
+                    ->queries(true: fn ($q) => $q->whereNotNull('contact_id'), false: fn ($q) => $q->whereNull('contact_id'), blank: fn ($q) => $q)
+                    ->visible(fn () => \Illuminate\Support\Facades\Schema::hasColumn('support_tickets', 'contact_id')),
                 Filter::make('mine')->label('Assigned to me')->query(fn (Builder $q) => $q->where('assigned_to', Auth::id())),
                 Filter::make('active')->label('Not resolved / closed')->default()
                     ->query(fn (Builder $q) => $q->whereIn('status', [SupportTicket::STATUS_OPEN, SupportTicket::STATUS_AWAITING_REPLY])),

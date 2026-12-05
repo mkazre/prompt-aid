@@ -6,6 +6,9 @@ use App\Models\Accounting\AccountingSetting;
 use App\Services\Crm\Crm;
 use App\Services\Crm\CrmCatalogue;
 use BackedEnum;
+use App\Models\Crm\Credential;
+use App\Services\Crm\PortalService;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -37,6 +40,13 @@ class CrmSettingsPage extends Page
 
     private const FIELDS = ['proposal_prefix', 'contract_prefix', 'project_prefix', 'proposal_valid_days', 'proposal_terms', 'business_form_enabled', 'default_hourly_rate'];
 
+    private const PORTAL_FIELDS = ['portal_enabled', 'credential_notice_days', 'credential_notify_customer'];
+
+    private static function portalReady(): bool
+    {
+        return PortalService::ready();
+    }
+
     public static function canAccess(): bool
     {
         return Crm::can('setup');
@@ -46,7 +56,15 @@ class CrmSettingsPage extends Page
     {
         abort_unless(static::canAccess(), 403);
         CrmCatalogue::ensure();
-        $this->form->fill(AccountingSetting::current()->only(self::FIELDS));
+        $s = AccountingSetting::current();
+        $data = $s->only(self::FIELDS);
+        if (self::portalReady()) {
+            $data += $s->only(self::PORTAL_FIELDS);
+            foreach (array_keys(Crm::SEGMENTS) as $seg) {
+                $data['rules'][$seg] = Credential::requiredFor($seg);
+            }
+        }
+        $this->form->fill($data);
     }
 
     public function form(Schema $schema): Schema
@@ -64,6 +82,19 @@ class CrmSettingsPage extends Page
             Section::make('Proposals')->schema([
                 TextInput::make('proposal_valid_days')->label('Valid for (days)')->numeric()->minValue(1)->maxValue(365)->required()->default(30),
                 Textarea::make('proposal_terms')->label('Standard terms')->rows(5)->maxLength(10000)->helperText('Added to every new proposal; you can change them per proposal.'),
+            ]),
+            Section::make('Business portal & credentials')->visible(self::portalReady())->schema([
+                Toggle::make('portal_enabled')->label('Business portal on the website (/account/business)')
+                    ->helperText('People at a customer you give access to (customer → People) see their proposals, contracts, invoices, projects, registrations and support.'),
+                Grid::make(2)->schema([
+                    TextInput::make('credential_notice_days')->label('Expiry reminders (days before)')->required()->maxLength(30)->regex('/^\s*\d{1,3}(\s*,\s*\d{1,3})*\s*$/')
+                        ->helperText('Comma-separated, e.g. 60,30,7. A last reminder goes out on expiry.'),
+                    Toggle::make('credential_notify_customer')->label('Also email the customer')->inline(false)
+                        ->helperText('Main contact, contract signers and portal users get the reminders too.'),
+                ]),
+                Section::make('Documents each kind of customer must hold')->collapsible()->collapsed()->schema([Grid::make(2)->schema(
+                    collect(Crm::SEGMENTS)->map(fn ($label, $seg) => CheckboxList::make('rules.'.$seg)->label($label)->options(Credential::SHORT)->columns(2)->bulkToggleable())->values()->all()
+                )]),
             ]),
             Section::make('Website')->schema([
                 Toggle::make('business_form_enabled')->label('Business enquiry form on the website (/business)')
@@ -83,7 +114,18 @@ class CrmSettingsPage extends Page
         $d['proposal_valid_days'] = max(1, min(365, (int) ($d['proposal_valid_days'] ?? 30) ?: 30));
         $d['proposal_terms'] = trim((string) ($d['proposal_terms'] ?? '')) ?: null;
         $d['business_form_enabled'] = (bool) ($d['business_form_enabled'] ?? false);
-        AccountingSetting::current()->update(array_intersect_key($d, array_flip(self::FIELDS)));
+        $save = array_intersect_key($d, array_flip(self::FIELDS));
+        if (self::portalReady()) {
+            $days = collect(explode(',', (string) ($d['credential_notice_days'] ?? '')))->map(fn ($x) => (int) trim($x))->filter(fn ($x) => $x > 0 && $x <= 365)->unique()->sortDesc()->values();
+            $save += [
+                'portal_enabled' => (bool) ($d['portal_enabled'] ?? false),
+                'credential_notify_customer' => (bool) ($d['credential_notify_customer'] ?? false),
+                'credential_notice_days' => $days->isEmpty() ? '60,30,7' : $days->implode(','),
+                'credential_rules' => collect(Crm::SEGMENTS)->keys()->mapWithKeys(fn ($seg) => [$seg => array_values(array_intersect(array_keys(Credential::TYPES), (array) ($d['rules'][$seg] ?? [])))])->all(),
+            ];
+        }
+        AccountingSetting::current()->update($save);
+        Credential::flush();
         Notification::make()->title('CRM settings saved')->success()->send();
     }
 }

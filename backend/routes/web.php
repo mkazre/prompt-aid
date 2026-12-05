@@ -66,6 +66,25 @@ Route::get('/business', [\App\Http\Controllers\Crm\CrmPublicController::class, '
 Route::post('/business', [\App\Http\Controllers\Crm\CrmPublicController::class, 'businessSubmit'])->middleware('throttle:5,10')->name('business.submit');
 Route::get('/crm-print/{kind}/{id}', [\App\Http\Controllers\Crm\CrmPublicController::class, 'print'])->whereIn('kind', ['proposal', 'contract'])->whereNumber('id')->middleware(['auth', 'throttle:60,1'])->name('crm.print');
 
+// CRM business portal: the invite link (set a password), the portal pages (/account/business) and credential files.
+Route::get('/business-portal/{token}', [\App\Http\Controllers\Crm\BusinessPortalController::class, 'invite'])->where('token', '[A-Za-z0-9]{32,64}')->middleware('throttle:30,1')->name('business-portal.accept');
+Route::post('/business-portal/{token}', [\App\Http\Controllers\Crm\BusinessPortalController::class, 'acceptInvite'])->where('token', '[A-Za-z0-9]{32,64}')->middleware('throttle:10,10')->name('business-portal.accept.store');
+Route::get('/crm-file/credential/{credential}', [\App\Http\Controllers\Crm\BusinessPortalController::class, 'credentialFile'])->whereNumber('credential')->middleware(['auth', 'throttle:60,1'])->name('crm.credential.file');
+Route::middleware(['auth', 'throttle:120,1'])->prefix('account/business')->name('account.business.')->controller(\App\Http\Controllers\Crm\BusinessPortalController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('/proposals', 'proposals')->name('proposals');
+    Route::get('/contracts', 'contracts')->name('contracts');
+    Route::get('/invoices', 'invoices')->name('invoices');
+    Route::get('/invoices/{invoice}', 'invoice')->whereNumber('invoice')->name('invoice');
+    Route::get('/statement', 'statement')->name('statement');
+    Route::get('/projects', 'projects')->name('projects');
+    Route::get('/credentials', 'credentials')->name('credentials');
+    Route::post('/credentials', 'uploadCredential')->middleware('throttle:20,10')->name('credentials.store');
+    Route::get('/support', 'support')->name('support');
+    Route::post('/support', 'openTicket')->middleware('throttle:support-write')->name('support.store');
+    Route::get('/help', 'help')->name('help');
+});
+
 Route::get('/emergency', [StaticPageController::class, 'emergency'])->name('emergency');
 Route::get('/emergency-results', [EmergencyResultsController::class, 'show'])->name('emergency.results');
 Route::post('/emergency/submit', [\App\Http\Controllers\TriageSubmissionController::class, 'store'])->name('emergency.submit');
@@ -238,5 +257,5 @@ require __DIR__.'/web_dashboards.php';
 // exclusion is baked into the route's own pattern rather than relying on
 // "runs after everything else" alone.
 Route::get('/{path}', [PageBuilderRenderController::class, 'render'])
-    ->where('path', '^(?!(login|register|join|dashboard|account|logout|appointments|checkout|rides|staff|vendor|partner|api|contact|doctors|clinics|pharmacies|storage|build|about|how-it-works|for-providers|faq|privacy|terms|legal-popia|shop|labs|specialists|shuttle|emergency|assets|driver|trip|tick|health-articles|general-practitioners|dentists|virtual-consult|radiology|laboratories|allied|see-a-doctor-now|topic-of-the-month|topics|testimonials|pay|payments|careers|proposal|contract|business|crm-print)(/|$)).+$')
+    ->where('path', '^(?!(login|register|join|dashboard|account|logout|appointments|checkout|rides|staff|vendor|partner|api|contact|doctors|clinics|pharmacies|storage|build|about|how-it-works|for-providers|faq|privacy|terms|legal-popia|shop|labs|specialists|shuttle|emergency|assets|driver|trip|tick|health-articles|general-practitioners|dentists|virtual-consult|radiology|laboratories|allied|see-a-doctor-now|topic-of-the-month|topics|testimonials|pay|payments|careers|proposal|contract|business|business-portal|crm-print|crm-file)(/|$)).+$')
     ->name('page-builder.render');

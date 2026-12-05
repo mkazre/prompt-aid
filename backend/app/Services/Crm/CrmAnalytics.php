@@ -42,7 +42,26 @@ class CrmAnalytics
             'reminders' => $me ? Reminder::query()->where('user_id', $me->id)->whereNull('done_at')->where('remind_at', '<=', $now->copy()->endOfDay()->addDays(7))->orderBy('remind_at')->limit(10)->get() : collect(),
             'stale' => Lead::query()->open()->where(fn ($q) => $q->whereNull('last_contacted_at')->where('created_at', '<', $now->copy()->subDays(7))
                 ->orWhere('last_contacted_at', '<', $now->copy()->subDays(14)))->count(),
-        ] + $this->work($me);
+        ] + $this->work($me) + $this->portal();
+    }
+
+    /** Credentials, business portal and business support (release C). */
+    public function portal(): array
+    {
+        if (! \App\Services\Crm\PortalService::ready()) {
+            return ['cred_ready' => false];
+        }
+        $cur = \App\Models\Crm\Credential::query()->current()->whereHas('customer', fn ($q) => $q->where('is_active', true));
+        $warn = now()->addDays(\App\Models\Crm\Credential::warnDays())->toDateString();
+
+        return [
+            'cred_ready' => true,
+            'cred_pending' => (clone $cur)->where('status', 'pending')->count(),
+            'cred_expired' => (clone $cur)->where('status', 'verified')->whereNotNull('expires_on')->where('expires_on', '<', now()->toDateString())->count(),
+            'cred_expiring' => (clone $cur)->where('status', 'verified')->whereBetween('expires_on', [now()->toDateString(), $warn])->count(),
+            'portal_users' => \App\Models\Crm\Person::query()->where('portal_enabled', true)->whereNotNull('user_id')->count(),
+            'biz_tickets' => \App\Models\SupportTicket::query()->whereNotNull('contact_id')->where('status', 'open')->count(),
+        ];
     }
 
     /** Projects, tasks and time for the dashboard (release B). */

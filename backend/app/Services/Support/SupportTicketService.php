@@ -35,6 +35,7 @@ class SupportTicketService
                 'status' => SupportTicket::STATUS_OPEN,
                 'last_reply_at' => now(),
                 'last_reply_by' => 'user',
+                'contact_id' => $data['contact_id'] ?? null,
             ]);
 
             $this->addReply($ticket, $user, (string) $data['message'], false, $file);
@@ -89,6 +90,7 @@ class SupportTicketService
             'last_reply_at' => now(),
             'last_reply_by' => 'staff',
             'assigned_to' => $ticket->assigned_to ?? $staff->id,
+            'first_response_at' => $ticket->first_response_at ?? now(),
         ])->save();
 
         app(InAppNotifier::class)->send(
