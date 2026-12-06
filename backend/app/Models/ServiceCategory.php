@@ -10,7 +10,12 @@ class ServiceCategory extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'icon', 'sort'];
+    protected $fillable = ['name', 'slug', 'icon', 'glyph', 'tone', 'color', 'sort'];
+
+    public function gradient(): string
+    {
+        return \App\Support\Icons\IconLibrary::gradient($this->tone ?: 'blue', $this->color);
+    }
 
     public function services(): HasMany
     {

@@ -18,9 +18,9 @@ class SiteContent
 
     public const DEFAULTS = [
         'home' => [
-            'eyebrow' => 'ONE TECH, ONE GLOBE, ONE EXCELLENT CARE',
+            'eyebrow' => '',
             'title' => 'Find a doctor, connect virtually and get a lift to your consultation',
-            'lead' => 'Download our sleek app and get all the benefits of promptaid right at the palm of your hand',
+            'lead' => 'Book verified doctors near you, consult by video, and get a ride to and from your visit, all in one place.',
             'app_store_url' => '',
             'play_store_url' => '',
             'status_note' => 'Please note the status colour of our practitioners; where green means the practitioner is available to see you in 30 min, orange means the practitioner is available to see you on the next available slot on the queue for that day and red means the practitioner is not available to see you on the day but future consults can be booked through the facility\'s admin.',
@@ -36,6 +36,17 @@ class SiteContent
             'topic_heading' => 'Topic of the month',
             'topic_read_label' => 'Read topic',
             'topic_testimonial_label' => 'Submit a testimonial',
+            // Premium design: hero slider. Wrap words in *stars* to colour them.
+            'slide_care_button' => 'Find a doctor',
+            'slide_virtual_kicker' => 'Virtual consult',
+            'slide_virtual_title' => 'See a doctor *by video*, wherever you are',
+            'slide_virtual_text' => 'Book a video consult with a registered doctor. Your script goes straight to a pharmacy of your choice.',
+            'slide_shuttle_kicker' => 'Medical shuttle',
+            'slide_shuttle_title' => 'A safe *lift to your appointment* and home again',
+            'slide_shuttle_text' => 'Standard, wheelchair and stretcher vehicles. Watch your driver arrive and book the trip home in one go.',
+            'slide_pharmacy_kicker' => 'Pharmacy',
+            'slide_pharmacy_title' => 'Your medicine, *delivered* to your door',
+            'slide_pharmacy_text' => 'Order from partner pharmacies or upload a script, and track your delivery from your phone.',
         ],
         'benefits' => [
             ['title' => 'Identifying the level of care', 'summary' => 'The PromptAid Emergency Scale tells you how urgently you need to be seen and where to go.', 'detail' => 'Answer a few quick questions or pick the colour that matches how you feel. Red connects you to our dispatch centre, orange to a GP within 30 minutes, and yellow or green to the right practitioner for today or the next few days.'],

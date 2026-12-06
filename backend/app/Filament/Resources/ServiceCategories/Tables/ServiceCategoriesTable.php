@@ -15,7 +15,11 @@ class ServiceCategoriesTable
         return $table
             ->defaultSort('sort')
             ->columns([
-                TextColumn::make('icon')->label(''),
+                TextColumn::make('glyph')->label('')->width('56px')
+                    ->getStateUsing(fn ($record) => $record->glyph ?: '-')
+                    ->formatStateUsing(fn ($state, $record) => $record->glyph
+                        ? new \Illuminate\Support\HtmlString('<span class="pa-disc-cell" style="background:'.e($record->gradient()).'">'.\App\Support\Icons\IconLibrary::svg($record->glyph).'</span>')
+                        : e((string) $record->icon)),
                 TextColumn::make('name')->searchable()->weight('bold'),
                 TextColumn::make('slug'),
                 TextColumn::make('services_count')->label('Services')->counts('services'),

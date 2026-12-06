@@ -24,6 +24,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Prompt Aid icon library (resources/svg/pa): svg('pa-stethoscope'), also usable as a Filament icon name.
+        $this->callAfterResolving(\BladeUI\Icons\Factory::class, function (\BladeUI\Icons\Factory $factory): void {
+            $factory->add('promptaid', ['path' => resource_path('svg/pa'), 'prefix' => 'pa']);
+        });
+
         // Online payments (PayFast / Paystack / Ozow). With no gateway enabled + configured in
         // Staff → System → Payment settings this behaves exactly like MockPaymentGateway.
         $this->app->singleton(\App\Services\Payments\GatewayManager::class);

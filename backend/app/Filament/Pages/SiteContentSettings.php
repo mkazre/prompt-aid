@@ -95,7 +95,7 @@ class SiteContentSettings extends Page
                             ->schema([
                                 Section::make('Hero')
                                     ->schema([
-                                        TextInput::make('home.eyebrow')->label('Slogan (small text above the headline)')->required(),
+                                        TextInput::make('home.eyebrow')->label('Slogan (small text above the headline)')->helperText('Optional. Leave empty to hide it.'),
                                         Textarea::make('home.title')->label('Headline')->rows(2)->required(),
                                         Textarea::make('home.lead')->label('Text under the headline')->rows(2),
                                         TextInput::make('home.app_store_url')->label('App Store link (optional)')->url(),
@@ -110,6 +110,20 @@ class SiteContentSettings extends Page
                                         TextInput::make('home.search_label')->label('Search field label')->required(),
                                         TextInput::make('home.search_placeholder')->label('Search field example')->required(),
                                     ])->columns(3),
+                                Section::make('Home slider (premium design)')
+                                    ->description('Slide 1 uses the Hero text above. Wrap words in *stars* to colour them, e.g. "Your medicine, *delivered*". Slides only show when their feature is switched on.')
+                                    ->schema([
+                                        TextInput::make('home.slide_care_button')->label('Slide 1 button'),
+                                        TextInput::make('home.slide_virtual_kicker')->label('Video slide — small label'),
+                                        TextInput::make('home.slide_virtual_title')->label('Video slide — headline'),
+                                        Textarea::make('home.slide_virtual_text')->label('Video slide — text')->rows(2)->columnSpanFull(),
+                                        TextInput::make('home.slide_shuttle_kicker')->label('Shuttle slide — small label'),
+                                        TextInput::make('home.slide_shuttle_title')->label('Shuttle slide — headline'),
+                                        Textarea::make('home.slide_shuttle_text')->label('Shuttle slide — text')->rows(2)->columnSpanFull(),
+                                        TextInput::make('home.slide_pharmacy_kicker')->label('Pharmacy slide — small label'),
+                                        TextInput::make('home.slide_pharmacy_title')->label('Pharmacy slide — headline'),
+                                        Textarea::make('home.slide_pharmacy_text')->label('Pharmacy slide — text')->rows(2)->columnSpanFull(),
+                                    ])->columns(2)->collapsible(),
                                 Section::make('Section headings')
                                     ->schema([
                                         TextInput::make('home.benefits_eyebrow')->label('Benefits — small label'),

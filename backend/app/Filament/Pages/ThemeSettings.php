@@ -48,6 +48,7 @@ class ThemeSettings extends Page
     public function mount(): void
     {
         $this->form->fill([
+            'site_design' => \App\Support\SiteTheme::current(),
             'colors' => ThemeSetting::get('colors', []),
             'brand' => ThemeSetting::get('brand', []),
             'shape' => ThemeSetting::get('shape', ['container_width' => 1280]),
@@ -68,12 +69,24 @@ class ThemeSettings extends Page
             ->components([
                 Tabs::make('Theme')
                     ->tabs([
+                        Tab::make('Website design')
+                            ->schema([
+                                \Filament\Forms\Components\Radio::make('site_design')
+                                    ->label('Design of the public website')
+                                    ->options(\App\Support\SiteTheme::OPTIONS)
+                                    ->descriptions([
+                                        'premium' => 'Hero slider, card listings, animations and the navy footer. Text still comes from Site content.',
+                                        'classic' => 'The original square, beige design. Switch back to it at any time.',
+                                    ])
+                                    ->default('premium')
+                                    ->required(),
+                            ]),
                         Tab::make('Colours')
                             ->schema([
                                 ColorPicker::make('colors.signal')->label('Signal (primary)')->default('#D0211C'),
                                 ColorPicker::make('colors.beacon')->label('Beacon (accent)')->default('#F2C200'),
-                                ColorPicker::make('colors.ink')->label('Ink (dark surfaces)')->default('#101012'),
-                                ColorPicker::make('colors.paper')->label('Paper (page background)')->default('#F5F2EC'),
+                                ColorPicker::make('colors.ink')->label('Ink (dark surfaces) · classic design only')->default('#101012'),
+                                ColorPicker::make('colors.paper')->label('Paper (page background) · classic design only')->default('#F5F2EC'),
                             ])->columns(2),
                         Tab::make('Brand assets')
                             ->schema([
@@ -84,7 +97,7 @@ class ThemeSettings extends Page
                         Tab::make('Shape')
                             ->schema([
                                 TextInput::make('shape.container_width')->label('Container width (px)')->numeric()->default(1280),
-                                TextInput::make('shape.radius')->label('Corner radius (px)')->numeric()->default(2),
+                                TextInput::make('shape.radius')->label('Corner radius (px) · classic design only')->numeric()->default(2),
                             ])->columns(2),
                         Tab::make('Platform')
                             ->schema([
@@ -142,6 +155,7 @@ class ThemeSettings extends Page
     {
         $data = $this->form->getState();
 
+        ThemeSetting::set('site_design', array_key_exists($data['site_design'] ?? '', \App\Support\SiteTheme::OPTIONS) ? $data['site_design'] : 'premium');
         ThemeSetting::set('colors', $data['colors'] ?? []);
         ThemeSetting::set('brand', $data['brand'] ?? []);
         ThemeSetting::set('shape', $data['shape'] ?? []);

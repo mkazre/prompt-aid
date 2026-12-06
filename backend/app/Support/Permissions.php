@@ -51,6 +51,7 @@ class Permissions
         'promo-codes' => 'Marketplace',
 
         'app-widgets' => 'Site',
+        'care-categories' => 'Site',
         'health-articles' => 'Site',
         'menus' => 'Site',
         'page-templates' => 'Site',

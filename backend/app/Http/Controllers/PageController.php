@@ -56,6 +56,9 @@ class PageController extends Controller
             'topServices' => $topServices,
             'topic' => \App\Models\HealthTopic::current(),
             'schemeNames' => MedicalScheme::where('active', true)->orderBy('name')->pluck('name'),
+            // Premium design extras (empty collections are simply not shown).
+            'articles' => rescue(fn () => \App\Models\HealthArticle::query()->published()->latest('published_at')->limit(3)->get(), collect(), false),
+            'rateCards' => rescue(fn () => \App\Models\RideRateCard::query()->where('is_active', true)->orderBy('per_km_rate')->get(), collect(), false),
         ]);
     }
 

@@ -1,38 +1,42 @@
+@if (! \App\Support\SiteTheme::premium())
+@include('classic.shop')
+@else
+@php
+  $cats = ['' => 'Everything', 'goods' => 'Medicine & devices', 'lab_package' => 'Lab panels', 'service_block' => 'Treatment blocks', 'consult_bundle' => 'Consult bundles'];
+@endphp
 <x-layout title="Pharmacy &amp; tests · Prompt Aid">
-<div class="pa-pagehead"><div class="inner">
-  <div class="pa-crumb"><a href="{{ url('/') }}">Home</a> <span style="color:#CFC8B8">/</span> Pharmacy &amp; tests</div>
-  <div class="pa-spread" style="align-items:flex-end">
-    <div><h1>Pharmacy &amp; tests</h1><p class="pa-muted" style="font-size:15px;margin:6px 0 24px">Medicine, devices, lab panels and treatment blocks from our partner pharmacies.</p></div>
+<x-site.pagehead title="Pharmacy & tests" lead="Medicine, devices, lab panels and treatment blocks from our partner pharmacies." :crumbs="['Pharmacy & tests' => null]">
+  <div class="sx-pills" style="margin-top:22px">
+    @foreach ($cats as $k => $label)
+      <a href="{{ route('shop.index', array_filter(['c' => $k ?: null])) }}" class="pill {{ (string) request('c') === (string) $k ? 'is-on' : '' }}">{{ $label }}</a>
+    @endforeach
+    <a href="{{ route('pharmacies.index') }}" class="pill">Browse by pharmacy</a>
   </div>
-  <div class="pa-tabs">
-    <a class="pa-tab {{ request('c') ? '' : 'is-on' }}" href="{{ route('shop.index') }}">Everything</a>
-    <a class="pa-tab {{ request('c') === 'goods' ? 'is-on' : '' }}" href="{{ route('shop.index', ['c' => 'goods']) }}">Medicine &amp; devices</a>
-    <a class="pa-tab {{ request('c') === 'lab_package' ? 'is-on' : '' }}" href="{{ route('shop.index', ['c' => 'lab_package']) }}">Lab panels</a>
-    <a class="pa-tab {{ request('c') === 'service_block' ? 'is-on' : '' }}" href="{{ route('shop.index', ['c' => 'service_block']) }}">Treatment blocks</a>
-    <a class="pa-tab {{ request('c') === 'consult_bundle' ? 'is-on' : '' }}" href="{{ route('shop.index', ['c' => 'consult_bundle']) }}">Consult bundles</a>
-    <a class="pa-tab" href="{{ route('pharmacies.index') }}">Browse by pharmacy</a>
-  </div>
-</div></div>
-<div class="pa-container" style="padding-top:32px;padding-bottom:80px">
-  <div class="pa-spread" style="margin-bottom:16px">
-    <div style="font-size:14px;color:var(--pa-muted)"><strong style="color:var(--pa-ink)">{{ $products->total() }}</strong> items</div>
-    <form method="GET"><input class="pa-field" name="search" value="{{ request('search') }}" placeholder="Search products…" style="width:220px;background:#fff" /></form>
-  </div>
-  <div class="pa-grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">
-    @forelse ($products as $product)
-      <div style="padding:20px;display:flex;flex-direction:column">
-        <a href="{{ route('shop.show', $product) }}" class="pa-slot" style="height:130px;margin-bottom:14px;position:relative;font-size:30px;font-weight:900;letter-spacing:0;color:#CFC8B8">{{ mb_strtoupper(mb_substr($product->name, 0, 2)) }}
-          @if ($product->requires_prescription)<span class="pa-badge is-ink" style="position:absolute;top:0;left:0;background:var(--pa-signal)">Script</span>@endif
-        </a>
-        <div class="pa-eyebrow" style="margin-bottom:6px">{{ $product->serviceCategories->pluck('name')->join(', ') ?: ucfirst(str_replace('_', ' ', $product->kind)) }}</div>
-        <a href="{{ route('shop.show', $product) }}" style="font-size:14px;font-weight:700;line-height:1.35;margin-bottom:6px;color:var(--pa-ink)">{{ $product->name }}</a>
-        <div style="font-size:12px;color:var(--pa-muted);margin-bottom:14px">{{ $product->pharmacy->name }}</div>
-        <div class="pa-spread" style="margin-top:auto"><span class="pa-num" style="font-size:20px">R {{ number_format($product->price, 2) }}</span><a class="pa-btn-quiet pa-btn-sm" href="{{ route('pharmacies.show', $product->pharmacy) }}?product={{ $product->id }}">Add</a></div>
-      </div>
-    @empty
-      <p class="pa-muted">No products found.</p>
-    @endforelse
-  </div>
-  <div style="margin-top:32px">{{ $products->links() }}</div>
+</x-site.pagehead>
+<div class="sx-wrap">
+  <x-site.toolbar :total="$products->total()" noun="items" placeholder="Search products" />
+  <x-site.chips :labels="['search' => 'Search', 'c' => 'Category']" />
+  @if ($products->count())
+    <div class="sx-cards" data-sx-key="shop">
+      @php $kinds = ['goods' => ['Medicine & devices', 'pa-pill-bottle'], 'lab_package' => ['Lab panel', 'pa-test-tubes'], 'service_block' => ['Treatment block', 'pa-clipboard-plus'], 'consult_bundle' => ['Consult bundle', 'pa-stethoscope']]; @endphp
+      @foreach ($products as $i => $product)
+        @php
+          $flags = [];
+          if ($product->requires_prescription) { $flags[] = ['Rx', 'red', 'Prescription needed']; }
+          if ($product->created_at && $product->created_at->gt(now()->subDays(21))) { $flags[] = ['New', 'blue']; }
+        @endphp
+        <x-site.card :href="route('shop.show', $product)" :title="$product->name"
+          :eyebrow="$product->serviceCategories->pluck('name')->join(', ') ?: ($kinds[$product->kind][0] ?? 'Product')" :icon="$product->serviceCategories->first(fn ($c) => $c->glyph)?->glyph ?: ($kinds[$product->kind][1] ?? 'pa-shopping-bag')" :tint="$product->serviceCategories->first(fn ($c) => $c->glyph)?->gradient()"
+          :photo="\App\Support\Widgets\WidgetDataService::mediaUrl($product->image)" :flags="$flags" :sub="$product->pharmacy->name"
+          :lines="array_values(array_filter([\Illuminate\Support\Str::limit(strip_tags((string) $product->description), 140) ?: null, $product->requires_prescription ? 'Upload your script at checkout' : null]))"
+          :price="'R '.number_format((float) $product->price, 2, '.', ' ')" cta="Add to order"
+          :cta-href="route('pharmacies.show', $product->pharmacy).'?product='.$product->id" :delay="$i % 4" />
+      @endforeach
+    </div>
+    {{ $products->links('pagination.pa-site') }}
+  @else
+    <x-site.empty title="No products found" icon="heroicon-o-shopping-bag">Try another search or category.</x-site.empty>
+  @endif
 </div>
 </x-layout>
+@endif

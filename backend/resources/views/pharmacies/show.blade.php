@@ -32,7 +32,8 @@
         @endif
         @foreach ($products->groupBy(fn ($product) => $product->serviceCategories->pluck('name')->join(', ') ?: 'Other') as $category => $items)
           <div class="pa-card" style="margin-bottom:24px">
-            <div class="pa-card-head"><h3>{{ $category ?: 'Other' }}</h3></div>
+            @php $catModel = $items->first()->serviceCategories->first(fn ($c) => $c->glyph); @endphp
+            <div class="pa-card-head"><h3 style="display:flex;align-items:center;gap:10px">@if ($catModel)<span aria-hidden="true" style="display:inline-grid;place-items:center;width:32px;height:32px;border-radius:999px;color:#fff;background:{{ $catModel->gradient() }}">{!! str_replace('<svg ', '<svg width="16" height="16" ', \App\Support\Icons\IconLibrary::svg($catModel->glyph)) !!}</span>@endif{{ $category ?: 'Other' }}</h3></div>
             @foreach ($items as $product)
               <div class="pa-spread" style="padding:16px 26px;border-bottom:1px solid var(--pa-line-soft)">
                 <div>

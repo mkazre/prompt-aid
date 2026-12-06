@@ -2,7 +2,7 @@
 <div class="pa-pagehead"><div class="inner">
   <div class="pa-crumb"><a href="{{ url('/') }}">Home</a> <span style="color:#CFC8B8">/</span> {{ \App\Support\SiteContent::get('home.topic_heading') }}</div>
   <div class="pa-row" style="margin-bottom:12px"><span class="pa-tick"></span><span class="pa-eyebrow">{{ \App\Support\SiteContent::get('home.topic_heading') }}@if($topic) · {{ $topic->month->format('F Y') }}@endif</span></div>
-  <h1 style="max-width:900px">{{ $topic?->title ?? 'Coming soon' }}</h1>
+  <h1 style="max-width:900px">{{ $topic?->title ?? 'There is no topic this month' }}</h1>
   @if ($topic?->summary)<p class="pa-muted" style="font-size:17px;margin:10px 0 24px;max-width:760px">{{ $topic->summary }}</p>@endif
 </div></div>
 

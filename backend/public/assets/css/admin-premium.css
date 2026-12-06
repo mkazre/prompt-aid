@@ -441,3 +441,42 @@ html, .fi-body { color-scheme: light !important; }
 .pa-donut-list div { display: flex; align-items: center; justify-content: space-between; gap: .75rem; color: var(--pa-ink-2); }
 .pa-donut-list i { display: inline-block; width: .65rem; height: .65rem; border-radius: 3px; margin-right: .4rem; }
 .pa-donut-list b { font-weight: 700; color: var(--pa-ink); font-variant-numeric: tabular-nums; }
+
+/* ---------- Icon picker (Care categories, shop categories) ---------- */
+.pa-ip{--ip-line:#E3E8F0;--ip-soft:#F5F7FB;--ip-ink:#0B1B3F;--ip-mut:#5B6B8C;border:1px solid var(--ip-line);border-radius:16px;padding:16px;background:#fff;display:grid;gap:14px}
+.dark .pa-ip{--ip-line:rgba(255,255,255,.1);--ip-soft:rgba(255,255,255,.04);--ip-ink:#F1F5F9;--ip-mut:#94A3B8;background:rgba(255,255,255,.02)}
+.pa-ip-top{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.pa-ip-preview{display:grid;justify-items:center;gap:10px;padding:14px 8px;border-radius:14px;background:var(--ip-soft)}
+.pa-ip-disc{width:96px;height:96px;border-radius:999px;display:grid;place-items:center;background:#fff;box-shadow:0 14px 30px -18px rgba(11,27,63,.45)}
+.dark .pa-ip-disc{background:#0F172A}
+.pa-ip-glyph{width:60px;height:60px;border-radius:999px;display:grid;place-items:center;color:#fff;box-shadow:0 12px 22px -12px rgba(11,27,63,.6);transition:background .25s}
+.pa-ip-glyph svg{width:30px;height:30px}
+.pa-ip-plabel{font-weight:700;font-size:13px;color:var(--ip-ink);text-align:center;line-height:1.25;max-width:140px}
+.pa-ip-h{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ip-mut);margin-bottom:8px}
+.pa-ip-swatches{display:flex;flex-wrap:wrap;gap:8px}
+.pa-ip-sw{width:30px;height:30px;border-radius:999px;border:0;cursor:pointer;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--ip-line);transition:transform .15s}
+.dark .pa-ip-sw{box-shadow:0 0 0 2px #0F172A,0 0 0 3px var(--ip-line)}
+.pa-ip-sw:hover{transform:scale(1.1)}
+.pa-ip-sw.is-on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ip-ink)}
+.dark .pa-ip-sw.is-on{box-shadow:0 0 0 2px #0F172A,0 0 0 4px #fff}
+.pa-ip-custom{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--ip-mut);cursor:pointer}
+.pa-ip-custom input[type=color]{width:34px;height:34px;border:1px solid var(--ip-line);border-radius:10px;padding:2px;background:transparent;cursor:pointer}
+.pa-ip-clear{font-size:12px;font-weight:700;color:#D0211C;background:none;border:0;cursor:pointer;text-decoration:underline}
+.pa-ip-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pa-ip-search{flex:1 1 240px;min-width:0;border:1px solid var(--ip-line);border-radius:999px;padding:8px 14px;font-size:13.5px;background:var(--ip-soft);color:var(--ip-ink)}
+.pa-ip-search:focus{outline:2px solid rgba(208,33,28,.35);outline-offset:1px}
+.pa-ip-groups{display:flex;flex-wrap:wrap;gap:6px}
+.pa-ip-groups button{font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;border:1px solid var(--ip-line);background:transparent;color:var(--ip-mut);cursor:pointer}
+.pa-ip-groups button.is-on{background:var(--ip-ink);border-color:var(--ip-ink);color:#fff}
+.dark .pa-ip-groups button.is-on{color:#0F172A}
+.pa-ip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;max-height:268px;overflow:auto;padding:2px}
+.pa-ip-icon{aspect-ratio:1;border-radius:12px;border:1px solid transparent;background:var(--ip-soft);color:var(--ip-ink);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
+.pa-ip-icon svg{width:22px;height:22px}
+.pa-ip-icon:hover{transform:translateY(-1px);border-color:var(--ip-line)}
+.pa-ip-icon.is-on{background:#D0211C;color:#fff;box-shadow:0 8px 16px -10px rgba(208,33,28,.8)}
+.pa-ip-icon:focus-visible,.pa-ip-sw:focus-visible,.pa-ip-groups button:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+.pa-ip-empty{font-size:13px;color:var(--ip-mut);margin:0}
+@media (max-width:640px){.pa-ip-top{grid-template-columns:1fr}}
+/* Disc used in tables */
+.pa-disc-cell{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:999px;color:#fff;box-shadow:0 6px 12px -8px rgba(11,27,63,.6)}
+.pa-disc-cell svg{width:17px;height:17px}

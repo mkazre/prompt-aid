@@ -18,7 +18,11 @@ class PharmacyPageController extends Controller
         return view('pharmacies.index', [
             'pharmacies' => Pharmacy::where('status', 'active')
                 ->when($geo, fn ($q) => \App\Support\GeoRadius::box($q, 'lat', 'lng', $geo))
-                ->withCount('products')->paginate(9)->withQueryString(),
+                ->when(trim((string) $request->query('search')) !== '', function ($q) use ($request) {
+                    $like = '%'.addcslashes(trim((string) $request->query('search')), '%_\\').'%';
+                    $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('city', 'like', $like)->orWhere('address', 'like', $like));
+                })
+                ->withCount('products')->paginate(12)->withQueryString(),
         ]);
     }
 

@@ -1,37 +1,32 @@
+@if (! \App\Support\SiteTheme::premium())
+@include('classic.pharmacies-index')
+@else
 <x-layout title="Pharmacies · Prompt Aid">
-<div class="pa-pagehead"><div class="inner">
-  <div class="pa-crumb"><a href="{{ url('/') }}">Home</a> <span style="color:#CFC8B8">/</span> Pharmacies</div>
-  <h1>Pharmacies</h1><p class="pa-muted" style="font-size:15px;margin:6px 0 24px">{{ number_format($pharmacies->total()) }} licensed pharmacy partners.</p>
-  <x-care-tabs />
-</div></div>
-<div class="pa-container" style="padding-top:32px;padding-bottom:80px">
-  @include('dispatch.radius-filter')
-  <div class="pa-spread" style="margin-bottom:16px">
-    <div style="font-size:14px;color:var(--pa-muted)"><strong style="color:var(--pa-ink)">{{ $pharmacies->total() }}</strong> results</div>
-    <a class="pa-btn-ghost" href="{{ route('shop.index') }}">Browse all products</a>
-  </div>
-  <div class="pa-grid" style="grid-template-columns:1fr">
-    @forelse ($pharmacies as $pharmacy)
-      <div style="background:var(--pa-surface);padding:22px 24px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:20px;align-items:start">
-        <div class="pa-avatar" style="width:64px;height:64px;font-size:21px">{{ mb_strtoupper(mb_substr($pharmacy->name, 0, 2)) }}</div>
-        <div style="min-width:0">
-          <div class="pa-row" style="flex-wrap:wrap;margin-bottom:5px">
-            <a href="{{ route('pharmacies.show', $pharmacy) }}" style="font-size:18px;font-weight:900;letter-spacing:-.012em;color:var(--pa-ink)">{{ $pharmacy->name }}</a>
-            <span class="pa-badge">Pharmacy</span>
-          </div>
-          <div style="font-size:14px;color:var(--pa-ink-soft);margin-bottom:4px">{{ $pharmacy->products_count }} products</div>
-          <div style="font-size:13px;color:var(--pa-muted);margin-bottom:12px">{{ $pharmacy->address }}@if($pharmacy->city), {{ $pharmacy->city }}@endif</div>
-        </div>
-        <div style="text-align:right;min-width:158px">
-          @if ($pharmacy->rating_count)<div class="pa-num" style="font-size:23px">{{ number_format($pharmacy->rating_avg, 1) }}</div>@endif
-          <div style="font-size:12px;color:var(--pa-muted);margin-bottom:12px">Delivery R {{ number_format($pharmacy->delivery_fee, 0) }}</div>
-          <a class="pa-btn pa-btn-block" href="{{ route('pharmacies.show', $pharmacy) }}">Order now</a>
-        </div>
-      </div>
-    @empty
-      <p class="pa-muted">No pharmacies found.</p>
-    @endforelse
-  </div>
-  <div style="margin-top:32px">{{ $pharmacies->links() }}</div>
+<x-site.pagehead title="Pharmacies" :lead="number_format($pharmacies->total()).' licensed pharmacy partners. Order medicine for delivery or collection.'" :crumbs="['Pharmacy' => route('shop.index'), 'Pharmacies' => null]">
+  <x-site.circles active="pharmacy" :only="['pharmacy', 'gp', 'virtual', 'laboratories', 'shuttle']" />
+</x-site.pagehead>
+<div class="sx-wrap">
+  <x-site.toolbar :total="$pharmacies->total()" noun="pharmacies" :filters="true" placeholder="Pharmacy name or town">
+    <div class="sx-filters" id="sx-filters">@include('dispatch.radius-filter')</div>
+  </x-site.toolbar>
+  <x-site.chips :labels="['search' => 'Search', 'radius_km' => 'Within (km)']" />
+  @if ($pharmacies->count())
+    <div class="sx-cards" data-sx-key="pharmacies">
+      @foreach ($pharmacies as $i => $pharmacy)
+        <x-site.card :href="route('pharmacies.show', $pharmacy)" :title="$pharmacy->name" eyebrow="Pharmacy"
+          :photo="\App\Support\Widgets\WidgetDataService::mediaUrl($pharmacy->logo)"
+          :flags="$pharmacy->delivery_fee !== null && (float) $pharmacy->delivery_fee == 0 ? [['Free delivery', 'green']] : []"
+          :rating="$pharmacy->rating_avg" :rating-count="(int) $pharmacy->rating_count"
+          :meta="[['heroicon-o-map-pin', trim($pharmacy->address.($pharmacy->city ? ', '.$pharmacy->city : ''), ', ') ?: 'Delivery area on request'], ['heroicon-o-cube', $pharmacy->products_count.' '.\Illuminate\Support\Str::plural('product', $pharmacy->products_count)]]"
+          :lines="array_values(array_filter([$pharmacy->phone ? 'Phone '.$pharmacy->phone : null, \Illuminate\Support\Str::limit(strip_tags((string) $pharmacy->description), 120) ?: null]))"
+          :price="(float) $pharmacy->delivery_fee > 0 ? 'R '.number_format((float) $pharmacy->delivery_fee, 0) : null" price-note="delivery" cta="Order now" :delay="$i % 4" />
+      @endforeach
+    </div>
+    {{ $pharmacies->links('pagination.pa-site') }}
+  @else
+    <x-site.empty title="No pharmacies found" icon="heroicon-o-shopping-bag">Try another name or town, or widen the distance.</x-site.empty>
+  @endif
+  <div style="text-align:center;margin-top:30px"><a class="sx-link" href="{{ route('shop.index') }}">Browse all products {!! svg('heroicon-m-arrow-right')->toHtml() !!}</a></div>
 </div>
 </x-layout>
+@endif
