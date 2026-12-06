@@ -85,6 +85,17 @@ Route::middleware(['auth', 'throttle:120,1'])->prefix('account/business')->name(
     Route::get('/help', 'help')->name('help');
 });
 
+// Sales agent portal: the invite link (set a password) and the portal pages (/account/agent).
+Route::get('/agent-invite/{token}', [\App\Http\Controllers\Sales\AgentPortalController::class, 'invite'])->where('token', '[A-Za-z0-9]{32,64}')->middleware('throttle:30,1')->name('agent-invite.show');
+Route::post('/agent-invite/{token}', [\App\Http\Controllers\Sales\AgentPortalController::class, 'acceptInvite'])->where('token', '[A-Za-z0-9]{32,64}')->middleware('throttle:10,10')->name('agent-invite.store');
+Route::middleware(['auth', 'throttle:120,1'])->prefix('account/agent')->name('account.agent.')->controller(\App\Http\Controllers\Sales\AgentPortalController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('/refer', 'refer')->name('refer');
+    Route::post('/refer', 'storeReferral')->middleware('throttle:20,60')->name('refer.store');
+    Route::get('/referrals', 'referrals')->name('referrals');
+    Route::get('/commission', 'commission')->name('commission');
+});
+
 Route::get('/emergency', [StaticPageController::class, 'emergency'])->name('emergency');
 Route::get('/emergency-results', [EmergencyResultsController::class, 'show'])->name('emergency.results');
 Route::post('/emergency/submit', [\App\Http\Controllers\TriageSubmissionController::class, 'store'])->name('emergency.submit');
@@ -257,5 +268,5 @@ require __DIR__.'/web_dashboards.php';
 // exclusion is baked into the route's own pattern rather than relying on
 // "runs after everything else" alone.
 Route::get('/{path}', [PageBuilderRenderController::class, 'render'])
-    ->where('path', '^(?!(login|register|join|dashboard|account|logout|appointments|checkout|rides|staff|vendor|partner|api|contact|doctors|clinics|pharmacies|storage|build|about|how-it-works|for-providers|faq|privacy|terms|legal-popia|shop|labs|specialists|shuttle|emergency|assets|driver|trip|tick|health-articles|general-practitioners|dentists|virtual-consult|radiology|laboratories|allied|see-a-doctor-now|topic-of-the-month|topics|testimonials|pay|payments|careers|proposal|contract|business|business-portal|crm-print|crm-file)(/|$)).+$')
+    ->where('path', '^(?!(login|register|join|dashboard|account|logout|appointments|checkout|rides|staff|vendor|partner|api|contact|doctors|clinics|pharmacies|storage|build|about|how-it-works|for-providers|faq|privacy|terms|legal-popia|shop|labs|specialists|shuttle|emergency|assets|driver|trip|tick|health-articles|general-practitioners|dentists|virtual-consult|radiology|laboratories|allied|see-a-doctor-now|topic-of-the-month|topics|testimonials|pay|payments|careers|proposal|contract|business|business-portal|crm-print|crm-file|agent-invite)(/|$)).+$')
     ->name('page-builder.render');

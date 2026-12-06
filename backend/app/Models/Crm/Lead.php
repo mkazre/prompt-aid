@@ -72,6 +72,11 @@ class Lead extends Model
         return $this->belongsTo(User::class, 'assigned_to');
     }
 
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Sales\Agent::class);
+    }
+
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Contact::class, 'contact_id');

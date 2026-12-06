@@ -44,6 +44,9 @@ class AccountingServiceProvider extends ServiceProvider
                 }
             }
         }));
+        // Sales: commission earned from invoice payments (also refreshed when the Commissions page or agent portal opens).
+        Tick::register('sales.commissions', 3600, fn () => $safe('sales commissions', fn () => \App\Services\Sales\CommissionService::ready()
+            && app(\App\Services\Sales\CommissionService::class)->sync()));
         // A provider application on the website becomes a CRM lead (never blocks the application itself).
         \App\Models\ProviderApplication::created(function (\App\Models\ProviderApplication $app) {
             try {

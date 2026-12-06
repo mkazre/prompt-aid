@@ -66,6 +66,11 @@ class Opportunity extends Model
         return $this->belongsTo(PriceBook::class);
     }
 
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class);
+    }
+
     public function territory(): BelongsTo
     {
         return $this->belongsTo(Territory::class);

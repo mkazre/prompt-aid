@@ -118,6 +118,9 @@ class OpportunityResource extends Resource
                 Select::make('territory_id')->label('Territory')->options(fn () => \App\Models\Sales\Territory::options())->placeholder('From the customer')
                     ->disabled(fn () => ! Sales::can('manage'))->dehydrated(fn () => Sales::can('manage'))
                     ->helperText(fn () => Sales::can('manage') ? 'Blank follows the customer\'s territory.' : 'Follows the customer.'),
+                Select::make('agent_id')->label('Referred by agent')->options(fn () => \App\Models\Sales\Agent::options())->searchable()->placeholder('No agent')
+                    ->visible(fn (?Opportunity $record) => Sales::can('manage') || $record?->agent_id)->disabled(fn () => ! Sales::can('manage'))->dehydrated(fn () => Sales::can('manage'))
+                    ->helperText('The agent earns commission on this deal under their plan.'),
                 TextInput::make('next_step')->label('Next step')->maxLength(255)->columnSpan(3)->placeholder('e.g. Demo for the practice manager on Thursday'),
                 Textarea::make('description')->label('Notes')->rows(3)->maxLength(5000)->columnSpanFull(),
             ]),

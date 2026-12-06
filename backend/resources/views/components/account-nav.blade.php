@@ -18,6 +18,10 @@
     <div class="grp">Business</div>
     <a href="{{ route('account.business.index') }}"><span class="d"></span>Business portal</a>
   @endif
+  @if (\App\Services\Sales\AgentService::forUser($acctUser))
+    <div class="grp">Sales agent</div>
+    <a href="{{ route('account.agent.index') }}"><span class="d"></span>Agent portal</a>
+  @endif
   <div class="grp">My care</div>
   <a href="{{ route('dashboard') }}" class="{{ $active === 'overview' ? 'is-on' : '' }}"><span class="d"></span>Overview</a>
   @if (\App\Support\Features::on('doctor_now'))<a href="{{ route('account.doctor-now') }}" class="{{ $active === 'doctor-now' ? 'is-on' : '' }}"><span class="d"></span>See a doctor now</a>@endif

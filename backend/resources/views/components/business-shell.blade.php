@@ -41,6 +41,9 @@
   @foreach ($bizLinks as $key => [$label, $url])
     <a href="{{ $url }}" class="{{ $active === $key ? 'is-on' : '' }}"><span class="d"></span>{{ $label }}</a>
   @endforeach
+  @if (\App\Services\Sales\AgentService::forUser(auth()->user()))
+    <a href="{{ route('account.agent.index') }}"><span class="d"></span>Agent portal</a>
+  @endif
   @if (auth()->user()->patientProfile)
     <div class="grp">My login</div>
     <a href="{{ route('dashboard') }}"><span class="d"></span>My personal account</a>
