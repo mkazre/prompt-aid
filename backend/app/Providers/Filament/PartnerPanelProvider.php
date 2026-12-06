@@ -32,7 +32,8 @@ class PartnerPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        // Look (colours, font, stylesheet): App\Support\PanelTheme.
+        return \App\Support\PanelTheme::apply($panel)
             ->id('partner')
             ->path('partner')
             ->brandName('Prompt Aid Partner')
@@ -42,19 +43,8 @@ class PartnerPanelProvider extends PanelProvider
             ->darkMode(false)
             ->databaseNotifications()
             ->databaseNotificationsPolling('15s')
-            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<link rel="stylesheet" href="'.asset('assets/css/filament-theme.css').'">')
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => view('filament.notification-sound')->render())
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<link rel="stylesheet" href="'.asset('assets/css/dashboards.css').'?v=1">')
-            ->colors([
-                'primary' => Color::hex('#D0211C'),
-                'secondary' => Color::hex('#101012'),
-                'info' => Color::hex('#1F4E7A'),
-                'success' => Color::hex('#1F7A4C'),
-                'warning' => Color::hex('#F2C200'),
-                'danger' => Color::hex('#C8102E'),
-                'gray' => Color::hex('#6E6A62'),
-            ])
-            ->font('Lato')
             ->resources([
                 LabRequestResource::class,
                 ThirdPartyProfileResource::class,

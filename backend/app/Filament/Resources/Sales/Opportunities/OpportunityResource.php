@@ -90,7 +90,7 @@ class OpportunityResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Deal')->columns(3)->schema([
+            Section::make('Deal')->columns(3)->columnSpanFull()->schema([
                 TextInput::make('name')->label('Opportunity')->required()->maxLength(255)->columnSpan(3)->placeholder('e.g. Sunrise Practice: 3 doctors on Prompt Aid'),
                 Select::make('contact_id')->label('Customer')->options(fn () => Contact::options('customer'))->searchable()->required()->live()
                     ->default(fn () => request()->integer('customer') ?: null)
@@ -118,7 +118,7 @@ class OpportunityResource extends Resource
                 TextInput::make('next_step')->label('Next step')->maxLength(255)->columnSpan(3)->placeholder('e.g. Demo for the practice manager on Thursday'),
                 Textarea::make('description')->label('Notes')->rows(3)->maxLength(5000)->columnSpanFull(),
             ]),
-            Section::make('Products')->schema([
+            Section::make('Products')->columnSpanFull()->schema([
                 Select::make('price_book_id')->label('Price book')->options(fn () => PriceBook::options())->live()
                     ->default(fn () => PriceBook::forSegment(Contact::query()->whereKey(request()->integer('customer'))->value('segment'))?->id)
                     ->helperText('New lines take their price from this book. Lines already added keep their price.'),
@@ -202,7 +202,7 @@ class OpportunityResource extends Resource
             ->defaultSort('close_date')
             ->columns([
                 TextColumn::make('number')->label('No.')->weight('bold')->searchable()->sortable(),
-                TextColumn::make('name')->label('Opportunity')->wrap()->description(fn (Opportunity $r) => $r->customer?->name)
+                TextColumn::make('name')->label('Opportunity')->wrap()->extraAttributes(['style' => 'min-width:13rem'])->description(fn (Opportunity $r) => $r->customer?->name)
                     ->searchable(query: fn (Builder $query, string $search) => $query->where(fn ($w) => $w->where('name', 'like', "%{$search}%")
                         ->orWhereHas('customer', fn ($c) => $c->where('name', 'like', "%{$search}%")))),
                 TextColumn::make('stage.name')->label('Stage')->badge()->color(fn (Opportunity $r) => self::STATUS_COLORS[$r->status] ?? 'gray')

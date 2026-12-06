@@ -30,12 +30,24 @@ class SalesAnalytics
                 'weighted' => round($in->sum(fn (Opportunity $o) => $o->weighted()), 2)];
         })->all();
 
-        $monthly = [];
-        $wonByMonth = $q()->where('status', 'won')->where('closed_at', '>=', now()->subMonths(5)->startOfMonth())->get(['amount', 'closed_at'])
+        // Twelve months: new pipeline created vs won, for the trend charts and the "than last month" deltas.
+        $from = now()->subMonthsNoOverflow(11)->startOfMonth();
+        $wonByMonth = $q()->where('status', 'won')->where('closed_at', '>=', $from)->get(['amount', 'closed_at'])
             ->groupBy(fn (Opportunity $o) => $o->closed_at->format('Y-m'));
-        for ($i = 5; $i >= 0; $i--) {
+        $newByMonth = $q()->where('created_at', '>=', $from)->get(['amount', 'created_at'])
+            ->groupBy(fn (Opportunity $o) => $o->created_at->format('Y-m'));
+        $lostByMonth = $q()->where('status', 'lost')->where('closed_at', '>=', $from)->get(['closed_at'])
+            ->groupBy(fn (Opportunity $o) => $o->closed_at->format('Y-m'));
+        $monthly = [];
+        for ($i = 11; $i >= 0; $i--) {
             $m = now()->subMonthsNoOverflow($i);
-            $monthly[] = ['label' => $m->format('M'), 'won' => round($wonByMonth->get($m->format('Y-m'), collect())->sum('amount'), 2)];
+            $k = $m->format('Y-m');
+            $w = $wonByMonth->get($k, collect());
+            $n = $newByMonth->get($k, collect());
+            $monthly[] = ['label' => $m->format('M'), 'full' => $m->format('F Y'),
+                'won' => round($w->sum('amount'), 2), 'won_count' => $w->count(),
+                'created' => round($n->sum('amount'), 2), 'created_count' => $n->count(),
+                'lost_count' => $lostByMonth->get($k, collect())->count()];
         }
 
         $manager = Sales::can('manage', $u);

@@ -22,7 +22,8 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        // Look (colours, font, stylesheet): App\Support\PanelTheme.
+        return \App\Support\PanelTheme::apply($panel)
             ->default()
             ->id('admin')
             // Deliberately not "admin" — some hosts run a server-wide WAF
@@ -37,19 +38,16 @@ class AdminPanelProvider extends PanelProvider
             ->darkMode(false)
             ->databaseNotifications()
             ->databaseNotificationsPolling('15s')
-            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<link rel="stylesheet" href="'.asset('assets/css/filament-theme.css').'">')
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => view('filament.notification-sound')->render())
+            // Live counters (sidebar badges + top-bar icons) and the system-wide search.
+            ->authenticatedRoutes(fn () => \Illuminate\Support\Facades\Route::get('attention', \App\Http\Controllers\Staff\AttentionController::class)->name('attention'))
+            ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_AFTER, fn (): string => view('filament.attention.topbar')->render())
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): string => '<script src="'.asset('assets/js/pa-attention.js').'?v='.\App\Support\PanelTheme::VERSION.'" defer></script><script src="'.asset('assets/js/pa-charts.js').'?v='.\App\Support\PanelTheme::VERSION.'" defer></script>')
+            ->globalSearch(\App\Support\Search\SystemSearch::class)
+            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->globalSearchDebounce('250ms')
+            ->globalSearchFieldSuffix(fn (): string => 'Ctrl K')
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<link rel="stylesheet" href="'.asset('assets/css/dashboards.css').'?v=1">')
-            ->colors([
-                'primary' => Color::hex('#D0211C'),
-                'secondary' => Color::hex('#101012'),
-                'info' => Color::hex('#1F4E7A'),
-                'success' => Color::hex('#1F7A4C'),
-                'warning' => Color::hex('#F2C200'),
-                'danger' => Color::hex('#C8102E'),
-                'gray' => Color::hex('#6E6A62'),
-            ])
-            ->font('Lato')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

@@ -16,6 +16,12 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+    | Look of the staff, vendor and partner panels: 'premium' (default) or 'classic' (the earlier flat, square look).
+    | Switch back without a deploy by setting PA_ADMIN_THEME=classic in .env and clearing the config cache.
+    */
+    'admin_theme' => env('PA_ADMIN_THEME', 'premium'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
