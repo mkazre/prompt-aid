@@ -155,6 +155,7 @@ class CustomerResource extends Resource
         return [
             RelationManagers\PeopleRelationManager::class,
             RelationManagers\TimelineRelationManager::class,
+            RelationManagers\OpportunitiesRelationManager::class,
             RelationManagers\ProposalsRelationManager::class,
             RelationManagers\ContractsRelationManager::class,
             RelationManagers\ProjectsRelationManager::class,

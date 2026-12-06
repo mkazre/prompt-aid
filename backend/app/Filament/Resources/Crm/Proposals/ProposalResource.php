@@ -66,6 +66,16 @@ class ProposalResource extends Resource
         return Crm::can('view');
     }
 
+    /** CRM managers work any proposal; a sales rep works the proposals of their own deals. */
+    public static function mayWork(?Proposal $p): bool
+    {
+        if (Crm::can('manage')) {
+            return true;
+        }
+
+        return $p && $p->opportunity_id && ($o = $p->opportunity) && \App\Services\Sales\Sales::mayEdit($o);
+    }
+
     public static function canDelete(Model $record): bool
     {
         return Crm::can('manage') && $record->status === 'draft' && ! $record->sent_at;

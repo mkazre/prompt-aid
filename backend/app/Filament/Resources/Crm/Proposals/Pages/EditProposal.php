@@ -94,7 +94,7 @@ class EditProposal extends EditRecord
     {
         $svc = fn () => app(ProposalService::class);
         $p = fn (): Proposal => $this->getRecord()->refresh();
-        $manage = fn () => Crm::can('manage');
+        $manage = fn () => ProposalResource::mayWork($this->getRecord());
 
         return [
             Action::make('send')->label(fn () => $this->getRecord()->sent_at ? 'Send again' : 'Send')->icon('heroicon-o-paper-airplane')->color('primary')
@@ -110,7 +110,7 @@ class EditProposal extends EditRecord
                     Notification::make()->success()->title($sent ? 'Proposal emailed to '.$data['to'] : 'Marked as sent: share the customer link')->send();
                 }),
             Action::make('link')->label('Customer link')->icon('heroicon-o-link')->color('gray')
-                ->visible(fn () => $this->getRecord()->status !== 'draft' || Crm::can('manage'))
+                ->visible(fn () => $this->getRecord()->status !== 'draft' || ProposalResource::mayWork($this->getRecord()))
                 ->modalHeading('Customer link')->modalSubmitAction(false)->modalCancelActionLabel('Close')
                 ->modalContent(fn () => new HtmlString('<p style="font-size:13px;margin-bottom:8px">Anyone with this link can read the proposal and accept or decline it. '
                     .($this->getRecord()->status === 'draft' ? '<b>It is still a draft: send it first, or the customer sees "not ready yet".</b>' : '').'</p>'
@@ -128,28 +128,28 @@ class EditProposal extends EditRecord
                     ->schema([Textarea::make('note')->label('Reason')->rows(2)->maxLength(255)])
                     ->action(fn (array $data) => Acc::orHalt(fn () => $svc()->setStatus($p(), 'declined', Auth::user(), $data['note'] ?? null))),
                 Action::make('quote')->label('Make accounting quote')->icon('heroicon-o-document-duplicate')
-                    ->visible(fn () => $manage() && Acc::can('post') && ! $this->getRecord()->estimate_id && ! $this->getRecord()->invoice_id && ! in_array($this->getRecord()->status, ['declined', 'void'], true))
+                    ->visible(fn () => Crm::can('manage') && Acc::can('post') && ! $this->getRecord()->estimate_id && ! $this->getRecord()->invoice_id && ! in_array($this->getRecord()->status, ['declined', 'void'], true))
                     ->requiresConfirmation()->modalDescription('Creates a quote in Accounting with the same lines and price.')
                     ->action(function () use ($svc, $p) {
                         $e = Acc::orHalt(fn () => $svc()->toQuote($p(), Auth::user()));
                         Notification::make()->success()->title('Quote '.$e->number.' created in Accounting')->send();
                     }),
                 Action::make('invoice')->label('Make invoice')->icon('heroicon-o-banknotes')
-                    ->visible(fn () => $manage() && Acc::can('post') && ! $this->getRecord()->invoice_id && ! $this->getRecord()->estimate_id && $this->getRecord()->status === 'accepted')
+                    ->visible(fn () => Crm::can('manage') && Acc::can('post') && ! $this->getRecord()->invoice_id && ! $this->getRecord()->estimate_id && $this->getRecord()->status === 'accepted')
                     ->requiresConfirmation()->modalDescription('Creates a DRAFT invoice in Accounting. Check it and approve it there. Every line needs an income account.')
                     ->action(function () use ($svc, $p) {
                         $inv = Acc::orHalt(fn () => $svc()->toInvoice($p(), Auth::user()));
                         Notification::make()->success()->title('Draft invoice created')->body('Approve it in Accounting → Invoices ('.$inv->contact?->name.').')->send();
                     }),
                 Action::make('contract')->label('Make contract')->icon('heroicon-o-document-check')
-                    ->visible(fn () => $manage() && $this->getRecord()->status === 'accepted')
+                    ->visible(fn () => Crm::can('manage') && $this->getRecord()->status === 'accepted')
                     ->schema([Select::make('type_id')->label('Contract type')->options(fn () => ContractType::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'))->required()])
                     ->action(function (array $data) use ($p) {
                         $c = Acc::orHalt(fn () => app(ContractService::class)->fromProposal($p(), (int) $data['type_id'], Auth::user()));
                         $this->redirect(ContractResource::getUrl('edit', ['record' => $c]));
                     }),
                 Action::make('project')->label('Make project')->icon('heroicon-o-rectangle-stack')
-                    ->visible(fn () => $manage() && $this->getRecord()->status === 'accepted' && $this->getRecord()->contact_id
+                    ->visible(fn () => Crm::can('manage') && $this->getRecord()->status === 'accepted' && $this->getRecord()->contact_id
                         && ! \App\Models\Crm\Project::query()->where('proposal_id', $this->getRecord()->id)->exists())
                     ->requiresConfirmation()->modalDescription('Starts a fixed-price project at the proposal price (excl. VAT), so the team can plan tasks and log time.')
                     ->action(function () use ($p) {
@@ -157,7 +157,7 @@ class EditProposal extends EditRecord
                             $this->redirect(\App\Filament\Resources\Crm\Projects\ProjectResource::getUrl('edit', ['record' => $pr]));
                         }
                     }),
-                Action::make('duplicate')->label('Duplicate')->icon('heroicon-o-square-2-stack')->visible($manage)
+                Action::make('duplicate')->label('Duplicate')->icon('heroicon-o-square-2-stack')->visible(fn () => Crm::can('manage'))
                     ->requiresConfirmation()
                     ->action(function () use ($svc, $p) {
                         $n = Acc::orHalt(fn () => $svc()->duplicate($p(), Auth::user()));
@@ -171,6 +171,9 @@ class EditProposal extends EditRecord
                     ->visible(fn () => $manage() && ! in_array($this->getRecord()->status, ['void', 'accepted'], true) && ! $this->getRecord()->estimate_id && ! $this->getRecord()->invoice_id)
                     ->requiresConfirmation()->modalDescription('The customer link stops working.')
                     ->action(fn () => Acc::orHalt(fn () => $svc()->setStatus($p(), 'void', Auth::user()))),
+                Action::make('opportunity')->label('Open opportunity')->icon('heroicon-o-briefcase')
+                    ->visible(fn () => $this->getRecord()->opportunity_id && \App\Services\Sales\Sales::can('view'))
+                    ->url(fn () => \App\Filament\Resources\Sales\Opportunities\OpportunityResource::getUrl('edit', ['record' => $this->getRecord()->opportunity_id])),
                 Action::make('customer')->label('Open customer')->icon('heroicon-o-building-office-2')->visible(fn () => (bool) $this->getRecord()->contact_id)
                     ->url(fn () => CustomerResource::getUrl('edit', ['record' => $this->getRecord()->contact_id])),
                 DeleteAction::make(),

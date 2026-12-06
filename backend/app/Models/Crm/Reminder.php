@@ -28,6 +28,7 @@ class Reminder extends Model
         return match ($this->subject_type) {
             'lead' => Lead::query()->find($this->subject_id),
             'customer' => \App\Models\Accounting\Contact::query()->find($this->subject_id),
+            'opportunity' => \App\Models\Sales\Opportunity::query()->find($this->subject_id),
             default => null,
         };
     }
@@ -36,6 +37,6 @@ class Reminder extends Model
     {
         $s = $this->subject();
 
-        return $s instanceof Lead ? $s->label() : ($s?->name ?? '—');
+        return $s instanceof Lead || $s instanceof \App\Models\Sales\Opportunity ? $s->label() : ($s?->name ?? '—');
     }
 }

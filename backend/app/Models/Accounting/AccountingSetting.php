@@ -25,6 +25,7 @@ class AccountingSetting extends Model
             'eti_enabled' => 'boolean', 'sdl_registered' => 'boolean', 'payslip_password' => 'boolean', 'monthly_pay_day' => 'integer', 'mileage_rate' => 'float', 'receipt_required_over' => 'float',
             'careers_enabled' => 'boolean', 'applicant_retention_months' => 'integer', 'warning_verbal_months' => 'integer', 'warning_written_months' => 'integer', 'warning_final_months' => 'integer',
             'portal_enabled' => 'boolean', 'credential_notify_customer' => 'boolean', 'credential_rules' => 'array',
+            'sales_win_on_accept' => 'boolean', 'sales_rep_max_discount' => 'float', 'sales_manager_max_discount' => 'float',
         ];
     }
 

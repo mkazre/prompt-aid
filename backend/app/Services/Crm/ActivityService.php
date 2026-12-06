@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 /** The timeline (notes, calls, meetings) and follow-up reminders on leads and customers. */
 class ActivityService
 {
-    public const SUBJECTS = ['lead', 'customer'];
+    public const SUBJECTS = ['lead', 'customer', 'opportunity'];
 
     public function log(string $type, int $id, string $kind, string $summary, ?string $body, ?User $by, ?string $outcome = null, ?string $at = null): Activity
     {
@@ -32,6 +32,12 @@ class ActivityService
         if ($kind !== 'system') {
             if ($type === 'lead') {
                 Lead::query()->whereKey($id)->update(['last_contacted_at' => $when]);
+            } elseif ($type === 'opportunity') {
+                $o = \App\Models\Sales\Opportunity::query()->find($id);
+                $o?->forceFill(['last_activity_at' => $when])->saveQuietly();
+                if ($o) {
+                    Contact::query()->whereKey($o->contact_id)->update(['last_activity_at' => $when]);
+                }
             } else {
                 Contact::query()->whereKey($id)->update(['last_activity_at' => $when]);
             }
@@ -64,7 +70,7 @@ class ActivityService
             throw ValidationException::withMessages(['note' => 'What should you be reminded about?']);
         }
         $user = User::query()->find($d['user_id'] ?? $by->id) ?? $by;
-        if (! Crm::can('view', $user)) {
+        if (! Crm::can('view', $user) && ! \App\Services\Sales\Sales::can('view', $user)) {
             throw ValidationException::withMessages(['user_id' => $user->name.' has no CRM access.']);
         }
 
@@ -88,9 +94,11 @@ class ActivityService
         $n = 0;
         Reminder::query()->whereNull('done_at')->whereNull('notified_at')->where('remind_at', '<=', now())->with('user')->orderBy('remind_at')->limit(200)->get()
             ->each(function (Reminder $r) use (&$n) {
-                $url = $r->subject_type === 'lead'
-                    ? LeadResource::getUrl('index', ['search' => Lead::query()->whereKey($r->subject_id)->value('reference')], panel: 'admin')
-                    : CustomerResource::getUrl('edit', ['record' => $r->subject_id], panel: 'admin');
+                $url = match ($r->subject_type) {
+                    'lead' => LeadResource::getUrl('index', ['search' => Lead::query()->whereKey($r->subject_id)->value('reference')], panel: 'admin'),
+                    'opportunity' => \App\Filament\Resources\Sales\Opportunities\OpportunityResource::getUrl('edit', ['record' => $r->subject_id], panel: 'admin'),
+                    default => CustomerResource::getUrl('edit', ['record' => $r->subject_id], panel: 'admin'),
+                };
                 Crm::notify($r->user, 'Reminder: '.$r->note, $r->subjectLabel().' · '.$r->remind_at->format('D j M H:i'), $url, 'warning', 'heroicon-o-bell-alert');
                 $r->update(['notified_at' => now()]);
                 $n++;

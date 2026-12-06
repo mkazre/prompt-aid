@@ -52,6 +52,11 @@ class Proposal extends Model
         return $this->belongsTo(Lead::class);
     }
 
+    public function opportunity(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Sales\Opportunity::class, 'opportunity_id');
+    }
+
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Contact::class, 'contact_id');

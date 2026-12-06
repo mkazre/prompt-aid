@@ -162,7 +162,9 @@ class LeadResource extends Resource
                         ->visible(fn (Lead $record) => Crm::can('manage') && $record->isOpen())
                         ->modalDescription('Creates the customer (or links an existing one), with this person as the main contact. Their timeline, reminders and proposals move across.')
                         ->fillForm(fn (Lead $record) => ['company' => $record->company ?: $record->name, 'email' => $record->email,
-                            'existing_contact_id' => Contact::query()->whereIn('type', ['customer', 'both'])->when($record->company, fn ($q) => $q->whereRaw('LOWER(name) = ?', [mb_strtolower($record->company)]))->when(! $record->company, fn ($q) => $q->whereRaw('1 = 0'))->value('id')])
+                            'existing_contact_id' => Contact::query()->whereIn('type', ['customer', 'both'])->when($record->company, fn ($q) => $q->whereRaw('LOWER(name) = ?', [mb_strtolower($record->company)]))->when(! $record->company, fn ($q) => $q->whereRaw('1 = 0'))->value('id'),
+                            'with_opportunity' => \App\Services\Sales\Sales::can('view'), 'opportunity_name' => ($record->company ?: $record->name).': Prompt Aid', 'opportunity_amount' => $record->value,
+                            'opportunity_close_date' => now()->addDays(30)->toDateString(), 'opportunity_stage_id' => \App\Services\Sales\Sales::ready() ? \App\Models\Sales\Stage::firstOpenId() : null])
                         ->schema([Grid::make(2)->schema([
                             Select::make('existing_contact_id')->label('Existing customer')->options(fn () => Contact::options('customer'))->searchable()->placeholder('No: create a new customer')->live()->columnSpanFull(),
                             TextInput::make('company')->label('Customer name')->required(fn (Get $get) => ! $get('existing_contact_id'))->visible(fn (Get $get) => ! $get('existing_contact_id'))->maxLength(255),
@@ -170,10 +172,26 @@ class LeadResource extends Resource
                             TextInput::make('registration_number')->label('Company / practice reg. no.')->maxLength(40)->visible(fn (Get $get) => ! $get('existing_contact_id')),
                             TextInput::make('vat_number')->label('VAT number')->maxLength(30)->visible(fn (Get $get) => ! $get('existing_contact_id')),
                             Textarea::make('address')->rows(2)->columnSpanFull()->visible(fn (Get $get) => ! $get('existing_contact_id')),
+                            // Sales suite: open the deal at the same time.
+                            \Filament\Forms\Components\Toggle::make('with_opportunity')->label('Also open a sales opportunity')->live()->columnSpanFull()
+                                ->visible(fn () => \App\Services\Sales\Sales::can('view')),
+                            TextInput::make('opportunity_name')->label('Opportunity')->maxLength(255)->columnSpanFull()
+                                ->visible(fn (Get $get) => (bool) $get('with_opportunity'))->required(fn (Get $get) => (bool) $get('with_opportunity')),
+                            TextInput::make('opportunity_amount')->label('Amount (excl. VAT)')->numeric()->prefix('R')->minValue(0)
+                                ->visible(fn (Get $get) => (bool) $get('with_opportunity')),
+                            \Filament\Forms\Components\DatePicker::make('opportunity_close_date')->label('Expected close')->native(false)
+                                ->visible(fn (Get $get) => (bool) $get('with_opportunity'))->required(fn (Get $get) => (bool) $get('with_opportunity')),
+                            Select::make('opportunity_stage_id')->label('Stage')->options(fn () => \App\Models\Sales\Stage::openOptions())
+                                ->visible(fn (Get $get) => (bool) $get('with_opportunity')),
                         ])])
                         ->action(function (Lead $record, array $data, $livewire) use ($svc) {
-                            $c = Acc::orHalt(fn () => $svc()->convert($record, $data, Auth::user()), 'Won! Customer created');
-                            $livewire->redirect(CustomerResource::getUrl('edit', ['record' => $c->id]));
+                            $deal = ! empty($data['with_opportunity']) && \App\Services\Sales\Sales::can('view');
+                            [$c, $o] = Acc::orHalt(fn () => \Illuminate\Support\Facades\DB::transaction(function () use ($svc, $record, $data, $deal) {
+                                $c = $svc()->convert($record, $data, Auth::user());
+
+                                return [$c, $deal ? app(\App\Services\Sales\OpportunityService::class)->fromLead($record->refresh(), $c, $data, Auth::user()) : null];
+                            }), $deal ? 'Won! Customer and opportunity created' : 'Won! Customer created');
+                            $livewire->redirect($o ? \App\Filament\Resources\Sales\Opportunities\OpportunityResource::getUrl('edit', ['record' => $o->id]) : CustomerResource::getUrl('edit', ['record' => $c->id]));
                         }),
                     Action::make('lost')->label('Lost')->icon('heroicon-o-x-circle')->color('danger')->visible(fn (Lead $record) => Crm::can('manage') && $record->isOpen())
                         ->schema([Select::make('reason')->options(array_combine($r = ['Chose a competitor', 'Too expensive', 'No budget now', 'Not the right fit', 'No response', 'Already on another platform'], $r) + ['other' => 'Other…'])->required()->live(),

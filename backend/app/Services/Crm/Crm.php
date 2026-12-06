@@ -60,7 +60,7 @@ class Crm
             return $u->status === 'active' && ! in_array($u->role, self::NO_CRM_ROLES, true) && match ($level) {
                 'manage' => $u->hasPermission('crm.manage'),
                 'setup' => $u->hasPermission('crm.setup'),
-                default => $u->hasPermission('crm.view') || $u->hasPermission('crm.manage'),
+                default => $u->hasPermission('crm.view') || $u->hasPermission('crm.manage') || $u->hasPermission('sales.view') || $u->hasPermission('sales.manage'),
             };
         }
 

@@ -117,6 +117,7 @@ class ProposalService
         $this->logOn($p, 'system', 'Proposal '.$p->number.' ACCEPTED by '.$p->signer_name, null);
         Crm::notify(collect([$p->assignee, $p->creator])->filter(), 'Proposal accepted: '.$p->number, $p->recipientName().' accepted "'.$p->subject.'" ('.Crm::money($p->total).').',
             ProposalResource::getUrl('edit', ['record' => $p->id], panel: 'admin'), 'success', 'heroicon-o-check-badge');
+        $this->toOpportunity($p);
 
         return $p;
     }
@@ -145,6 +146,9 @@ class ProposalService
             'decline_reason' => $status === 'declined' ? $note : ($status === 'draft' ? null : $p->decline_reason)]
             + ($status === 'draft' ? ['signer_name' => null, 'signer_email' => null, 'signature' => null, 'signer_ip' => null] : []));
         $this->logOn($p, 'system', 'Proposal '.$p->number.' marked '.Proposal::STATUSES[$status].' by '.($by?->name ?? 'staff').($note ? ': '.$note : ''), $by);
+        if ($status === 'accepted') {
+            $this->toOpportunity($p);
+        }
 
         return $p;
     }
@@ -237,6 +241,18 @@ class ProposalService
             throw ValidationException::withMessages(['proposal' => 'Convert the lead to a customer first (Leads → Won).']);
         }
         $p->loadMissing('lines');
+    }
+
+    /** An accepted proposal can close its sales opportunity as won (never blocks the acceptance itself). */
+    private function toOpportunity(Proposal $p): void
+    {
+        try {
+            if (\App\Services\Sales\Sales::ready() && $p->opportunity_id) {
+                app(\App\Services\Sales\OpportunityService::class)->proposalAccepted($p->fresh());
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     private function logOn(Proposal $p, string $kind, string $summary, ?User $by): void

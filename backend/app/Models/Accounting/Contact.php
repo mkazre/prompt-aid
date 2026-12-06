@@ -64,6 +64,11 @@ class Contact extends Model
         return $this->hasMany(\App\Models\Crm\Proposal::class, 'contact_id');
     }
 
+    public function opportunities(): HasMany
+    {
+        return $this->hasMany(\App\Models\Sales\Opportunity::class, 'contact_id');
+    }
+
     public function contracts(): HasMany
     {
         return $this->hasMany(\App\Models\Crm\Contract::class, 'contact_id');
