@@ -12,7 +12,7 @@ use Filament\View\PanelsRenderHook;
  */
 class PanelTheme
 {
-    public const VERSION = '1';
+    public const VERSION = '3';
 
     public static function premium(): bool
     {
@@ -36,16 +36,20 @@ class PanelTheme
 
         return $panel
             ->renderHook(PanelsRenderHook::HEAD_END, $css('admin-premium.css'))
+            // The website look (same font, colours, pill buttons and gradients as the public site).
+            ->renderHook(PanelsRenderHook::HEAD_END, $css('admin-site.css'))
             ->colors([
                 'primary' => Color::hex('#D0211C'),
-                'secondary' => Color::Zinc,
+                'secondary' => Color::Slate,
                 'info' => Color::Blue,
                 'success' => Color::Emerald,
                 'warning' => Color::Amber,
-                'danger' => Color::Red,
-                'gray' => Color::Zinc,
+                'danger' => Color::Rose,
+                'gray' => Color::Slate,
             ])
-            ->font('Inter')
+            ->font('Plus Jakarta Sans')
+            // Pages use the full width of the screen (no empty margins on large monitors).
+            ->maxContentWidth(\Filament\Support\Enums\Width::Full)
             ->brandLogoHeight('2.1rem')
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth('17rem');

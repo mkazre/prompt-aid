@@ -2,6 +2,7 @@
 
 namespace App\Filament\Dashboard;
 
+use App\Filament\Dashboard\Widgets\BusinessOverviewWidget;
 use App\Filament\Dashboard\Widgets\ClinicBoardWidget;
 use App\Filament\Dashboard\Widgets\CommandCentreWidget;
 use App\Filament\Dashboard\Widgets\DoctorDeskWidget;
@@ -42,7 +43,7 @@ class RoleDashboard extends Dashboard
     public function getWidgets(): array
     {
         return match (Auth::user()?->role) {
-            User::ROLE_SUPER_ADMIN => [CommandCentreWidget::class, ActivityChartWidget::class, TopDoctorsWidget::class],
+            User::ROLE_SUPER_ADMIN => [BusinessOverviewWidget::class, CommandCentreWidget::class, ActivityChartWidget::class, TopDoctorsWidget::class],
             User::ROLE_CLINIC_ADMIN => [ClinicBoardWidget::class, ActivityChartWidget::class, TopDoctorsWidget::class],
             // Nudge (only shows without a consult WhatsApp number) above the doctor's desk.
             User::ROLE_DOCTOR => [\App\Filament\Widgets\DoctorWhatsappNudgeWidget::class, DoctorDeskWidget::class, ActivityChartWidget::class, UpcomingAppointmentsWidget::class],

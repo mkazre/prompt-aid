@@ -44,7 +44,7 @@ class VendorPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('15s')
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => view('filament.notification-sound')->render())
-            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<link rel="stylesheet" href="'.asset('assets/css/dashboards.css').'?v=1">')
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<link rel="stylesheet" href="'.asset('assets/css/dashboards.css').'?v=3">')
             ->resources([
                 PharmacyResource::class,
                 ProductResource::class,

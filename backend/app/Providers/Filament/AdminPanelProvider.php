@@ -32,6 +32,10 @@ class AdminPanelProvider extends PanelProvider
             // .htaccess settings within cPanel's own control.
             ->path('staff')
             ->brandName('Prompt Aid')
+            // Menu order, collapsed groups and the Care / Money / Growth / People / Admin switcher.
+            ->navigationGroups(\App\Support\Navigation\AdminNavigation::navigationGroups())
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn (): string => \App\Support\Navigation\AdminNavigation::switcherHtml())
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): string => '<script src="'.asset('assets/js/pa-modules.js').'?v='.\App\Support\PanelTheme::VERSION.'" defer></script>')
             ->brandLogo(asset('images/logo.png'))
             ->favicon(asset('images/favicon.ico'))
             ->login()
@@ -47,7 +51,7 @@ class AdminPanelProvider extends PanelProvider
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->globalSearchDebounce('250ms')
             ->globalSearchFieldSuffix(fn (): string => 'Ctrl K')
-            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<link rel="stylesheet" href="'.asset('assets/css/dashboards.css').'?v=1">')
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<link rel="stylesheet" href="'.asset('assets/css/dashboards.css').'?v=3">')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

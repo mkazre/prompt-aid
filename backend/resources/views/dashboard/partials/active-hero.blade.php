@@ -9,7 +9,7 @@
     }
 @endphp
 @if ($paDashHero !== null)
-<link rel="stylesheet" href="{{ asset('assets/css/dashboards.css') }}?v=1">
+<link rel="stylesheet" href="{{ asset('assets/css/dashboards.css') }}?v=3">
 <section class="pa-dash pa-dash--site" aria-label="My active requests" data-pa-dash-live="{{ route('dashboard.live') }}" data-pa-dash-every="15">
     @include('dashboard.partials.active-hero-body', ['dash' => $paDashHero])
 </section>

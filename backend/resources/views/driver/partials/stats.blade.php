@@ -9,7 +9,7 @@
     }
 @endphp
 @if ($paDrvDash !== null)
-<link rel="stylesheet" href="{{ asset('assets/css/dashboards.css') }}?v=1">
+<link rel="stylesheet" href="{{ asset('assets/css/dashboards.css') }}?v=3">
 <section class="pa-dash pa-dash--driver" aria-label="My stats" data-pa-dash-live="{{ route('dashboard.live') }}" data-pa-dash-every="20">
     @include('driver.partials.stats-body', ['dash' => $paDrvDash])
 </section>

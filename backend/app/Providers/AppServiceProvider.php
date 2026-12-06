@@ -29,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
             $factory->add('promptaid', ['path' => resource_path('svg/pa'), 'prefix' => 'pa']);
         });
 
+        // Staff menu: groups remapped and ordered in one place (App/Support/Navigation/AdminNavigation).
+        $this->app->scoped(\Filament\Navigation\NavigationManager::class, fn () => new \App\Support\Navigation\PanelNavigationManager);
+
         // Online payments (PayFast / Paystack / Ozow). With no gateway enabled + configured in
         // Staff → System → Payment settings this behaves exactly like MockPaymentGateway.
         $this->app->singleton(\App\Services\Payments\GatewayManager::class);
