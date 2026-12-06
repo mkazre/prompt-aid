@@ -293,3 +293,9 @@
   .pa-ov-hero { padding: 24px 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .pa-ov-blob, .pa-ov-sc { animation: none !important; } .pa-ov-sc, .pa-ov-sc-ic, .pa-ov-sc-go { transition: none !important; } }
+
+/* KPI tiles: the remaining tones (blue, red and amber come from admin-premium.css) */
+.pa-kpi.teal::before, .pa-kpi.teal .pa-kpi-ic { background: linear-gradient(135deg, #12805C, #22C38E); }
+.pa-kpi.violet::before, .pa-kpi.violet .pa-kpi-ic { background: linear-gradient(135deg, #6D28D9, #A78BFA); }
+.pa-kpi.slate::before, .pa-kpi.slate .pa-kpi-ic { background: linear-gradient(135deg, #0A1F4D, #475569); }
+.pa-kpi.teal .pa-kpi-ic, .pa-kpi.violet .pa-kpi-ic, .pa-kpi.slate .pa-kpi-ic { color: #fff; }

@@ -21,6 +21,12 @@
         <x-pa.kpi label="Won this month" :value="$big($d['won_month'])" tone="red" icon="heroicon-o-trophy" :href="$list('won')"
                   :spark="$last6->pluck('won')->all()" :delta="\App\Support\Charts\Chart::delta($cur['won'], $prev['won'])"
                   :note="$d['won_month_count'].' deal(s) won'" />
+        <x-pa.kpi label="Target this month" :value="$d['target'] > 0 ? $d['target_pct'].'%' : '—'" tone="teal" icon="heroicon-o-flag"
+                  :href="\App\Filament\Pages\Sales\ForecastPage::getUrl()"
+                  :note="$d['target'] > 0 ? $big($d['won_month']).' of '.$big($d['target']) : 'No target set yet'" />
+        <x-pa.kpi label="Field visits this week" :value="(string) $d['visits_week']" tone="violet" icon="heroicon-o-map-pin"
+                  :href="\App\Filament\Pages\Sales\MyDayPage::getUrl()"
+                  :note="$d['visits_today'].' planned today'.($d['visits_off_site'] ? ' · '.$d['visits_off_site'].' off site' : '')" />
         <x-pa.kpi label="Closing this month" :value="$big($d['closing_amount'])" tone="amber" icon="heroicon-o-calendar-days" :href="$list('month')"
                   :note="$d['closing_count'].' deal(s)'.($d['overdue'] ? ' · '.$d['overdue'].' past the close date' : '')" />
         <x-pa.kpi label="Average deal · 90 days" :value="$d['avg_deal'] === null ? '—' : $big($d['avg_deal'])" tone="blue" icon="heroicon-o-banknotes"

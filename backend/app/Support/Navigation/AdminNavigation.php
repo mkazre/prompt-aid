@@ -109,6 +109,8 @@ class AdminNavigation
         'Shuttle' => ['Rides', 'Recurring Series', 'Driver Profiles', 'Ride Rate Cards', 'Trip recordings'],
         'Pharmacy & shop' => ['Orders', 'Products', 'Pharmacies', 'Categories', 'Promo codes', 'Referrals'],
         'Billing & claims' => ['Invoices', 'Payments', 'Claims', 'Medical Schemes', 'Online payments', 'Payment webhooks', 'Subscriptions', 'Subscription plans'],
+        'Sales' => ['Dashboard', 'Pipeline', 'Opportunities', 'Forecast', 'Targets', 'My day', 'Field visits', 'Discount approvals'],
+        'Sales setup' => ['Settings', 'Stages', 'Price books', 'Territories'],
         'Website' => ['Pages', 'Menus', 'Templates', 'Media Library', 'Site content', 'Care categories', 'Theme Settings', 'Health Articles', 'Topic of the month', 'Testimonials', 'App Widgets'],
         'Users & access' => ['Users', 'Roles & Permissions', 'Login history', 'Audit Trail'],
         'Settings' => ['Settings', 'Features', 'Payment settings', 'Maps', 'Broadcast notification', 'Notification Log', 'System health', 'Demo data'],

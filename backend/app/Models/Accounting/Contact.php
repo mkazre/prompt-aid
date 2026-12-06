@@ -19,7 +19,7 @@ class Contact extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'last_activity_at' => 'datetime'];
+        return ['is_active' => 'boolean', 'last_activity_at' => 'datetime', 'lat' => 'float', 'lng' => 'float'];
     }
 
     public function invoices(): HasMany
@@ -62,6 +62,37 @@ class Contact extends Model
     public function proposals(): HasMany
     {
         return $this->hasMany(\App\Models\Crm\Proposal::class, 'contact_id');
+    }
+
+    /** A customer with a province but no territory falls into the territory covering that province. */
+    protected static function booted(): void
+    {
+        static::saving(function (self $c) {
+            if ($c->territory_id || ! $c->province || ! $c->isDirty('province') || ! in_array($c->type, ['customer', 'both'], true)) {
+                return;
+            }
+            try {
+                if (\Illuminate\Support\Facades\Schema::hasTable('sales_territories')) {
+                    $c->territory_id = \App\Models\Sales\Territory::forProvince($c->province)?->id;
+                }
+            } catch (\Throwable) {
+            }
+        });
+    }
+
+    public function territory(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Sales\Territory::class, 'territory_id');
+    }
+
+    public function visits(): HasMany
+    {
+        return $this->hasMany(\App\Models\Sales\Visit::class, 'contact_id');
+    }
+
+    public function hasLocation(): bool
+    {
+        return $this->lat !== null && $this->lng !== null;
     }
 
     public function opportunities(): HasMany

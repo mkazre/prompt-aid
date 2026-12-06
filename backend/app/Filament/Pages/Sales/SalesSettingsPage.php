@@ -34,7 +34,7 @@ class SalesSettingsPage extends Page
 
     public ?array $data = [];
 
-    private const FIELDS = ['opportunity_prefix', 'sales_rep_max_discount', 'sales_manager_max_discount', 'sales_win_on_accept'];
+    private const FIELDS = ['opportunity_prefix', 'sales_rep_max_discount', 'sales_manager_max_discount', 'sales_win_on_accept', 'sales_visit_radius'];
 
     public static function canAccess(): bool
     {
@@ -60,6 +60,10 @@ class SalesSettingsPage extends Page
                     ->rule(fn (Get $get) => fn ($attr, $value, $fail) => (float) $value < (float) $get('sales_rep_max_discount') ? $fail('Must be at least the rep limit.') : null)
                     ->helperText('More than this needs a sales admin.'),
             ])]),
+            Section::make('Field visits')->schema([
+                TextInput::make('sales_visit_radius')->label('On-site radius')->numeric()->integer()->suffix('m')->minValue(50)->maxValue(5000)->required()
+                    ->helperText('A check-in further than this from the customer\'s saved location is marked "off site". The phone\'s own accuracy is allowed for on top.'),
+            ]),
             Section::make('Proposals')->schema([
                 Toggle::make('sales_win_on_accept')->label('Close the deal as won when the customer accepts its proposal')
                     ->helperText('Only if any discount above the limit was approved. The deal amount becomes the accepted proposal\'s total (excl. VAT).'),
@@ -77,6 +81,7 @@ class SalesSettingsPage extends Page
             'sales_rep_max_discount' => $rep,
             'sales_manager_max_discount' => max($rep, round(min(max((float) $d['sales_manager_max_discount'], 0), 100), 2)),
             'sales_win_on_accept' => (bool) ($d['sales_win_on_accept'] ?? false),
+            'sales_visit_radius' => (int) min(max((int) ($d['sales_visit_radius'] ?? 300), 50), 5000),
         ]);
         Notification::make()->title('Sales settings saved')->success()->send();
     }

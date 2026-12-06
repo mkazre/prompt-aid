@@ -66,6 +66,16 @@ class Opportunity extends Model
         return $this->belongsTo(PriceBook::class);
     }
 
+    public function territory(): BelongsTo
+    {
+        return $this->belongsTo(Territory::class);
+    }
+
+    public function visits(): HasMany
+    {
+        return $this->hasMany(Visit::class)->orderByDesc('planned_at');
+    }
+
     public function lines(): HasMany
     {
         return $this->hasMany(OpportunityLine::class)->orderBy('position')->orderBy('id');

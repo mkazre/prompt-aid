@@ -97,6 +97,18 @@ class OpportunityService
             $this->fail('stage_id', 'Choose an open stage. Use "Won" or "Lost" to close the deal.');
         }
         $bookId = ! empty($d['price_book_id']) ? (int) $d['price_book_id'] : ($o->price_book_id ?? PriceBook::forSegment($customer->segment)?->id);
+        // Territory: a manager may choose one; blank (or a rep) follows the customer's territory.
+        $customerChanged = ! $o->exists || (int) $o->contact_id !== $customer->id;
+        if ($manager && ! empty($d['territory_id'])) {
+            $territoryId = (int) $d['territory_id'];
+            if (! \App\Models\Sales\Territory::query()->whereKey($territoryId)->exists()) {
+                $this->fail('territory_id', 'Choose a territory.');
+            }
+        } elseif ($manager && array_key_exists('territory_id', $d) || $customerChanged || ! $o->territory_id) {
+            $territoryId = app(TerritoryService::class)->territoryIdFor($customer);
+        } else {
+            $territoryId = $o->territory_id;
+        }
 
         // Products: list price comes from the price book (only a manager may change it); discount is checked against the limits.
         $lines = [];
@@ -131,11 +143,11 @@ class OpportunityService
             $category = null;
         }
 
-        return DB::transaction(function () use ($o, $d, $by, $name, $customer, $ownerId, $stage, $bookId, $lines, $amount, $maxDisc, $overLimit, $probability, $category) {
+        return DB::transaction(function () use ($o, $d, $by, $name, $customer, $ownerId, $stage, $bookId, $lines, $amount, $maxDisc, $overLimit, $probability, $category, $territoryId) {
             $isNew = ! $o->exists;
             $stageChanged = $isNew || (int) $o->stage_id !== $stage->id;
             $o->fill([
-                'name' => mb_substr($name, 0, 255), 'contact_id' => $customer->id, 'owner_id' => $ownerId, 'stage_id' => $stage->id,
+                'name' => mb_substr($name, 0, 255), 'contact_id' => $customer->id, 'owner_id' => $ownerId, 'stage_id' => $stage->id, 'territory_id' => $territoryId,
                 'type' => array_key_exists($d['type'] ?? '', Opportunity::TYPES) ? $d['type'] : ($o->type ?? 'new'),
                 'source_id' => $d['source_id'] ?? $o->source_id, 'price_book_id' => $bookId, 'amount' => $amount, 'close_date' => $d['close_date'],
                 'next_step' => isset($d['next_step']) ? (mb_substr(trim((string) $d['next_step']), 0, 255) ?: null) : $o->next_step,

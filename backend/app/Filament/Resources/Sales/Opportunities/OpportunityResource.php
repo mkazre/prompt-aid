@@ -114,7 +114,10 @@ class OpportunityResource extends Resource
                 TextInput::make('probability')->label('Probability')->numeric()->minValue(0)->maxValue(99)->suffix('%')->placeholder('From the stage')
                     ->helperText('Set by the stage; change it if you know better.'),
                 Select::make('forecast_category')->label('Forecast')->options(collect(Stage::CATEGORIES)->except('closed')->all())->placeholder('From the stage'),
-                Select::make('source_id')->label('Source')->options(fn () => LeadSource::options())->searchable(),
+                Select::make('source_id')->label('Source')->options(fn () => LeadSource::options())->searchable()->columnSpan(1),
+                Select::make('territory_id')->label('Territory')->options(fn () => \App\Models\Sales\Territory::options())->placeholder('From the customer')
+                    ->disabled(fn () => ! Sales::can('manage'))->dehydrated(fn () => Sales::can('manage'))
+                    ->helperText(fn () => Sales::can('manage') ? 'Blank follows the customer\'s territory.' : 'Follows the customer.'),
                 TextInput::make('next_step')->label('Next step')->maxLength(255)->columnSpan(3)->placeholder('e.g. Demo for the practice manager on Thursday'),
                 Textarea::make('description')->label('Notes')->rows(3)->maxLength(5000)->columnSpanFull(),
             ]),
@@ -198,7 +201,7 @@ class OpportunityResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->modifyQueryUsing(fn (Builder $query) => $query->with(['customer', 'stage', 'owner']))
+        return $table->modifyQueryUsing(fn (Builder $query) => $query->with(['customer', 'stage', 'owner', 'territory']))
             ->defaultSort('close_date')
             ->columns([
                 TextColumn::make('number')->label('No.')->weight('bold')->searchable()->sortable(),
@@ -215,12 +218,14 @@ class OpportunityResource extends Resource
                 TextColumn::make('approval_status')->label('Discount')->badge()->formatStateUsing(fn ($state) => Opportunity::APPROVALS[$state] ?? $state)
                     ->color(fn ($state) => self::APPROVAL_COLORS[$state] ?? 'gray')->toggleable(),
                 TextColumn::make('owner.name')->label('Owner')->toggleable(),
+                TextColumn::make('territory.name')->label('Territory')->toggleable(isToggledHiddenByDefault: true)->placeholder('—'),
             ])
             ->filters([
                 SelectFilter::make('stage_id')->label('Stage')->options(fn () => Stage::ordered()->pluck('name', 'id')->all()),
                 SelectFilter::make('owner_id')->label('Owner')->options(fn () => Sales::repOptions())->visible(fn () => Sales::can('manage')),
                 SelectFilter::make('approval_status')->label('Discount approval')->options(Opportunity::APPROVALS),
                 SelectFilter::make('type')->options(Opportunity::TYPES),
+                SelectFilter::make('territory_id')->label('Territory')->options(fn () => \App\Models\Sales\Territory::options()),
                 Filter::make('overdue')->label('Past the close date')->query(fn (Builder $query) => $query->where('status', 'open')->whereDate('close_date', '<', now()->toDateString())),
                 Filter::make('stale')->label('No activity for 14 days')->query(fn (Builder $query) => $query->where('status', 'open')
                     ->where(fn ($w) => $w->whereNull('last_activity_at')->orWhere('last_activity_at', '<', now()->subDays(14)))),
@@ -232,6 +237,7 @@ class OpportunityResource extends Resource
     {
         return [
             RelationManagers\TimelineRelationManager::class,
+            \App\Filament\Resources\Sales\Visits\VisitsRelationManager::class,
             RelationManagers\ProposalsRelationManager::class,
             RelationManagers\ApprovalsRelationManager::class,
             RelationManagers\HistoryRelationManager::class,

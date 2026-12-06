@@ -96,6 +96,11 @@ class CustomerResource extends Resource
                     ->content(fn (?Contact $record) => $record?->party_type ? (PlatformAccounts::TYPES[$record->party_type] ?? $record->party_type).' · '.PlatformAccounts::label($record->party_type, (int) $record->party_id) : null),
                 Textarea::make('address')->rows(2)->columnSpan(2),
                 Grid::make(1)->schema([TextInput::make('city')->maxLength(80), Select::make('province')->options(Crm::PROVINCES)])->columnSpan(1),
+                Select::make('territory_id')->label('Sales territory')->options(fn () => \App\Models\Sales\Territory::options())->placeholder('By province')
+                    ->visible(fn () => \App\Services\Sales\Sales::ready())->helperText('Blank: the territory covering the province.'),
+                TextInput::make('lat')->label('Latitude')->numeric()->minValue(-90)->maxValue(90)->visible(fn () => \App\Services\Sales\Sales::ready())
+                    ->helperText('For field-visit check-ins. A rep can also save it on site.'),
+                TextInput::make('lng')->label('Longitude')->numeric()->minValue(-180)->maxValue(180)->visible(fn () => \App\Services\Sales\Sales::ready()),
                 Textarea::make('notes')->rows(2)->columnSpanFull(),
             ]),
         ]);
@@ -156,6 +161,7 @@ class CustomerResource extends Resource
             RelationManagers\PeopleRelationManager::class,
             RelationManagers\TimelineRelationManager::class,
             RelationManagers\OpportunitiesRelationManager::class,
+            \App\Filament\Resources\Sales\Visits\VisitsRelationManager::class,
             RelationManagers\ProposalsRelationManager::class,
             RelationManagers\ContractsRelationManager::class,
             RelationManagers\ProjectsRelationManager::class,

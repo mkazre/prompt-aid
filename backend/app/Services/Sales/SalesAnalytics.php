@@ -51,6 +51,8 @@ class SalesAnalytics
         }
 
         $manager = Sales::can('manage', $u);
+        $target = app(TargetService::class)->for($manager ? null : $u->id, [now()->startOfMonth()])['amount'];
+        $visits = fn () => VisitService::visible(\App\Models\Sales\Visit::query(), $u);
 
         return [
             'manager' => $manager,
@@ -72,6 +74,11 @@ class SalesAnalytics
                 'best_case' => round($monthOpen->where('forecast_category', 'best_case')->sum('amount'), 2),
                 'pipeline' => round($monthOpen->where('forecast_category', 'pipeline')->sum('amount'), 2),
             ],
+            'target' => $target,
+            'target_pct' => $target > 0 ? (int) round($wonMonth->sum('amount') / $target * 100) : null,
+            'visits_week' => $visits()->where('status', 'completed')->where('checked_out_at', '>=', now()->startOfWeek())->count(),
+            'visits_today' => $visits()->whereIn('status', ['planned', 'in_progress'])->whereBetween('planned_at', [now()->startOfDay(), now()->endOfDay()])->count(),
+            'visits_off_site' => $visits()->where('status', 'completed')->where('checked_out_at', '>=', now()->startOfWeek())->where('off_site', true)->count(),
             'stages' => $stages,
             'monthly' => $monthly,
             'closing' => $q()->open()->with(['customer', 'owner', 'stage'])->whereDate('close_date', '<=', $m1->toDateString())->orderBy('close_date')->limit(10)->get(),

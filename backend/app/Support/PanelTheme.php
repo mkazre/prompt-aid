@@ -12,7 +12,7 @@ use Filament\View\PanelsRenderHook;
  */
 class PanelTheme
 {
-    public const VERSION = '3';
+    public const VERSION = '4';
 
     public static function premium(): bool
     {
