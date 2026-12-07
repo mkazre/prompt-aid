@@ -42,6 +42,7 @@ class AdminNavigation
 
         'Sales' => ['growth', false],
         'Sales setup' => ['growth', true],
+        'Marketing' => ['growth', false],
         'CRM' => ['growth', false],
         'CRM setup' => ['growth', true],
         'Website' => ['growth', false],
@@ -97,6 +98,7 @@ class AdminNavigation
         'System|Search: Conditions' => 'Care settings',
         'System|Commerce & alerts' => 'Care settings',
         'Support|Support settings' => 'Care settings',
+        'Support|Newsletter' => 'Marketing',
         'System|Roles & Permissions' => 'Users & access',
         'System|Audit Trail' => 'Users & access',
     ];
@@ -111,6 +113,7 @@ class AdminNavigation
         'Billing & claims' => ['Invoices', 'Payments', 'Claims', 'Medical Schemes', 'Online payments', 'Payment webhooks', 'Subscriptions', 'Subscription plans'],
         'Sales' => ['Dashboard', 'Pipeline', 'Opportunities', 'Forecast', 'Targets', 'My day', 'Field visits', 'Discount approvals', 'Commissions', 'Commission payouts', 'Agents'],
         'Sales setup' => ['Settings', 'Stages', 'Price books', 'Territories', 'Commission plans'],
+        'Marketing' => ['Campaigns', 'Email sequences', 'Sequence enrolments', 'Segments', 'Sign-up forms', 'Newsletter', 'Do-not-email list'],
         'Website' => ['Pages', 'Menus', 'Templates', 'Media Library', 'Site content', 'Care categories', 'Theme Settings', 'Health Articles', 'Topic of the month', 'Testimonials', 'App Widgets'],
         'Users & access' => ['Users', 'Roles & Permissions', 'Login history', 'Audit Trail'],
         'Settings' => ['Settings', 'Features', 'Payment settings', 'Maps', 'Broadcast notification', 'Notification Log', 'System health', 'Demo data'],

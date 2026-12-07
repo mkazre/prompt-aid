@@ -66,6 +66,11 @@ class Opportunity extends Model
         return $this->belongsTo(PriceBook::class);
     }
 
+    public function campaign(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Marketing\Campaign::class);
+    }
+
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class);

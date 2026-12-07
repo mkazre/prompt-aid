@@ -21,12 +21,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', \App\Http\Middleware\RequireCurrentConsents::class);
         $middleware->appendToGroup('api', \App\Http\Middleware\LogSensitiveApiAccess::class);
 
+        // Marketing: ?utm_campaign=<code> on any page remembers the campaign for lead attribution.
+        $middleware->appendToGroup('web', \App\Http\Middleware\CaptureCampaign::class);
+
         // Feature switches (App\Support\Features): switched-off services answer with a "not available" page/JSON.
         $middleware->appendToGroup('web', \App\Http\Middleware\FeatureGate::class);
         $middleware->appendToGroup('api', \App\Http\Middleware\FeatureGate::class);
 
         // Payments: gateways POST to these (verified by signature/hash, never by CSRF token).
-        $middleware->validateCsrfTokens(except: ['pay/*', 'api/payments/webhooks/*']);
+        $middleware->validateCsrfTokens(except: ['pay/*', 'api/payments/webhooks/*', 'mkt/u/*']);
 
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,

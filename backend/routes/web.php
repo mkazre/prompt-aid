@@ -85,6 +85,17 @@ Route::middleware(['auth', 'throttle:120,1'])->prefix('account/business')->name(
     Route::get('/help', 'help')->name('help');
 });
 
+// Marketing: email open pixel, tracked links, unsubscribe (also one-click POST from mail apps) and sign-up forms.
+Route::prefix('mkt')->name('mkt.')->controller(\App\Http\Controllers\Marketing\MarketingController::class)->middleware('throttle:240,1')->group(function () {
+    Route::get('/o/{token}.gif', 'open')->where('token', '[A-Za-z0-9]{40}')->name('open');
+    Route::get('/c/{token}', 'click')->where('token', '[A-Za-z0-9]{40}')->name('click');
+    Route::get('/u/{token}', 'unsubscribeForm')->where('token', '[A-Za-z0-9]{40}')->name('unsubscribe');
+    Route::post('/u/{token}', 'unsubscribe')->where('token', '[A-Za-z0-9]{40}')->name('unsubscribe.store');
+});
+Route::get('/join/{slug}', [\App\Http\Controllers\Marketing\MarketingController::class, 'showForm'])->where('slug', '[a-z0-9-]{1,60}')->middleware('throttle:60,1')->name('mkt.form.show');
+Route::post('/join/{slug}', [\App\Http\Controllers\Marketing\MarketingController::class, 'submitForm'])->where('slug', '[a-z0-9-]{1,60}')->middleware('throttle:10,10')->name('mkt.form.store');
+Route::get('/join/{slug}/thanks', [\App\Http\Controllers\Marketing\MarketingController::class, 'thanks'])->where('slug', '[a-z0-9-]{1,60}')->name('mkt.form.thanks');
+
 // Sales agent portal: the invite link (set a password) and the portal pages (/account/agent).
 Route::get('/agent-invite/{token}', [\App\Http\Controllers\Sales\AgentPortalController::class, 'invite'])->where('token', '[A-Za-z0-9]{32,64}')->middleware('throttle:30,1')->name('agent-invite.show');
 Route::post('/agent-invite/{token}', [\App\Http\Controllers\Sales\AgentPortalController::class, 'acceptInvite'])->where('token', '[A-Za-z0-9]{32,64}')->middleware('throttle:10,10')->name('agent-invite.store');
@@ -268,5 +279,5 @@ require __DIR__.'/web_dashboards.php';
 // exclusion is baked into the route's own pattern rather than relying on
 // "runs after everything else" alone.
 Route::get('/{path}', [PageBuilderRenderController::class, 'render'])
-    ->where('path', '^(?!(login|register|join|dashboard|account|logout|appointments|checkout|rides|staff|vendor|partner|api|contact|doctors|clinics|pharmacies|storage|build|about|how-it-works|for-providers|faq|privacy|terms|legal-popia|shop|labs|specialists|shuttle|emergency|assets|driver|trip|tick|health-articles|general-practitioners|dentists|virtual-consult|radiology|laboratories|allied|see-a-doctor-now|topic-of-the-month|topics|testimonials|pay|payments|careers|proposal|contract|business|business-portal|crm-print|crm-file|agent-invite)(/|$)).+$')
+    ->where('path', '^(?!(login|register|join|dashboard|account|logout|appointments|checkout|rides|staff|vendor|partner|api|contact|doctors|clinics|pharmacies|storage|build|about|how-it-works|for-providers|faq|privacy|terms|legal-popia|shop|labs|specialists|shuttle|emergency|assets|driver|trip|tick|health-articles|general-practitioners|dentists|virtual-consult|radiology|laboratories|allied|see-a-doctor-now|topic-of-the-month|topics|testimonials|pay|payments|careers|proposal|contract|business|business-portal|crm-print|crm-file|agent-invite|mkt)(/|$)).+$')
     ->name('page-builder.render');

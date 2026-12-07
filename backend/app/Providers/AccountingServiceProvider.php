@@ -45,6 +45,13 @@ class AccountingServiceProvider extends ServiceProvider
             }
         }));
         // Sales: commission earned from invoice payments (also refreshed when the Commissions page or agent portal opens).
+        // Marketing: campaign batches and sequence emails (both under the hourly sending limit).
+        Tick::register('marketing.send', 60, fn () => $safe('marketing emails', function () {
+            if (\App\Services\Marketing\Marketing::ready()) {
+                app(\App\Services\Marketing\CampaignService::class)->process();
+                app(\App\Services\Marketing\SequenceService::class)->process();
+            }
+        }));
         Tick::register('sales.commissions', 3600, fn () => $safe('sales commissions', fn () => \App\Services\Sales\CommissionService::ready()
             && app(\App\Services\Sales\CommissionService::class)->sync()));
         // A provider application on the website becomes a CRM lead (never blocks the application itself).

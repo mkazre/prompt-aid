@@ -121,6 +121,10 @@ class OpportunityResource extends Resource
                 Select::make('agent_id')->label('Referred by agent')->options(fn () => \App\Models\Sales\Agent::options())->searchable()->placeholder('No agent')
                     ->visible(fn (?Opportunity $record) => Sales::can('manage') || $record?->agent_id)->disabled(fn () => ! Sales::can('manage'))->dehydrated(fn () => Sales::can('manage'))
                     ->helperText('The agent earns commission on this deal under their plan.'),
+                Select::make('campaign_id')->label('Marketing campaign')->options(fn () => \App\Models\Marketing\Campaign::options())->searchable()->placeholder('None')
+                    ->visible(fn (?Opportunity $record) => \App\Services\Marketing\Marketing::ready() && (Sales::can('manage') || $record?->campaign_id))
+                    ->disabled(fn () => ! Sales::can('manage'))->dehydrated(fn () => Sales::can('manage'))
+                    ->helperText('Counts this deal in the campaign\'s ROI.'),
                 TextInput::make('next_step')->label('Next step')->maxLength(255)->columnSpan(3)->placeholder('e.g. Demo for the practice manager on Thursday'),
                 Textarea::make('description')->label('Notes')->rows(3)->maxLength(5000)->columnSpanFull(),
             ]),

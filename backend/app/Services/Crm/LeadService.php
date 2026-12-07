@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 /** Leads: capture (staff, website forms, provider applications), work them on the board, then win (→ customer) or lose them. */
 class LeadService
 {
-    public const FIELDS = ['name', 'company', 'title', 'email', 'phone', 'website', 'segment', 'city', 'province', 'description', 'value', 'status_id', 'source_id', 'assigned_to'];
+    public const FIELDS = ['name', 'company', 'title', 'email', 'phone', 'website', 'segment', 'city', 'province', 'description', 'value', 'status_id', 'source_id', 'assigned_to', 'campaign_id'];
 
     public function __construct(private ActivityService $activities) {}
 
@@ -37,12 +37,34 @@ class LeadService
             'position' => (int) Lead::query()->max('position') + 1,
         ]);
         $this->activities->log('lead', $lead->id, 'system', 'Lead created'.($lead->source ? ' · '.$lead->source->name : ''), null, $by);
+        $this->marketing($lead, $by);
         if ($lead->assigned_to && $lead->assigned_to !== $by?->id) {
             Crm::notify($lead->assignee, 'New lead for you: '.$lead->label(), $lead->segment ? (Crm::SEGMENTS[$lead->segment] ?? '') : 'Assigned by '.($by?->name ?? 'the system'),
                 LeadResource::getUrl('index', ['search' => $lead->reference], panel: 'admin'));
         }
 
         return $lead;
+    }
+
+    /**
+     * Marketing: a lead made on the website by a visitor who came from a campaign (tracked link or ?utm_campaign=) counts
+     * for that campaign; then it joins any automatic email sequence it matches. Never blocks creating the lead.
+     */
+    private function marketing(Lead $lead, ?User $by): void
+    {
+        try {
+            if (! \App\Services\Marketing\Marketing::ready()) {
+                return;
+            }
+            if (! $by && ! $lead->campaign_id && ($cid = \App\Services\Marketing\Attribution::current())) {
+                $lead->forceFill(['campaign_id' => $cid])->saveQuietly();
+            }
+            if ($lead->origin_type !== 'form') { // sign-up forms choose their own sequence (FormService)
+                app(\App\Services\Marketing\SequenceService::class)->onLeadCreated($lead);
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     /** Same email / phone / company as an open lead or a customer: show it so staff don't capture it twice. */
@@ -244,6 +266,13 @@ class LeadService
         }
         if (isset($d['segment']) && ! array_key_exists($d['segment'], Crm::SEGMENTS)) {
             $d['segment'] = null;
+        }
+        if (array_key_exists('campaign_id', $d)) {
+            if (! \App\Services\Marketing\Marketing::ready()) {
+                unset($d['campaign_id']);
+            } else {
+                $d['campaign_id'] = ! empty($d['campaign_id']) && \App\Models\Marketing\Campaign::query()->whereKey((int) $d['campaign_id'])->exists() ? (int) $d['campaign_id'] : null;
+            }
         }
 
         return $d;

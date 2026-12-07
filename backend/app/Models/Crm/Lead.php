@@ -72,6 +72,11 @@ class Lead extends Model
         return $this->belongsTo(User::class, 'assigned_to');
     }
 
+    public function campaign(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Marketing\Campaign::class);
+    }
+
     public function agent(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Sales\Agent::class);

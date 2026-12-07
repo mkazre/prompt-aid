@@ -144,16 +144,21 @@ class OpportunityService
         }
 
         // The referring agent: only a manager changes it (reps keep what is there; a lead brings its own).
+        $campaignId = $o->campaign_id ?? null;
+        if (array_key_exists('campaign_id', $d) && $manager && \App\Services\Marketing\Marketing::ready()) {
+            $campaignId = ! empty($d['campaign_id']) && \App\Models\Marketing\Campaign::query()->whereKey((int) $d['campaign_id'])->exists() ? (int) $d['campaign_id'] : null;
+        }
         $agentId = $o->agent_id;
         if (array_key_exists('agent_id', $d) && $manager) {
             $agentId = ! empty($d['agent_id']) && \App\Models\Sales\Agent::query()->whereKey((int) $d['agent_id'])->exists() ? (int) $d['agent_id'] : null;
         }
 
-        return DB::transaction(function () use ($o, $d, $by, $name, $customer, $ownerId, $stage, $bookId, $lines, $amount, $maxDisc, $overLimit, $probability, $category, $territoryId, $agentId) {
+        return DB::transaction(function () use ($o, $d, $by, $name, $customer, $ownerId, $stage, $bookId, $lines, $amount, $maxDisc, $overLimit, $probability, $category, $territoryId, $agentId, $campaignId) {
             $isNew = ! $o->exists;
             $stageChanged = $isNew || (int) $o->stage_id !== $stage->id;
             $o->fill([
                 'name' => mb_substr($name, 0, 255), 'contact_id' => $customer->id, 'owner_id' => $ownerId, 'stage_id' => $stage->id, 'territory_id' => $territoryId, 'agent_id' => $agentId,
+                ...(\App\Services\Marketing\Marketing::ready() ? ['campaign_id' => $campaignId] : []),
                 'type' => array_key_exists($d['type'] ?? '', Opportunity::TYPES) ? $d['type'] : ($o->type ?? 'new'),
                 'source_id' => $d['source_id'] ?? $o->source_id, 'price_book_id' => $bookId, 'amount' => $amount, 'close_date' => $d['close_date'],
                 'next_step' => isset($d['next_step']) ? (mb_substr(trim((string) $d['next_step']), 0, 255) ?: null) : $o->next_step,
@@ -466,6 +471,9 @@ class OpportunityService
         ], $by);
         if ($lead->agent_id && ! $o->agent_id) {
             $o->forceFill(['agent_id' => $lead->agent_id])->save(); // an agent's referral stays theirs on the deal
+        }
+        if (($lead->campaign_id ?? null) && ! $o->campaign_id) {
+            $o->forceFill(['campaign_id' => $lead->campaign_id])->save(); // the campaign that found the lead gets the deal (ROI)
         }
 
         return $o;

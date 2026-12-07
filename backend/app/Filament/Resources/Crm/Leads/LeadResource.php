@@ -106,6 +106,8 @@ class LeadResource extends Resource
             Select::make('province')->options(Crm::PROVINCES),
             Select::make('status_id')->label('Stage')->options(fn () => LeadStatus::options())->default(fn () => LeadStatus::firstId())->required(),
             Select::make('source_id')->label('Source')->options(fn () => LeadSource::options())->searchable(),
+            Select::make('campaign_id')->label('Campaign')->options(fn () => \App\Models\Marketing\Campaign::options())->searchable()->placeholder('None')
+                ->visible(fn () => \App\Services\Marketing\Marketing::ready())->helperText('The marketing campaign that brought them in (for ROI).'),
             Select::make('assigned_to')->label('Assigned to')->options(fn () => Crm::staffOptions())->default(fn () => Auth::id())->searchable(),
             Textarea::make('description')->label('Notes')->rows(3)->maxLength(5000)->columnSpanFull(),
         ])];
@@ -156,6 +158,11 @@ class LeadResource extends Resource
                         ->schema(fn (Lead $record) => self::leadForm([$record->id]))
                         ->action(fn (Lead $record, array $data) => Acc::orHalt(fn () => $svc()->update($record, $data, Auth::user()), 'Saved')),
                     CrmUi::reminderAction(fn (?Model $record) => ['lead', $record->id]),
+                    Action::make('sequence')->label('Start email sequence')->icon('heroicon-o-queue-list')
+                        ->visible(fn (Lead $record) => \App\Services\Marketing\Marketing::can('manage') && $record->isOpen())
+                        ->modalDescription(fn (Lead $record) => ($why = \App\Services\Marketing\SequenceService::blocker($record)) ? 'This lead '.$why.', so it can\'t get a sequence.' : 'Automatic follow-up emails until someone logs a call, meeting, email or visit with them.')
+                        ->schema([Select::make('sequence_id')->label('Sequence')->options(fn () => \App\Models\Marketing\Sequence::options())->required()])
+                        ->action(fn (Lead $record, array $data) => Acc::orHalt(fn () => app(\App\Services\Marketing\SequenceService::class)->enroll(\App\Models\Marketing\Sequence::query()->findOrFail($data['sequence_id']), $record, Auth::user()), 'Sequence started')),
                     Action::make('proposal')->label('New proposal')->icon('heroicon-o-document-text')->visible(fn (Lead $record) => Crm::can('manage') && $record->isOpen())
                         ->url(fn (Lead $record) => ProposalResource::getUrl('create', ['lead' => $record->id])),
                     Action::make('won')->label('Won: make customer')->icon('heroicon-o-trophy')->color('success')->modalWidth('2xl')
@@ -207,6 +214,16 @@ class LeadResource extends Resource
                 ])->label('More')->button()->color('gray'),
             ])
             ->toolbarActions([BulkActionGroup::make([
+                BulkAction::make('sequence')->label('Start email sequence…')->icon('heroicon-o-queue-list')->visible(fn () => \App\Services\Marketing\Marketing::can('manage'))
+                    ->schema([Select::make('sequence_id')->label('Sequence')->options(fn () => \App\Models\Marketing\Sequence::options())->required()])
+                    ->action(function (Collection $records, array $data) {
+                        [$added, $skipped] = app(\App\Services\Marketing\SequenceService::class)->enrollMany(\App\Models\Marketing\Sequence::query()->findOrFail($data['sequence_id']), $records, Auth::user());
+                        $n = \Filament\Notifications\Notification::make()->title($added.' lead(s) added')->success();
+                        if ($skipped) {
+                            $n->warning()->body('Not added: '.implode(' ', array_slice($skipped, 0, 5)))->persistent();
+                        }
+                        $n->send();
+                    }),
                 BulkAction::make('assign')->label('Assign to…')->icon('heroicon-o-user')->visible(fn () => Crm::can('manage'))
                     ->schema([Select::make('user_id')->label('Owner')->options(fn () => Crm::staffOptions())->required()])
                     ->action(fn (Collection $records, array $data) => $records->each(fn (Lead $l) => $svc()->update($l, ['assigned_to' => (int) $data['user_id']], Auth::user()))),

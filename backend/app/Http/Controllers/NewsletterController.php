@@ -47,6 +47,10 @@ class NewsletterController extends Controller
 
         try {
             $subscriber->save();
+            // Signing up again is fresh consent: an old marketing unsubscribe no longer applies.
+            if (\App\Services\Marketing\Marketing::ready()) {
+                \App\Models\Marketing\Suppression::query()->where('email', $email)->where('reason', 'unsubscribed')->delete();
+            }
         } catch (\Illuminate\Database\QueryException $e) {
             // A double submit raced us to the unique key — already subscribed.
         }
