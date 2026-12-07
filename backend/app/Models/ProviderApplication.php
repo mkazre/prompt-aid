@@ -39,6 +39,11 @@ class ProviderApplication extends Model
         return [
             'reviewed_at' => 'datetime',
             'meta' => 'array',
+            // Two-stage gate (set only through App\Services\Crm\ProviderGate, never mass-assigned).
+            'intake_checklist' => 'array',
+            'intake_at' => 'datetime',
+            'verification_checks' => 'array',
+            'verified_at' => 'datetime',
         ];
     }
 
@@ -56,5 +61,20 @@ class ProviderApplication extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function intakeOfficer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'intake_by');
+    }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function recruiter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recruited_by');
     }
 }

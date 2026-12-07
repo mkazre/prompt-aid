@@ -173,6 +173,15 @@ class BusinessPortalController extends Controller
         ]);
     }
 
+    /** A file attached to a task discussion: only people on that task (or its department) may open it. */
+    public function taskFile(Request $request, int $comment)
+    {
+        $c = \App\Models\Crm\TaskComment::query()->with('task')->findOrFail($comment);
+        abort_unless($c->task && \App\Services\Crm\TaskService::canDiscuss($c->task, $request->user()), 403);
+
+        return \App\Services\Crm\TaskService::fileResponse($c);
+    }
+
     public function support(Request $request)
     {
         [, $c] = $this->ctx($request);

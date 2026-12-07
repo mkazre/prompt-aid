@@ -109,6 +109,8 @@ class LeadResource extends Resource
             Select::make('campaign_id')->label('Campaign')->options(fn () => \App\Models\Marketing\Campaign::options())->searchable()->placeholder('None')
                 ->visible(fn () => \App\Services\Marketing\Marketing::ready())->helperText('The marketing campaign that brought them in (for ROI).'),
             Select::make('assigned_to')->label('Assigned to')->options(fn () => Crm::staffOptions())->default(fn () => Auth::id())->searchable(),
+            Select::make('department_id')->label('Department')->options(fn () => \App\Models\Crm\Department::options())->placeholder('From the type of business')
+                ->visible(fn () => \App\Services\Crm\DepartmentService::ready())->helperText('Leave empty and it goes to the department for its type of business.'),
             Textarea::make('description')->label('Notes')->rows(3)->maxLength(5000)->columnSpanFull(),
         ])];
     }
@@ -130,6 +132,8 @@ class LeadResource extends Resource
                 TextColumn::make('value')->label('Value')->formatStateUsing(fn ($state) => $state ? Crm::money($state) : '—')->alignEnd()->sortable(),
                 TextColumn::make('source.name')->label('Source')->placeholder('—')->toggleable(),
                 TextColumn::make('assignee.name')->label('Owner')->placeholder('Unassigned')->toggleable(),
+                TextColumn::make('department.name')->label('Department')->placeholder('—')->toggleable(isToggledHiddenByDefault: true)
+                    ->visible(fn () => \App\Services\Crm\DepartmentService::ready()),
                 TextColumn::make('last_contacted_at')->label('Last contact')->since()->placeholder('Not yet')->sortable()
                     ->color(fn (Lead $r) => $r->isOpen() && (! $r->last_contacted_at || $r->last_contacted_at->lt(now()->subDays(14))) ? 'warning' : null),
                 TextColumn::make('created_at')->label('Added')->date('j M Y')->sortable()->toggleable(),
@@ -143,6 +147,8 @@ class LeadResource extends Resource
                 SelectFilter::make('source_id')->label('Source')->options(fn () => LeadSource::options()),
                 SelectFilter::make('segment')->label('Type of business')->options(Crm::SEGMENTS),
                 SelectFilter::make('assigned_to')->label('Owner')->options(fn () => Crm::staffOptions()),
+                SelectFilter::make('department_id')->label('Department')->options(fn () => \App\Models\Crm\Department::options(false))
+                    ->visible(fn () => \App\Services\Crm\DepartmentService::ready()),
                 Filter::make('mine')->label('My leads')->query(fn (Builder $query) => $query->where('assigned_to', Auth::id())),
                 Filter::make('stale')->label('Not contacted in 14 days')->query(fn (Builder $query) => $query->open()
                     ->where(fn ($q2) => $q2->whereNull('last_contacted_at')->orWhere('last_contacted_at', '<', now()->subDays(14)))),

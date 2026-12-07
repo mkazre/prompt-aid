@@ -12,7 +12,13 @@ use App\Models\User;
 use App\Services\Onboarding\ProviderSignup;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
+use App\Services\Crm\ProviderGate;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Support\Facades\Auth;
@@ -28,12 +34,13 @@ class EditProviderApplication extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            // Without the gate migration: the old single approval step (super admin only).
             Action::make('approve')
                 ->label('Approve')
                 ->icon('heroicon-o-check-circle')
                 ->color('success')
                 ->requiresConfirmation()
-                ->visible(fn (ProviderApplication $record): bool => in_array($record->status, [
+                ->visible(fn (ProviderApplication $record): bool => ! ProviderGate::ready() && in_array($record->status, [
                     ProviderApplication::STATUS_SUBMITTED, ProviderApplication::STATUS_UNDER_REVIEW,
                 ], true))
                 ->action(function (ProviderApplication $record): void {
@@ -48,13 +55,67 @@ class EditProviderApplication extends EditRecord
                             ->send();
                     }
                 }),
+            // Stage 1: intake.
+            Action::make('intake')
+                ->label('Complete intake')
+                ->icon('heroicon-o-clipboard-document-check')
+                ->color('warning')
+                ->modalWidth('2xl')
+                ->modalHeading('Stage 1 · Complete intake')
+                ->modalDescription('Save any changes to the details first. After this, a different authorised person checks the registers and approves.')
+                ->visible(fn (ProviderApplication $record): bool => ProviderGate::canIntake($record, Auth::user()))
+                ->fillForm(fn (ProviderApplication $record): array => ['recruited_by' => ProviderGate::recruiterFor($record), 'checklist' => (array) $record->intake_checklist])
+                ->schema(fn (ProviderApplication $record): array => [
+                    CheckboxList::make('checklist')->label('Checklist')->options(ProviderGate::checklist($record->type))->required()->bulkToggleable(),
+                    Select::make('recruited_by')->label('Recruited by')->options(fn () => \App\Services\Crm\Crm::teamOptions())->searchable()
+                        ->helperText('The officer who brought this provider in. They cannot verify it.'),
+                    Textarea::make('intake_notes')->label('Notes for the verifier')->rows(3)->maxLength(3000),
+                ])
+                ->action(function (ProviderApplication $record, array $data): void {
+                    $this->gate(fn () => app(ProviderGate::class)->completeIntake($record, Auth::user(), (array) ($data['checklist'] ?? []), $data['intake_notes'] ?? null,
+                        ! empty($data['recruited_by']) ? (int) $data['recruited_by'] : null), 'Intake complete — sent for verification');
+                }),
+            // Stage 2: verification by someone else, then go live.
+            Action::make('verify')
+                ->label('Verify & approve')
+                ->icon('heroicon-o-shield-check')
+                ->color('success')
+                ->modalWidth('3xl')
+                ->modalHeading('Stage 2 · Verify & approve')
+                ->modalDescription('Check each item against the official register or source and record a reference. The provider goes live only when every check is confirmed.')
+                ->modalSubmitActionLabel('Verify & approve')
+                ->visible(fn (ProviderApplication $record): bool => ProviderGate::ready() && ProviderGate::stage($record) === 'verification')
+                ->disabled(fn (ProviderApplication $record): bool => ! ProviderGate::canVerify($record, Auth::user()))
+                ->tooltip(fn (ProviderApplication $record): ?string => ProviderGate::canVerify($record, Auth::user()) ? null : ProviderGate::whyNotVerify($record, Auth::user()))
+                ->schema(fn (ProviderApplication $record): array => collect(ProviderGate::checks($record->type))->map(fn (string $label, string $key) => Grid::make(3)->schema([
+                    Toggle::make("checks.$key.ok")->label($label)->inline(false)->columnSpan(2)->accepted(),
+                    TextInput::make("checks.$key.reference")->label('Reference')->placeholder('Register no., date checked, who you spoke to')->required()->minLength(3)->maxLength(255),
+                ]))->values()->all())
+                ->action(function (ProviderApplication $record, array $data): void {
+                    $ok = $this->gate(fn () => app(ProviderGate::class)->verifyAndApprove($record, Auth::user(), (array) ($data['checks'] ?? []), fn (ProviderApplication $locked) => $this->approve($locked)));
+                    if ($ok) {
+                        $this->refreshFormData(['status', 'reviewed_by', 'reviewed_at']);
+                    }
+                }),
+            Action::make('sendBack')
+                ->label('Send back to intake')
+                ->icon('heroicon-o-arrow-uturn-left')
+                ->color('gray')
+                ->visible(fn (ProviderApplication $record): bool => ProviderGate::ready() && ProviderGate::stage($record) === 'verification'
+                    && (bool) Auth::user()?->hasPermission(ProviderGate::PERMISSION))
+                ->schema([Textarea::make('reason')->label('What is missing or wrong?')->required()->rows(3)->maxLength(3000)])
+                ->action(function (ProviderApplication $record, array $data): void {
+                    if ($this->gate(fn () => app(ProviderGate::class)->sendBack($record, Auth::user(), (string) $data['reason']), 'Sent back to intake')) {
+                        $this->refreshFormData(['status']);
+                    }
+                }),
             Action::make('reject')
                 ->label('Reject')
                 ->icon('heroicon-o-x-circle')
                 ->color('danger')
                 ->visible(fn (ProviderApplication $record): bool => in_array($record->status, [
                     ProviderApplication::STATUS_SUBMITTED, ProviderApplication::STATUS_UNDER_REVIEW,
-                ], true))
+                ], true) && (! ProviderGate::ready() || ProviderApplicationResource::canChangeDetails() || (bool) Auth::user()?->hasPermission(ProviderGate::PERMISSION)))
                 ->schema([
                     Textarea::make('rejection_reason')->required()->columnSpanFull(),
                 ])
@@ -85,8 +146,37 @@ class EditProviderApplication extends EditRecord
                     $this->refreshFormData(['status', 'rejection_reason', 'reviewed_by', 'reviewed_at']);
                     Notification::make()->title('Application rejected')->success()->send();
                 }),
-            DeleteAction::make(),
+            DeleteAction::make()->visible(fn (ProviderApplication $record): bool => ProviderApplicationResource::canDelete($record)),
         ];
+    }
+
+    /** Verify-only people see the details but have nothing to save. */
+    protected function getFormActions(): array
+    {
+        return ProviderApplicationResource::canChangeDetails() ? parent::getFormActions() : [];
+    }
+
+    /** Runs a gate step; shows the reason when it is refused. Returns false when it did not happen. */
+    private function gate(callable $fn, ?string $success = null): bool
+    {
+        try {
+            $fn();
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            Notification::make()->title('Not done')->body(collect($e->errors())->flatten()->first() ?? $e->getMessage())->danger()->persistent()->send();
+
+            return false;
+        } catch (RuntimeException $e) {
+            Notification::make()->title('Could not approve')->body($e->getMessage())->danger()->persistent()->send();
+
+            return false;
+        }
+        if ($success) {
+            Notification::make()->title($success)->success()->send();
+        }
+        $this->record->refresh();
+        $this->refreshFormData(['status']);
+
+        return true;
     }
 
     /**

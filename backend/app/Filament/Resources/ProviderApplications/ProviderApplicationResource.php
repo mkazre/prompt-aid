@@ -8,6 +8,7 @@ use App\Filament\Resources\ProviderApplications\RelationManagers\DocumentsRelati
 use App\Filament\Resources\ProviderApplications\Schemas\ProviderApplicationForm;
 use App\Filament\Resources\ProviderApplications\Tables\ProviderApplicationsTable;
 use App\Models\ProviderApplication;
+use App\Services\Crm\ProviderGate;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -18,12 +19,11 @@ use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 /**
- * The provider-side lead pipeline for the public "For Providers" form:
- * document upload + this admin approval step before a Clinic/DoctorProfile/
- * Pharmacy record goes live. Super-admin only, same reasoning as
- * EmergencyContactResource — approving a provider application creates a
- * real live record (and, for doctor/pharmacy, a User login), so getting
- * this wrong has real consequences.
+ * Provider onboarding: applications from the public "For Providers" form and app sign-ups go through the locked
+ * two-stage gate (App\Services\Crm\ProviderGate) before a Clinic / DoctorProfile / Pharmacy goes live.
+ * Stage 1 (intake) needs provider-applications.edit; stage 2 (verify & approve) needs provider-verification.approve
+ * and a different person from the intake officer and the recruiter. Before the gate migration has run this stays
+ * super-admin only, as before.
  */
 class ProviderApplicationResource extends Resource
 {
@@ -38,22 +38,69 @@ class ProviderApplicationResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
-    protected static string|UnitEnum|null $navigationGroup = 'System';
+    protected static ?int $navigationSort = 13;
 
-    protected static ?string $navigationLabel = 'Provider Applications';
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return ProviderGate::ready() ? \App\Services\Crm\Crm::GROUP : 'System';
+    }
 
-    protected static ?int $navigationSort = 4;
+    public static function getNavigationLabel(): string
+    {
+        return ProviderGate::ready() ? 'Provider onboarding' : 'Provider Applications';
+    }
+
+    public static function getModelLabel(): string
+    {
+        return 'provider application';
+    }
+
+    /** Staff allowed by role (or the super admin); before the gate exists, the super admin only. */
+    private static function allowed(string $ability): bool
+    {
+        $u = Auth::user();
+        if (! $u) {
+            return false;
+        }
+        if (! ProviderGate::ready() && ! $u->isSuperAdmin()) {
+            return false;
+        }
+
+        return $u->hasPermission(static::permissionKey().'.'.$ability)
+            || ($ability === 'view' && ProviderGate::ready() && $u->hasPermission(ProviderGate::PERMISSION));
+    }
+
+    /** May change the application's details (not just verify it). */
+    public static function canChangeDetails(): bool
+    {
+        return static::allowed('edit');
+    }
 
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery();
 
-        return Auth::user()?->isSuperAdmin() ? $query : $query->whereRaw('1 = 0');
+        return static::allowed('view') ? $query : $query->whereRaw('1 = 0');
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        if (! ProviderGate::ready() || ! static::allowed('view')) {
+            return null;
+        }
+        $n = ProviderApplication::query()->whereIn('status', [ProviderApplication::STATUS_SUBMITTED, ProviderApplication::STATUS_UNDER_REVIEW])->count();
+
+        return $n ? (string) $n : null;
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Applications waiting for intake or verification';
     }
 
     public static function canViewAny(): bool
     {
-        return (bool) Auth::user()?->isSuperAdmin() && (bool) Auth::user()?->hasPermission(static::permissionKey().'.view');
+        return static::allowed('view');
     }
 
     public static function canCreate(): bool
@@ -61,14 +108,15 @@ class ProviderApplicationResource extends Resource
         return false;
     }
 
+    /** Verifiers open the record too (to verify), but only editors change the details. */
     public static function canEdit($record): bool
     {
-        return (bool) Auth::user()?->isSuperAdmin() && (bool) Auth::user()?->hasPermission(static::permissionKey().'.edit');
+        return static::allowed('edit') || (ProviderGate::ready() && (bool) Auth::user()?->hasPermission(ProviderGate::PERMISSION));
     }
 
     public static function canDelete($record): bool
     {
-        return (bool) Auth::user()?->isSuperAdmin() && (bool) Auth::user()?->hasPermission(static::permissionKey().'.delete');
+        return (bool) Auth::user()?->isSuperAdmin() && static::allowed('delete') && $record->status !== ProviderApplication::STATUS_APPROVED;
     }
 
     public static function form(Schema $schema): Schema

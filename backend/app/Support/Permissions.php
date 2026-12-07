@@ -74,7 +74,7 @@ class Permissions
         'conditions' => 'System',
         'emergency-contacts' => 'System',
         'notification-log' => 'System',
-        'provider-applications' => 'System',
+        'provider-applications' => 'CRM',
         'settings' => 'System',
         'triage-config' => 'System',
 
@@ -159,6 +159,7 @@ class Permissions
         'crm.view' => ['group' => 'CRM', 'label' => 'CRM: see leads, customers, proposals and contracts'],
         'crm.manage' => ['group' => 'CRM', 'label' => 'CRM: add and work leads and customers; send proposals and contracts'],
         'crm.setup' => ['group' => 'CRM', 'label' => 'CRM: lead stages and sources, products & services, contract templates, CRM settings'],
+        'provider-verification.approve' => ['group' => 'CRM', 'label' => 'Provider onboarding stage 2: check the registers and approve providers (never their own intake or recruits)'],
         // Sales suite: opportunities, price books, discount approvals (sales users can also read the CRM).
         'sales.view' => ['group' => 'Sales', 'label' => 'Sales rep: own opportunities, quotes from price books, discount requests'],
         'sales.manage' => ['group' => 'Sales', 'label' => 'Sales manager: every opportunity, reassign deals, approve discounts up to the manager limit'],

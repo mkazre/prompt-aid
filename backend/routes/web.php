@@ -70,6 +70,7 @@ Route::get('/crm-print/{kind}/{id}', [\App\Http\Controllers\Crm\CrmPublicControl
 Route::get('/business-portal/{token}', [\App\Http\Controllers\Crm\BusinessPortalController::class, 'invite'])->where('token', '[A-Za-z0-9]{32,64}')->middleware('throttle:30,1')->name('business-portal.accept');
 Route::post('/business-portal/{token}', [\App\Http\Controllers\Crm\BusinessPortalController::class, 'acceptInvite'])->where('token', '[A-Za-z0-9]{32,64}')->middleware('throttle:10,10')->name('business-portal.accept.store');
 Route::get('/crm-file/credential/{credential}', [\App\Http\Controllers\Crm\BusinessPortalController::class, 'credentialFile'])->whereNumber('credential')->middleware(['auth', 'throttle:60,1'])->name('crm.credential.file');
+Route::get('/crm-file/task-comment/{comment}', [\App\Http\Controllers\Crm\BusinessPortalController::class, 'taskFile'])->whereNumber('comment')->middleware(['auth', 'throttle:60,1'])->name('crm.task.file');
 Route::middleware(['auth', 'throttle:120,1'])->prefix('account/business')->name('account.business.')->controller(\App\Http\Controllers\Crm\BusinessPortalController::class)->group(function () {
     Route::get('/', 'index')->name('index');
     Route::get('/proposals', 'proposals')->name('proposals');

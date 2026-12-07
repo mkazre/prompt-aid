@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\ProviderApplications\Tables;
 
 use App\Models\ProviderApplication;
+use App\Services\Crm\ProviderGate;
+use Illuminate\Database\Eloquent\Builder;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -33,10 +35,21 @@ class ProviderApplicationsTable
                         ProviderApplication::STATUS_REJECTED => 'danger',
                         default => 'gray',
                     }),
+                TextColumn::make('gate')->label('Gate')->badge()->visible(fn () => ProviderGate::ready())
+                    ->state(fn (ProviderApplication $r) => ProviderGate::STAGES[ProviderGate::stage($r)])
+                    ->color(fn (ProviderApplication $r) => ['intake' => 'warning', 'verification' => 'info', 'approved' => 'success', 'rejected' => 'gray'][ProviderGate::stage($r)])
+                    ->description(fn (ProviderApplication $r) => ProviderGate::stage($r) === 'intake' && $r->sent_back_reason ? 'Sent back' : null),
                 TextColumn::make('created_at')->label('Submitted')->dateTime()->sortable(),
                 TextColumn::make('reviewer.name')->label('Reviewed by')->placeholder('—'),
             ])
             ->filters([
+                SelectFilter::make('gate')->label('Gate stage')->visible(fn () => ProviderGate::ready())
+                    ->options(['intake' => 'Stage 1 · Intake', 'verification' => 'Stage 2 · Verification'])
+                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
+                        'intake' => $query->whereIn('status', [ProviderApplication::STATUS_SUBMITTED, ProviderApplication::STATUS_UNDER_REVIEW])->whereNull('intake_at'),
+                        'verification' => $query->whereIn('status', [ProviderApplication::STATUS_SUBMITTED, ProviderApplication::STATUS_UNDER_REVIEW])->whereNotNull('intake_at'),
+                        default => $query,
+                    }),
                 SelectFilter::make('status')->options([
                     ProviderApplication::STATUS_SUBMITTED => 'Submitted',
                     ProviderApplication::STATUS_UNDER_REVIEW => 'Under review',

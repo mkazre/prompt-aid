@@ -26,10 +26,13 @@ class Task extends Model
 
     public const PRIORITY_COLORS = ['low' => 'gray', 'normal' => 'info', 'high' => 'warning', 'urgent' => 'danger'];
 
+    public const ESCALATION_KINDS = ['delay' => 'Running late', 'resources' => 'Need resources (transport, budget, materials)', 'blocked' => 'Blocked by someone / something', 'other' => 'Other', 'overdue' => 'Overdue (automatic)'];
+
     protected function casts(): array
     {
         return ['start_date' => \App\Casts\DateOnly::class, 'due_date' => \App\Casts\DateOnly::class, 'estimate_hours' => 'float', 'is_billable' => 'boolean',
-            'completed_at' => 'datetime', 'due_notified_at' => 'datetime', 'position' => 'integer'];
+            'completed_at' => 'datetime', 'due_notified_at' => 'datetime', 'position' => 'integer',
+            'escalated_at' => 'datetime', 'resolved_at' => 'datetime'];
     }
 
     public function scopeOpen(Builder $q): Builder
@@ -67,6 +70,21 @@ class Task extends Model
         return $this->belongsTo(User::class, 'assignee_id');
     }
 
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(TaskComment::class)->orderBy('id');
+    }
+
+    public function isEscalated(): bool
+    {
+        return $this->escalation_status === 'open';
+    }
+
     public function timeEntries(): HasMany
     {
         return $this->hasMany(TimeEntry::class);
@@ -80,6 +98,6 @@ class Task extends Model
     /** "Project · customer" for lists. */
     public function context(): string
     {
-        return collect([$this->project?->name, $this->project?->customer?->name ?? $this->customer?->name])->filter()->implode(' · ');
+        return collect([$this->project?->name, $this->project?->customer?->name ?? $this->customer?->name, $this->department?->name])->filter()->implode(' · ');
     }
 }

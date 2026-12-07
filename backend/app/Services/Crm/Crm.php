@@ -20,7 +20,7 @@ class Crm
 
     /** The kinds of business Prompt Aid sells to or partners with (never patients). */
     public const SEGMENTS = [
-        'practice' => 'GP / specialist practice', 'clinic' => 'Clinic / day hospital', 'pharmacy' => 'Pharmacy', 'lab' => 'Laboratory / radiology',
+        'practice' => 'GP / specialist practice', 'clinic' => 'Clinic / day hospital', 'hospital' => 'Hospital', 'pharmacy' => 'Pharmacy', 'radiology' => 'Radiology / imaging', 'lab' => 'Laboratory',
         'allied' => 'Allied health (physio, dental, optometry…)', 'transport' => 'Patient transport / fleet', 'corporate' => 'Corporate (employee wellness)',
         'scheme' => 'Medical scheme / insurer', 'partner' => 'Partner / supplier', 'other' => 'Other',
     ];

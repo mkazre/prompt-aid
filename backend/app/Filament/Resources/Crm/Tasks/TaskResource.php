@@ -7,6 +7,7 @@ use App\Filament\Support\CrmWorkUi;
 use App\Models\Crm\Task;
 use App\Models\Crm\TimeEntry;
 use App\Services\Crm\Crm;
+use App\Services\Crm\DepartmentService;
 use App\Services\Crm\TaskService;
 use BackedEnum;
 use Filament\Actions\BulkAction;
@@ -80,7 +81,7 @@ class TaskResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->modifyQueryUsing(fn (Builder $query) => $query->with(['project.customer', 'customer', 'assignee'])
+        return $table->modifyQueryUsing(fn (Builder $query) => $query->with(['project.customer', 'customer', 'assignee', 'department'])
             ->withSum(['timeEntries as logged' => fn ($q) => $q->whereNull('started_at')], 'minutes'))
             ->defaultSort(fn (Builder $query) => $query->orderByRaw("CASE WHEN status = 'done' THEN 1 ELSE 0 END")->orderByRaw('due_date IS NULL')->orderBy('due_date')->orderByDesc('id'))
             ->columns([
@@ -88,6 +89,11 @@ class TaskResource extends Resource
                 TextColumn::make('status')->badge()->formatStateUsing(fn ($state) => Task::STATUSES[$state] ?? $state)
                     ->color(fn ($state) => ['todo' => 'gray', 'in_progress' => 'info', 'review' => 'warning', 'done' => 'success'][$state] ?? 'gray'),
                 TextColumn::make('priority')->badge()->formatStateUsing(fn ($state) => Task::PRIORITIES[$state] ?? $state)->color(fn ($state) => Task::PRIORITY_COLORS[$state] ?? 'gray')->toggleable(),
+                TextColumn::make('escalation_status')->label('Escalation')->badge()->placeholder('—')
+                    ->formatStateUsing(fn ($state, Task $r) => $state === 'open' ? 'Escalated · '.(Task::ESCALATION_KINDS[$r->escalation_kind] ?? '') : 'Resolved')
+                    ->color(fn ($state) => $state === 'open' ? 'danger' : 'success')
+                    ->tooltip(fn (Task $r) => $r->escalation_status === 'open' ? $r->escalation_reason : $r->escalation_response)
+                    ->visible(fn () => DepartmentService::ready())->toggleable(),
                 TextColumn::make('assignee.name')->label('Assigned to')->placeholder('Nobody'),
                 TextColumn::make('due_date')->label('Due')->date('j M Y')->sortable()->placeholder('—')
                     ->color(fn (Task $r) => $r->isOverdue() ? 'danger' : ($r->due_date?->isToday() && ! $r->isDone() ? 'warning' : null))
@@ -108,6 +114,10 @@ class TaskResource extends Resource
                 SelectFilter::make('project_id')->label('Project')->options(fn () => CrmWorkUi::projectOptions(false))->searchable(),
                 SelectFilter::make('assignee_id')->label('Assigned to')->options(fn () => Crm::teamOptions()),
                 SelectFilter::make('priority')->options(Task::PRIORITIES),
+                Filter::make('escalated')->label('Escalated (waiting for management)')->query(fn (Builder $query) => $query->where('escalation_status', 'open'))
+                    ->visible(fn () => DepartmentService::ready()),
+                SelectFilter::make('department_id')->label('Department')->options(fn () => \App\Models\Crm\Department::options(false))
+                    ->visible(fn () => DepartmentService::ready()),
             ])
             ->recordActions(CrmWorkUi::taskRowActions())
             ->toolbarActions([BulkActionGroup::make([

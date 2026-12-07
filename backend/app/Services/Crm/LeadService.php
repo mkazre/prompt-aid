@@ -5,6 +5,7 @@ namespace App\Services\Crm;
 use App\Filament\Resources\Crm\Leads\LeadResource;
 use App\Models\Accounting\Contact;
 use App\Models\ContactMessage;
+use App\Models\Crm\Department;
 use App\Models\Crm\Lead;
 use App\Models\Crm\LeadSource;
 use App\Models\Crm\LeadStatus;
@@ -18,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 /** Leads: capture (staff, website forms, provider applications), work them on the board, then win (→ customer) or lose them. */
 class LeadService
 {
-    public const FIELDS = ['name', 'company', 'title', 'email', 'phone', 'website', 'segment', 'city', 'province', 'description', 'value', 'status_id', 'source_id', 'assigned_to', 'campaign_id'];
+    public const FIELDS = ['name', 'company', 'title', 'email', 'phone', 'website', 'segment', 'city', 'province', 'description', 'value', 'status_id', 'source_id', 'assigned_to', 'campaign_id', 'department_id'];
 
     public function __construct(private ActivityService $activities) {}
 
@@ -30,6 +31,10 @@ class LeadService
         }
         if (empty($d['email']) && empty($d['phone'])) {
             throw ValidationException::withMessages(['email' => 'Enter an email address or a phone number.']);
+        }
+        if (empty($d['department_id']) && DepartmentService::ready()) {
+            // Leads land in the department that looks after their type of business.
+            $d['department_id'] = Department::forSegment($d['segment'] ?? null);
         }
         $lead = Lead::query()->create(array_intersect_key($d, array_flip(self::FIELDS)) + [
             'created_by' => $by?->id, 'origin_type' => $originType, 'origin_id' => $originId,
@@ -111,6 +116,11 @@ class LeadService
     {
         $d = array_intersect_key($this->clean($d), array_flip(self::FIELDS));
         $before = $lead->assigned_to;
+        if (DepartmentService::ready() && array_key_exists('segment', $d) && ! array_key_exists('department_id', $d) && $d['segment'] !== $lead->segment
+            && (! $lead->department_id || $lead->department_id === Department::forSegment($lead->segment))) {
+            // The type of business changed and the lead was in that type's department: move it along.
+            $d['department_id'] = Department::forSegment($d['segment']) ?? $lead->department_id;
+        }
         $lead->update($d);
         if ($lead->assigned_to && $lead->assigned_to !== $before && $lead->assigned_to !== $by?->id) {
             Crm::notify($lead->fresh()->assignee, 'Lead assigned to you: '.$lead->label(), 'By '.($by?->name ?? 'the system'), LeadResource::getUrl('index', ['search' => $lead->reference], panel: 'admin'));
@@ -224,7 +234,7 @@ class LeadService
             ProviderApplication::TYPE_PHARMACY => 'pharmacy',
             ProviderApplication::TYPE_CLINIC => 'clinic',
             ProviderApplication::TYPE_DOCTOR => 'practice',
-            default => str_contains(Str::lower((string) $app->notes), 'shuttle') ? 'transport' : (str_contains(Str::lower((string) $app->notes), 'lab') ? 'lab' : 'partner'),
+            default => $this->segmentFromNotes((string) $app->notes),
         };
         $lead = $this->create(['name' => $app->contact_name ?: $app->business_name, 'company' => $app->business_name, 'email' => $app->email, 'phone' => $app->phone,
             'segment' => $segment, 'source_id' => LeadSource::idFor('Provider application'), 'consent' => true,
@@ -233,6 +243,20 @@ class LeadService
         Crm::notify(Crm::staff(), 'New provider lead: '.$lead->label(), 'From a provider application on the website.', LeadResource::getUrl('index', ['search' => $lead->reference], panel: 'admin'));
 
         return $lead;
+    }
+
+    /** "Other" applications: guess the type of business from what they wrote. */
+    private function segmentFromNotes(string $notes): string
+    {
+        $n = Str::lower($notes);
+
+        return match (true) {
+            str_contains($n, 'shuttle') || str_contains($n, 'transport') => 'transport',
+            (bool) preg_match('/radiolog|x-?ray|imaging|\bmri\b|\bct scan|ultrasound/', $n) => 'radiology',
+            (bool) preg_match('/\blab\b|laborator|patholog/', $n) => 'lab',
+            str_contains($n, 'hospital') => 'hospital',
+            default => 'partner',
+        };
     }
 
     public function fromContactMessage(ContactMessage $m, array $d, ?User $by): Lead
@@ -266,6 +290,13 @@ class LeadService
         }
         if (isset($d['segment']) && ! array_key_exists($d['segment'], Crm::SEGMENTS)) {
             $d['segment'] = null;
+        }
+        if (array_key_exists('department_id', $d)) {
+            if (! DepartmentService::ready()) {
+                unset($d['department_id']);
+            } else {
+                $d['department_id'] = ! empty($d['department_id']) && Department::query()->whereKey((int) $d['department_id'])->exists() ? (int) $d['department_id'] : null;
+            }
         }
         if (array_key_exists('campaign_id', $d)) {
             if (! \App\Services\Marketing\Marketing::ready()) {

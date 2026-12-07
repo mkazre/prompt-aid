@@ -44,6 +44,8 @@ class Credential extends Model
         'practice' => ['hpcsa', 'bhf', 'indemnity'],
         'clinic' => ['bhf', 'indemnity', 'cipc'],
         'pharmacy' => ['sapc', 'pharmacy_licence', 'indemnity'],
+        'hospital' => ['bhf', 'indemnity', 'cipc', 'operating_licence'],
+        'radiology' => ['hpcsa', 'bhf', 'indemnity'],
         'lab' => ['hpcsa', 'bhf', 'indemnity'],
         'allied' => ['hpcsa', 'bhf', 'indemnity'],
         'transport' => ['operating_licence', 'coid'],

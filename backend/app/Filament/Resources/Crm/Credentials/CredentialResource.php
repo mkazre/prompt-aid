@@ -121,6 +121,8 @@ class CredentialResource extends Resource
         return [
             Action::make('verify')->label('Accept')->icon('heroicon-o-check-badge')->color('success')
                 ->visible(fn (Credential $record) => $manage() && $record->status === 'pending')
+                ->disabled(fn (Credential $record) => ! CredentialService::canVerify($record, Auth::user()))
+                ->tooltip(fn (Credential $record) => $record->uploaded_by === Auth::id() ? 'You added or changed it: someone else must check it.' : null)
                 ->modalHeading(fn (Credential $record) => 'Accept '.$record->shortLabel().'?')
                 ->modalDescription('Check the document matches the details (number, name, dates) before you accept it. It then replaces the older one on file.')
                 ->fillForm(fn (Credential $record) => self::fillFrom($record))
@@ -169,7 +171,7 @@ class CredentialResource extends Resource
             TextColumn::make('state')->label('Status')->badge()
                 ->state(fn (Credential $r) => $r->superseded_at ? 'Replaced' : $r->stateLabel())
                 ->color(fn (Credential $r) => $r->superseded_at ? 'gray' : (Credential::STATE_COLORS[$r->state()] ?? 'gray'))
-                ->description(fn (Credential $r) => $r->status === 'rejected' ? $r->review_note : ($r->source === 'portal' && $r->status === 'pending' ? 'uploaded in the portal by '.$r->uploader?->name : null)),
+                ->description(fn (Credential $r) => $r->status === 'rejected' ? $r->review_note : ($r->status === 'pending' ? ($r->source === 'portal' ? 'uploaded in the portal by ' : 'added by ').$r->uploader?->name.($r->source === 'portal' ? '' : ' · needs a second check') : null)),
             TextColumn::make('reviewed_at')->label('Checked')->since()->placeholder('—')->toggleable(isToggledHiddenByDefault: true)
                 ->description(fn (Credential $r) => $r->reviewer?->name),
         ]));

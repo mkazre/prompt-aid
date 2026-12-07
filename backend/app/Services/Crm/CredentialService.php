@@ -28,13 +28,17 @@ class CredentialService
 
     public function __construct(private ActivityService $activities) {}
 
-    /** Staff add or change a credential (always counts as checked). */
+    /**
+     * Staff add or change a credential. Maker-checker: what one person adds (or a change to the number, dates, holder
+     * or file of a checked one) waits until a different person checks it.
+     */
     public function save(Credential $c, array $d, ?User $by, ?UploadedFile $file = null): Credential
     {
         $this->check($d);
         $isNew = ! $c->exists;
 
-        return DB::transaction(function () use ($c, $d, $by, $file, $isNew) {
+        $rechecked = false;
+        $saved = DB::transaction(function () use ($c, $d, $by, $file, $isNew, &$rechecked) {
             $before = $c->expires_on?->toDateString();
             $c->fill([
                 'contact_id' => $isNew ? (int) $d['contact_id'] : $c->contact_id,
@@ -43,7 +47,7 @@ class CredentialService
                 'notes' => $d['notes'] ?? null,
             ]);
             if ($isNew) {
-                $c->fill(['status' => 'verified', 'source' => 'staff', 'uploaded_by' => $by?->id, 'reviewed_by' => $by?->id, 'reviewed_at' => now()]);
+                $c->fill(['status' => 'pending', 'source' => 'staff', 'uploaded_by' => $by?->id, 'reviewed_by' => null, 'reviewed_at' => null]);
             }
             if ($file) {
                 $old = $c->file_path;
@@ -58,6 +62,11 @@ class CredentialService
             if ($before !== ($c->expires_on?->toDateString())) {
                 $c->notified_days = null; // a new expiry date gets fresh warnings
             }
+            if (! $isNew && $c->status === 'verified' && $c->isDirty(['type', 'holder', 'number', 'issuer', 'issued_on', 'expires_on', 'file_path'])) {
+                $c->fill(['status' => 'pending', 'uploaded_by' => $by?->id, 'reviewed_by' => null, 'reviewed_at' => null, 'review_note' => null]);
+                $c->source = $c->source ?: 'staff';
+                $rechecked = true;
+            }
             $c->save();
             if ($c->status === 'verified') {
                 $this->supersede($c);
@@ -68,6 +77,22 @@ class CredentialService
 
             return $c;
         });
+        if ($saved->status === 'pending' && ($isNew || $rechecked)) {
+            $who = $this->staffFor($saved->customer)->reject(fn (User $u) => $u->id === $by?->id);
+            $who = $who->isNotEmpty() ? $who : Crm::staff()->reject(fn (User $u) => $u->id === $by?->id);
+            if ($who->isNotEmpty()) {
+                Crm::notify($who, 'Document to check: '.$saved->shortLabel(), ($by?->name ?? 'Someone').' '.($isNew ? 'added' : 'changed').' it for '.($saved->customer?->name ?? 'a customer').'. A second person must check it.',
+                    CredentialResource::getUrl('index', ['filters' => ['status' => ['value' => 'pending']]], panel: 'admin'), 'info', 'heroicon-o-identification');
+            }
+        }
+
+        return $saved;
+    }
+
+    /** Maker-checker: whoever added or changed a document cannot be the one who accepts it. */
+    public static function canVerify(Credential $c, ?User $u): bool
+    {
+        return $u && $c->status === 'pending' && Crm::can('manage', $u) && $c->uploaded_by !== $u->id;
     }
 
     /** A person at the customer uploads a new or renewed document from the portal: staff check it before it counts. */
@@ -93,6 +118,9 @@ class CredentialService
     {
         if ($c->status === 'verified') {
             return $c;
+        }
+        if ($c->uploaded_by && $c->uploaded_by === $by->id) {
+            throw ValidationException::withMessages(['note' => 'You added or changed this document, so someone else must check it.']);
         }
         DB::transaction(function () use ($c, $by, $note) {
             $c->update(['status' => 'verified', 'reviewed_by' => $by->id, 'reviewed_at' => now(), 'review_note' => $note ? mb_substr($note, 0, 255) : null, 'notified_days' => null]);

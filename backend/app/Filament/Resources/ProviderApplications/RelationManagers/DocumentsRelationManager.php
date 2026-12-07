@@ -2,16 +2,21 @@
 
 namespace App\Filament\Resources\ProviderApplications\RelationManagers;
 
+use App\Filament\Resources\ProviderApplications\ProviderApplicationResource;
+use App\Services\Crm\ProviderGate;
 use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * View/download only — documents arrive via the public "For Providers"
- * upload, so there's no admin create form here (mirrors the read side of
- * Claims\RelationManagers\DocumentsRelationManager).
+ * Documents arrive via the public "For Providers" upload; during stage 1 (intake) an officer can also add ones the
+ * provider handed over in person or by email.
  */
 class DocumentsRelationManager extends RelationManager
 {
@@ -32,6 +37,23 @@ class DocumentsRelationManager extends RelationManager
                     ->placeholder('No expiry')
                     ->sortable(),
                 TextColumn::make('created_at')->dateTime()->label('Uploaded'),
+            ])
+            ->headerActions([
+                Action::make('addDocument')
+                    ->label('Add document')
+                    ->icon('heroicon-o-arrow-up-tray')
+                    ->visible(fn () => ProviderGate::ready() && ProviderApplicationResource::canChangeDetails() && ProviderGate::stage($this->getOwnerRecord()) === 'intake')
+                    ->schema([
+                        TextInput::make('label')->label('What is it?')->required()->maxLength(120)->placeholder('e.g. HPCSA certificate, indemnity cover'),
+                        FileUpload::make('path')->label('File')->required()->disk('public')->directory('provider-applications')->storeFileNamesIn('original_name')
+                            ->maxSize(10240)->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']),
+                        DatePicker::make('expires_at')->label('Expiry date (if any)'),
+                    ])
+                    ->action(function (array $data) {
+                        $this->getOwnerRecord()->documents()->create(['label' => $data['label'], 'path' => $data['path'],
+                            'original_name' => mb_substr((string) ($data['original_name'] ?? basename($data['path'])), 0, 190), 'expires_at' => $data['expires_at'] ?? null]);
+                        Notification::make()->title('Document added')->success()->send();
+                    }),
             ])
             ->recordActions([
                 Action::make('download')
