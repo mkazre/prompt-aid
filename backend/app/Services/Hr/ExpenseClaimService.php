@@ -29,7 +29,7 @@ class ExpenseClaimService
 
     public function __construct(private Ledger $ledger) {}
 
-    /** Create or update a draft claim. $lines: date, category, description, amount, vat_amount, distance_km, receipt_path, receipt_name, account_id */
+    /** Create or update a draft claim. $lines: date, category, description, amount, vat_amount, distance_km, receipt_path, receipt_name, account_id, visit_id */
     public function save(Employee $e, array $d, ?ExpenseClaim $claim = null): ExpenseClaim
     {
         if ($claim && ! in_array($claim->status, ['draft', 'declined'], true)) {
@@ -72,10 +72,17 @@ class ExpenseClaimService
             if ($cat !== 'mileage' && ! $receipt && $amount > (float) ($s->receipt_required_over ?? 0)) {
                 throw ValidationException::withMessages(["lines.$i.receipt_path" => 'Attach the slip / invoice for "'.($l['description'] ?? ExpenseClaim::CATEGORIES[$cat][0]).'".']);
             }
+            $visitId = null;
+            if (! empty($l['visit_id']) && \App\Services\Field\TransportService::ready()) {
+                $visitId = \App\Services\Field\TransportService::checkLink((int) $l['visit_id'], $cat, $date->toDateString(), $e, $claim?->id, $i)->id;
+                if (in_array($visitId, array_column(array_filter($rows, fn ($r) => $r['category'] === $cat), 'visit_id'), true)) {
+                    throw ValidationException::withMessages(["lines.$i.visit_id" => 'That visit is already on this claim for the same kind of transport.']);
+                }
+            }
             $desc = trim((string) ($l['description'] ?? '')) ?: ExpenseClaim::CATEGORIES[$cat][0];
             $rows[] = ['date' => $date->toDateString(), 'category' => $cat, 'description' => mb_substr($desc, 0, 255), 'amount' => $amount, 'vat_amount' => $vat,
                 'distance_km' => $km, 'receipt_path' => $receipt, 'receipt_name' => $l['receipt_name'] ?? ($receipt ? basename($receipt) : null),
-                'account_id' => $l['account_id'] ?? null];
+                'account_id' => $l['account_id'] ?? null] + (\App\Services\Field\TransportService::ready() ? ['visit_id' => $visitId] : []);
         }
         if (! $rows) {
             throw ValidationException::withMessages(['lines' => 'Add at least one expense.']);

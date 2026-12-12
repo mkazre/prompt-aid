@@ -27,7 +27,7 @@ class ManageExpenseClaims extends ManageRecords
                 ->schema(fn () => [
                     Select::make('employee_id')->label('Employee')->required()->searchable()
                         ->options(fn () => Employee::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')),
-                    ...MyClaims::claimForm(),
+                    ...MyClaims::claimForm(false),
                 ])
                 ->action(fn (array $data) => Acc::orHalt(fn () => app(ExpenseClaimService::class)->submit(
                     app(ExpenseClaimService::class)->save(Employee::query()->findOrFail($data['employee_id']), $data)), 'Claim captured — approve it from the list')),

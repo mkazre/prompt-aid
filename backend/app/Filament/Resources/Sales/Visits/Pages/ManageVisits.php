@@ -20,7 +20,7 @@ class ManageVisits extends ManageRecords
 
     public function getSubheading(): ?string
     {
-        return 'Plan visits to customers, then check in and out on site from your phone ("My day"). Each finished visit goes on the customer\'s timeline.';
+        return 'Plan visits to customers, prospects, providers being onboarded or outreach venues, then check in and out on site from your phone ("My day"). Each finished visit goes on the customer\'s or lead\'s timeline.';
     }
 
     public function getTabs(): array
@@ -42,8 +42,8 @@ class ManageVisits extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('myday')->label('My day')->icon('heroicon-o-device-phone-mobile')->color('gray')->url(MyDayPage::getUrl()),
-            CreateAction::make()->label('Plan a visit')->modalWidth('2xl')
+            Action::make('myday')->label('My day')->icon('heroicon-o-device-phone-mobile')->color('gray')->url(MyDayPage::getUrl())->visible(fn () => MyDayPage::canAccess()),
+            CreateAction::make()->label('Plan a visit')->modalWidth('2xl')->visible(fn () => VisitService::fieldStaff(Auth::user()))
                 ->using(fn (array $data) => Acc::orHalt(fn () => app(VisitService::class)->save(new Visit, $data, Auth::user()))),
         ];
     }

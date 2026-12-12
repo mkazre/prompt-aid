@@ -81,7 +81,7 @@ class ExpenseClaimResource extends Resource
                 Action::make('edit')->label('Edit')->icon('heroicon-o-pencil-square')->modalWidth('5xl')
                     ->visible(fn (ExpenseClaim $record) => in_array($record->status, ['draft', 'declined'], true))
                     ->fillForm(fn (ExpenseClaim $record) => MyClaims::fillFrom($record->load('lines')))
-                    ->schema(fn () => MyClaims::claimForm())
+                    ->schema(fn (ExpenseClaim $record) => MyClaims::claimForm($record->employee?->user ?? false))
                     ->action(fn (ExpenseClaim $record, array $data) => Acc::orHalt(fn () => app(ExpenseClaimService::class)->save($record->employee, $data, $record), 'Claim saved')),
                 Action::make('submit')->label('Submit')->icon('heroicon-o-paper-airplane')->color('success')->requiresConfirmation()
                     ->visible(fn (ExpenseClaim $record) => in_array($record->status, ['draft', 'declined'], true))

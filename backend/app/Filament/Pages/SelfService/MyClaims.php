@@ -36,7 +36,8 @@ class MyClaims extends SelfServicePage implements HasTable
 
     protected static ?int $navigationSort = -60;
 
-    public static function claimForm(): array
+    /** $visitsOf: whose field visits transport lines may be linked to (null = the signed-in person; false = no visit field). */
+    public static function claimForm(\App\Models\User|false|null $visitsOf = null): array
     {
         $rate = (float) (AccountingSetting::current()->mileage_rate ?: 4.84);
 
@@ -56,6 +57,11 @@ class MyClaims extends SelfServicePage implements HasTable
                     ->visible(fn (Get $get) => $get('category') !== 'mileage')->required(fn (Get $get) => $get('category') !== 'mileage'),
                 TextInput::make('vat_amount')->label('VAT on the slip')->numeric()->minValue(0)->prefix('R')->default(0)->columnSpan(3)
                     ->visible(fn (Get $get) => $get('category') !== 'mileage')->helperText('Only if the slip shows VAT and our VAT number'),
+                Select::make('visit_id')->label('For the visit')->placeholder('Not for a field visit')->searchable()->columnSpan(6)
+                    ->options(fn () => \App\Services\Field\TransportService::visitOptions($visitsOf ?: Auth::user()))
+                    ->visible(fn (Get $get) => $visitsOf !== false && \App\Services\Field\TransportService::ready() && in_array($get('category'), \App\Services\Field\Field::TRANSPORT, true)
+                        && \App\Services\Field\Field::can($visitsOf ?: Auth::user()))
+                    ->helperText('Field transport is checked against your GPS-verified visits.'),
                 FileUpload::make('receipt_path')->label('Slip / invoice')->disk('local')->directory('hr-receipts')->visibility('private')
                     ->storeFileNamesIn('receipt_name')->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/heic'])->maxSize(8192)
                     ->visible(fn (Get $get) => $get('category') !== 'mileage')->columnSpan(6),
@@ -67,7 +73,7 @@ class MyClaims extends SelfServicePage implements HasTable
     {
         return ['title' => $c->title, 'payout' => $c->payout, 'lines' => $c->lines->map(fn ($l) => ['date' => $l->date->toDateString(), 'category' => $l->category,
             'description' => $l->description, 'amount' => $l->amount, 'vat_amount' => $l->vat_amount, 'distance_km' => $l->distance_km,
-            'receipt_path' => $l->receipt_path, 'receipt_name' => $l->receipt_name])->values()->all()];
+            'receipt_path' => $l->receipt_path, 'receipt_name' => $l->receipt_name, 'visit_id' => $l->visit_id ?? null])->values()->all()];
     }
 
     private function store(array $data, ?ExpenseClaim $claim, bool $submit): void

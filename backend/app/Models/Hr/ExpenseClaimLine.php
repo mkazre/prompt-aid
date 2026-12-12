@@ -22,6 +22,12 @@ class ExpenseClaimLine extends Model
         return $this->belongsTo(ExpenseClaim::class, 'claim_id');
     }
 
+    /** The GPS-verified field visit a transport expense was for. */
+    public function visit(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Sales\Visit::class);
+    }
+
     public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class);

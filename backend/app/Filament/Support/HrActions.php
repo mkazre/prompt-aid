@@ -237,15 +237,28 @@ class HrActions
         $c->loadMissing(['lines.account']);
         $cell = 'padding:6px 8px;border-bottom:1px solid rgba(127,127,127,.15);vertical-align:top';
         $rows = '';
+        $transport = false;
         foreach ($c->lines as $l) {
+            $check = \App\Services\Field\TransportService::lineCheck($l);
+            $transport = $transport || $check !== null;
+            $verify = $check === null ? '' : '<br><span style="font-size:12px;font-weight:600;color:'.($check['ok'] ? '#047857' : '#b45309').'">'
+                .($check['ok'] ? '✓ ' : '⚠ ').e($check['text']).'</span>';
             $slip = $l->receipt_path ? '<a href="'.e(self::fileUrl('receipt', $l->id)).'" target="_blank" style="color:#D0211C;font-weight:600">slip</a>' : ($l->category === 'mileage' ? '' : '<span style="color:#B7791F">no slip</span>');
             $rows .= '<tr><td style="'.$cell.'">'.$l->date->format('j M').'</td><td style="'.$cell.'"><b>'.e($l->description).'</b><br><span style="color:#6b7280;font-size:12px">'
                 .e(ExpenseClaim::CATEGORIES[$l->category][0] ?? $l->category).($l->distance_km ? ' · '.LeaveService::fmt($l->distance_km).' km' : '').($l->account ? ' · '.e($l->account->code.' '.$l->account->name) : '')
-                .'</span></td><td style="'.$cell.';text-align:right">'.Acc::money($l->amount).($l->vat_amount > 0 ? '<br><span style="color:#6b7280;font-size:12px">VAT '.Acc::money($l->vat_amount).'</span>' : '')
+                .'</span>'.$verify.'</td><td style="'.$cell.';text-align:right">'.Acc::money($l->amount).($l->vat_amount > 0 ? '<br><span style="color:#6b7280;font-size:12px">VAT '.Acc::money($l->vat_amount).'</span>' : '')
                 .'</td><td style="'.$cell.';text-align:right">'.$slip.'</td></tr>';
         }
 
-        return new HtmlString('<table style="width:100%;border-collapse:collapse;font-size:13px">'.$rows.'<tr style="font-weight:800"><td style="'.$cell.'"></td><td style="'.$cell.'">Total</td><td style="'.$cell.';text-align:right">'
+        $budget = '';
+        if ($transport && ($b = \App\Services\Field\TransportService::budgetFor($c->lines->first()?->date ? \Illuminate\Support\Carbon::parse($c->lines->first()->date) : null)) && $b['budget'] > 0) {
+            $over = $b['left'] < 0;
+            $budget = '<div style="margin-bottom:10px;padding:8px 12px;border-radius:10px;font-size:13px;background:'.($over ? 'rgba(208,33,28,.08)' : 'rgba(37,125,224,.07)').'">'
+                .'<b>Field transport budget:</b> '.Acc::money($b['used']).' paid or approved, '.Acc::money($b['pending']).' waiting for approval, of '.Acc::money($b['budget'])
+                .' · '.($over ? '<b style="color:#b91c1c">'.Acc::money(-$b['left']).' over budget</b>' : Acc::money($b['left']).' left').'</div>';
+        }
+
+        return new HtmlString($budget.'<table style="width:100%;border-collapse:collapse;font-size:13px">'.$rows.'<tr style="font-weight:800"><td style="'.$cell.'"></td><td style="'.$cell.'">Total</td><td style="'.$cell.';text-align:right">'
             .Acc::money($c->total).'</td><td></td></tr></table>');
     }
 

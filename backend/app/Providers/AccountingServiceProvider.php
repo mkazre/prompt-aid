@@ -32,6 +32,9 @@ class AccountingServiceProvider extends ServiceProvider
 
         // CRM: follow-up reminders, then once a day expire old proposals and handle contract renewals.
         Tick::register('crm.reminders', 120, fn () => $safe('CRM reminders', fn () => \App\Services\Crm\Crm::ready() && app(\App\Services\Crm\ActivityService::class)->sendDue()));
+        // Field work: shifts left open on earlier days are flagged; old GPS coordinates are removed (POPIA retention).
+        Tick::register('field.daily', 86400, fn () => $safe('field daily', fn () => \App\Services\Field\Field::ready()
+            && (app(\App\Services\Field\AttendanceService::class)->closeStale() + app(\App\Services\Field\AttendanceService::class)->purgeLocations()) >= 0));
         Tick::register('crm.daily', 86400, fn () => $safe('CRM daily', function () {
             if (\App\Services\Crm\Crm::ready()) {
                 app(\App\Services\Crm\ProposalService::class)->expireOld();

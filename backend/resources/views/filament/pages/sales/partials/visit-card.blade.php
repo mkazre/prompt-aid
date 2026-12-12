@@ -1,9 +1,11 @@
 {{-- One visit on "My day". Params: $v (Visit), $kind (today|missed|done|upcoming), $maps, $where (closures from the page). --}}
 @php
-    $c = $v->customer;
-    $dir = $maps($c);
-    $place = $where($c);
+    $dir = $maps($v);
+    $place = $where($v);
     $canCheckIn = in_array($kind, ['today', 'missed'], true) && ! $onSite;
+    $hasTarget = (bool) $v->target();
+    $canSave = ! $hasTarget && (($v->kind ?? 'customer') === 'customer' ? (bool) $v->customer : (($v->kind === 'outreach') || (bool) $v->lead));
+    $kindLabel = $field && ($v->kind ?? 'customer') !== 'customer' ? (\App\Models\Sales\Visit::KINDS[$v->kind] ?? null) : null;
 @endphp
 <div class="pa-vcard {{ $kind === 'missed' ? 'is-missed' : ($kind === 'done' ? 'is-done' : '') }}" wire:key="visit-{{ $v->id }}">
     <div class="pa-vcard-top">
@@ -16,14 +18,14 @@
             <span class="pa-vtag bad">Missed</span>
         @elseif ($kind === 'done')
             <span class="pa-vtag ok">{{ \App\Models\Sales\Visit::OUTCOMES[$v->outcome] ?? 'Done' }}</span>
-        @elseif ($c && ! $c->hasLocation())
+        @elseif (! $hasTarget)
             <span class="pa-vtag warn">No saved location</span>
         @endif
     </div>
     <div>
-        <div class="pa-vname">{{ $c?->name }}</div>
+        <div class="pa-vname">{{ $v->placeName() }}</div>
         <div class="pa-vmeta">
-            {{ $v->purpose }}@if ($v->opportunity) · {{ $v->opportunity->label() }}@endif
+            @if ($kindLabel)<b>{{ $kindLabel }}</b> · @endif{{ $v->purpose }}@if ($v->opportunity) · {{ $v->opportunity->label() }}@endif@if ($v->campaign) · {{ $v->campaign->name }}@endif
             @if ($place)<br>{{ $place }}@endif
             @if ($kind === 'done')
                 <br>On site {{ $v->checked_in_at?->format('H:i') }}–{{ $v->checked_out_at?->format('H:i') }}@if ($v->off_site) · off site ({{ number_format((int) $v->check_in_distance) }} m)@endif
@@ -31,8 +33,18 @@
         </div>
     </div>
 
-    @if ($canCheckIn && $c && ! $c->hasLocation())
-        <label class="pa-vsave"><input type="checkbox" x-model="save[{{ $v->id }}]"> Save this as their location (tick only when you are at the customer)</label>
+    @if ($canCheckIn && $canSave)
+        <label class="pa-vsave"><input type="checkbox" x-model="save[{{ $v->id }}]"> Save this as their location (tick only when you are there)</label>
+    @endif
+
+    @if ($kind === 'done' && $transport)
+        <div class="pa-vbtns">
+            @if (in_array($v->id, $claimed, true))
+                <span class="pa-vtag ok">Transport claimed</span>
+            @else
+                <button type="button" class="pa-vbtn ghost" wire:click="mountAction('claimTransport', { visit: {{ $v->id }} })">Claim transport</button>
+            @endif
+        </div>
     @endif
 
     @if ($canCheckIn || $dir)

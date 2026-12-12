@@ -1,12 +1,20 @@
-{{-- Staff → Sales → My day (App\Filament\Pages\Sales\MyDayPage): today's visits with GPS check-in / check-out. --}}
+{{-- Staff → Sales → My day (App\Filament\Pages\Sales\MyDayPage): start / end the day, today's visits with GPS check-in / check-out. --}}
 @php
-    $maps = function ($c) {
-        if (! $c) return null;
-        if ($c->hasLocation()) return 'https://www.google.com/maps/dir/?api=1&destination='.$c->lat.','.$c->lng;
-        $q = trim(collect([$c->address, $c->city])->filter()->implode(', '));
-        return $q !== '' ? 'https://www.google.com/maps/search/?api=1&query='.urlencode($q) : null;
+    // Directions and "where" for any kind of visit (customer, lead, provider, outreach venue).
+    $maps = function ($v) {
+        if ($t = $v->target()) return 'https://www.google.com/maps/dir/?api=1&destination='.$t[0].','.$t[1];
+        $c = $v->customer;
+        $q = match ($v->kind ?? 'customer') {
+            'outreach' => $v->venue_name,
+            'lead', 'provider' => collect([$v->lead?->company, $v->lead?->city])->filter()->implode(', '),
+            default => $c ? collect([$c->address, $c->city])->filter()->implode(', ') : null,
+        };
+        return trim((string) $q) !== '' ? 'https://www.google.com/maps/search/?api=1&query='.urlencode(trim($q)) : null;
     };
-    $where = fn ($c) => collect([$c?->city, $c?->province ? (\App\Services\Crm\Crm::PROVINCES[$c->province] ?? $c->province) : null])->filter()->implode(', ');
+    $where = function ($v) {
+        $o = ($v->kind ?? 'customer') === 'customer' ? $v->customer : $v->lead;
+        return collect([$o?->city, $o?->province ? (\App\Services\Crm\Crm::PROVINCES[$o->province] ?? $o->province) : null])->filter()->implode(', ');
+    };
 @endphp
 <x-filament-panels::page>
 <style>
@@ -41,6 +49,12 @@
     .pa-onsite .n{font-size:22px;font-weight:800;margin-top:4px}
     .pa-onsite .m{font-size:13px;color:#C9D3EA;margin-top:2px}
     .pa-day-empty{border-radius:20px;padding:22px;text-align:center;color:#64748b;background:linear-gradient(135deg,#fff 30%,#eef3ff);box-shadow:0 0 0 1px #e6eaf2}
+    .pa-shift{border-radius:22px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:#fff;box-shadow:0 0 0 1px #e6eaf2,0 10px 24px -18px rgba(10,31,77,.35)}
+    .pa-shift .t{font-size:17px;font-weight:800;color:#0A1F4D}
+    .pa-shift .s{font-size:13px;color:#64748b;margin-top:2px}
+    .pa-shift.on{background:linear-gradient(135deg,#e3f6ee,#fff 70%)}
+    .pa-shift.off{background:linear-gradient(135deg,#fff4e0,#fff 70%)}
+    .dark .pa-shift{background:#0f172a;box-shadow:0 0 0 1px #1e293b}.dark .pa-shift .t{color:#f1f5f9}
     .dark .pa-vcard{background:#0f172a;box-shadow:0 0 0 1px #1e293b}.dark .pa-vname{color:#f1f5f9}.dark .pa-vtime{color:#e2e8f0}
 </style>
 
@@ -57,16 +71,47 @@
                 { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
         },
         checkIn(id) { this.locate(id, (c) => $wire.checkIn(id, c.latitude, c.longitude, c.accuracy, !! this.save[id])); },
+        startDay() { this.locate('day', (c) => $wire.startDay(c.latitude, c.longitude, c.accuracy)); },
+        endDay() { this.locate('day', (c) => $wire.mountAction('endDay', { lat: c.latitude, lng: c.longitude, acc: c.accuracy })); },
         checkOut(id) { this.locate(id, (c) => $wire.mountAction('checkOut', { visit: id, lat: c ? c.latitude : null, lng: c ? c.longitude : null }), true); },
      }">
 
     <template x-if="err"><div class="pa-verr" x-text="err"></div></template>
 
+    @if ($field)
+        @if (! $consented)
+            <div class="pa-verr" style="background:#eef3ff;color:#1d4ed8">Before your first check-in, please read how we use your location: tap <b>Location notice</b> above.</div>
+        @endif
+        <div class="pa-shift {{ $shift?->status === 'on_duty' ? 'on' : ($shift ? '' : 'off') }}">
+            <div>
+                @if ($shift?->status === 'on_duty')
+                    <div class="t">On duty since {{ $shift->started_at->format('H:i') }}</div>
+                    <div class="s">{{ \App\Models\Field\Shift::hours($shift->minutes()) }} so far{{ $territories ? ' · '.implode(', ', $territories) : '' }}</div>
+                @elseif ($shift)
+                    <div class="t">Day ended at {{ $shift->ended_at?->format('H:i') }}</div>
+                    <div class="s">{{ \App\Models\Field\Shift::hours($shift->minutes()) }} on duty today. Tap "Back on duty" if you are still working.</div>
+                @else
+                    <div class="t">You have not started your day</div>
+                    <div class="s">{{ $territories ? 'Your territory: '.implode(', ', $territories).' · ' : '' }}Tap when you start work; checking in to a visit also starts it.</div>
+                @endif
+            </div>
+            @if ($shift?->status === 'on_duty')
+                <button type="button" class="pa-vbtn ghost" style="min-width:170px" @click="endDay()" :disabled="busy === 'day'">
+                    <span x-show="busy !== 'day'">End my day</span><span x-show="busy === 'day'">Getting location…</span>
+                </button>
+            @else
+                <button type="button" class="pa-vbtn navy" style="flex:0 0 auto;min-width:190px" @click="startDay()" :disabled="busy === 'day'">
+                    <span x-show="busy !== 'day'">{{ $shift ? 'Back on duty' : 'Start my day' }}</span><span x-show="busy === 'day'">Getting location…</span>
+                </button>
+            @endif
+        </div>
+    @endif
+
     @if ($onSite)
         <div class="pa-onsite">
             <div>
                 <div class="k"><i></i>On site since {{ $onSite->checked_in_at->format('H:i') }}</div>
-                <div class="n">{{ $onSite->customer?->name }}</div>
+                <div class="n">{{ $onSite->placeName() }}</div>
                 <div class="m">{{ $onSite->purpose }}@if ($onSite->opportunity) · {{ $onSite->opportunity->label() }}@endif
                     @if ($onSite->off_site) · <b style="color:#FBBF24">{{ number_format((int) $onSite->check_in_distance) }} m from the address</b>@endif</div>
             </div>
@@ -114,6 +159,6 @@
         </div>
     @endif
 
-    <p class="pa-vmeta">A check-in more than {{ number_format($radius) }} m from the customer's saved address is marked "off site". If a customer has no saved address yet, tick "Save this as their location" when you check in on site.</p>
+    <p class="pa-vmeta">A check-in more than {{ number_format($radius) }} m from the saved address is marked "off site". If a place has no saved location yet, tick "Save this as their location" when you check in on site.</p>
 </div>
 </x-filament-panels::page>
