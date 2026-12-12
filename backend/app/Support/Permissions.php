@@ -161,6 +161,9 @@ class Permissions
         'crm.setup' => ['group' => 'CRM', 'label' => 'CRM: lead stages and sources, products & services, contract templates, CRM settings'],
         'field-tracking.view' => ['group' => 'CRM', 'label' => 'Field attendance, GPS visit logs and transport reconciliation (Chairperson, ED, HR / admin): every view is logged'],
         'provider-verification.approve' => ['group' => 'CRM', 'label' => 'Provider onboarding stage 2: check the registers and approve providers (never their own intake or recruits)'],
+        'team-chat.oversee' => ['group' => 'Officers', 'label' => 'Officers: review any team chat (a reason is required and every review is logged) and handle reported messages (Chairperson, ED)'],
+        'announcements.publish' => ['group' => 'Officers', 'label' => 'Officers: publish official announcements to the team or a department (Chairperson, ED)'],
+        'officer-reports.view' => ['group' => 'Officers', 'label' => 'Officers: operations dashboard, review daily reports, all KPI scorecards and targets, monthly report'],
         // Sales suite: opportunities, price books, discount approvals (sales users can also read the CRM).
         'sales.view' => ['group' => 'Sales', 'label' => 'Sales rep: own opportunities, quotes from price books, discount requests'],
         'sales.manage' => ['group' => 'Sales', 'label' => 'Sales manager: every opportunity, reassign deals, approve discounts up to the manager limit'],

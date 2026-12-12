@@ -42,7 +42,7 @@ class Shift extends Model
     {
         $end = $this->ended_at ?? ($this->status === 'on_duty' ? now() : null);
 
-        return $end ? (int) $this->started_at->diffInMinutes($end) : null;
+        return $end ? max(0, (int) $this->started_at->diffInMinutes($end)) : null;
     }
 
     public static function hours(?int $minutes): string

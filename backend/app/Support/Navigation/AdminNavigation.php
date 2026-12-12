@@ -44,6 +44,7 @@ class AdminNavigation
         'Sales setup' => ['growth', true],
         'Marketing' => ['growth', false],
         'CRM' => ['growth', false],
+        'Officers' => ['growth', false],
         'CRM setup' => ['growth', true],
         'Website' => ['growth', false],
 
@@ -113,6 +114,7 @@ class AdminNavigation
         'Billing & claims' => ['Invoices', 'Payments', 'Claims', 'Medical Schemes', 'Online payments', 'Payment webhooks', 'Subscriptions', 'Subscription plans'],
         'Sales' => ['Dashboard', 'Pipeline', 'Opportunities', 'Forecast', 'Targets', 'My day', 'Field visits', 'Discount approvals', 'Commissions', 'Commission payouts', 'Agents'],
         'Sales setup' => ['Settings', 'Stages', 'Price books', 'Territories', 'Commission plans'],
+        'Officers' => ['Operations', 'Team chat', 'Announcements', 'My daily report', 'Daily reports', 'Scorecards', 'Monthly report', 'Attendance', 'Transport', 'Chat oversight'],
         'Marketing' => ['Campaigns', 'Email sequences', 'Sequence enrolments', 'Segments', 'Sign-up forms', 'Newsletter', 'Do-not-email list'],
         'Website' => ['Pages', 'Menus', 'Templates', 'Media Library', 'Site content', 'Care categories', 'Theme Settings', 'Health Articles', 'Topic of the month', 'Testimonials', 'App Widgets'],
         'Users & access' => ['Users', 'Roles & Permissions', 'Login history', 'Audit Trail'],

@@ -3,7 +3,6 @@
 namespace App\Filament\Pages\Crm;
 
 use App\Filament\Resources\Accounting\Support\Acc;
-use App\Services\Crm\Crm;
 use App\Services\Field\Field;
 use App\Services\Field\TransportService;
 use BackedEnum;
@@ -23,7 +22,7 @@ class TransportPage extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-truck';
 
-    protected static string|UnitEnum|null $navigationGroup = Crm::GROUP;
+    protected static string|UnitEnum|null $navigationGroup = \App\Services\Team\TeamChat::GROUP;
 
     protected static ?string $navigationLabel = 'Transport';
 

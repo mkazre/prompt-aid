@@ -5,7 +5,6 @@ namespace App\Filament\Pages\Crm;
 use App\Filament\Resources\Accounting\Support\Acc;
 use App\Models\Field\Consent;
 use App\Models\User;
-use App\Services\Crm\Crm;
 use App\Services\Field\AttendanceService;
 use App\Services\Field\Field;
 use App\Services\Sales\VisitService;
@@ -26,7 +25,7 @@ class AttendancePage extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-finger-print';
 
-    protected static string|UnitEnum|null $navigationGroup = Crm::GROUP;
+    protected static string|UnitEnum|null $navigationGroup = \App\Services\Team\TeamChat::GROUP;
 
     protected static ?string $navigationLabel = 'Attendance';
 

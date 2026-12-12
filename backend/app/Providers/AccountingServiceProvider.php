@@ -35,6 +35,8 @@ class AccountingServiceProvider extends ServiceProvider
         // Field work: shifts left open on earlier days are flagged; old GPS coordinates are removed (POPIA retention).
         Tick::register('field.daily', 86400, fn () => $safe('field daily', fn () => \App\Services\Field\Field::ready()
             && (app(\App\Services\Field\AttendanceService::class)->closeStale() + app(\App\Services\Field\AttendanceService::class)->purgeLocations()) >= 0));
+        Tick::register('team.daily', 86400, fn () => $safe('team daily', fn () => \App\Services\Team\TeamChat::ready() && app(\App\Services\Team\TeamChat::class)->purge() >= 0));
+        Tick::register('team.reports', 900, fn () => $safe('daily report reminders', fn () => \App\Services\Team\TeamChat::ready() && app(\App\Services\Team\DailyReportService::class)->remind() >= 0));
         Tick::register('crm.daily', 86400, fn () => $safe('CRM daily', function () {
             if (\App\Services\Crm\Crm::ready()) {
                 app(\App\Services\Crm\ProposalService::class)->expireOld();

@@ -13,6 +13,12 @@ class TaskComment extends Model
 
     protected $guarded = ['id'];
 
+    /** The text is encrypted at rest (officers' messaging policy). */
+    protected function casts(): array
+    {
+        return ['body' => 'encrypted'];
+    }
+
     public function task(): BelongsTo
     {
         return $this->belongsTo(Task::class);
