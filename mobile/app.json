@@ -7,12 +7,12 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F5F2EC",
+    "backgroundColor": "#F5F7FB",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "health.promptaid.app",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Prompt Aid uses your location to find nearby clinics and, for drivers, to share your live position with patients during an active ride.",
+        "NSLocationWhenInUseUsageDescription": "Prompt Aid uses your location to find nearby clinics, for drivers to share your live position with patients during an active ride, and for Prompt Aid field staff to check in at planned visits.",
         "NSCameraUsageDescription": "Prompt Aid uses your camera for video consultations with your doctor and to photograph documents you choose to send.",
         "NSMicrophoneUsageDescription": "Prompt Aid uses your microphone so you can talk to your doctor during video and audio consultations, and to record trip audio for safety when you choose to.",
         "NSPhotoLibraryUsageDescription": "Prompt Aid lets you choose photos to send to your doctor in chat."
