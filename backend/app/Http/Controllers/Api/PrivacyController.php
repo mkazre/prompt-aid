@@ -123,6 +123,15 @@ class PrivacyController extends Controller
         return $disk->download($dsr->export_path, 'prompt-aid-my-data.'.$ext, ['Cache-Control' => 'no-store, private']);
     }
 
+    /** GET /api/privacy/requests/{dsr}/link: a 10-minute signed link the app opens in the browser (no token needed there). */
+    public function link(Request $request, DsrRequest $dsr)
+    {
+        abort_unless((int) $dsr->user_id === (int) $request->user()->id, 403);
+        abort_unless($dsr->hasDownloadableExport(), 410, 'This download has expired.');
+
+        return response()->json(['url' => \Illuminate\Support\Facades\URL::temporarySignedRoute('app-doc.data-export', now()->addMinutes(10), ['dsr' => $dsr->id, 'u' => $request->user()->id])]);
+    }
+
     /** GET /api/privacy/access-log — who opened my health record. */
     public function accessLog(Request $request)
     {

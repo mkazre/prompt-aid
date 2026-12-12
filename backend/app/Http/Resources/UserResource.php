@@ -22,6 +22,9 @@ class UserResource extends JsonResource
             'doctor_profile' => new DoctorProfileResource($this->whenLoaded('doctorProfile')),
             'driver_profile' => new DriverProfileResource($this->whenLoaded('driverProfile')),
             'third_party_profile' => new ThirdPartyProfileResource($this->whenLoaded('thirdPartyProfile')),
+            // Mobile app: which extra area this person gets (sales tabs, agent or business section) and what it may show.
+            'workspace' => \App\Support\AppWorkspace::for($this->resource),
+            'features' => \App\Support\AppWorkspace::features($this->resource),
         ];
     }
 }

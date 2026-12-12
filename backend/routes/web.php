@@ -71,6 +71,14 @@ Route::get('/business-portal/{token}', [\App\Http\Controllers\Crm\BusinessPortal
 Route::post('/business-portal/{token}', [\App\Http\Controllers\Crm\BusinessPortalController::class, 'acceptInvite'])->where('token', '[A-Za-z0-9]{32,64}')->middleware('throttle:10,10')->name('business-portal.accept.store');
 Route::get('/crm-file/credential/{credential}', [\App\Http\Controllers\Crm\BusinessPortalController::class, 'credentialFile'])->whereNumber('credential')->middleware(['auth', 'throttle:60,1'])->name('crm.credential.file');
 Route::get('/crm-file/task-comment/{comment}', [\App\Http\Controllers\Crm\BusinessPortalController::class, 'taskFile'])->whereNumber('comment')->middleware(['auth', 'throttle:60,1'])->name('crm.task.file');
+// Documents opened from the mobile app: 10-minute signed links issued by the API after an access check (checked again here).
+Route::middleware(['signed', 'throttle:60,1'])->prefix('app-doc')->name('app-doc.')->controller(\App\Http\Controllers\AppDocController::class)->group(function () {
+    Route::get('/payslip/{payslip}', 'payslip')->whereNumber('payslip')->name('payslip');
+    Route::get('/team-file/{message}', 'teamFile')->whereNumber('message')->name('team-file');
+    Route::get('/invoice/{invoice}', 'invoice')->whereNumber('invoice')->name('invoice');
+    Route::get('/statement/{contact}', 'statement')->whereNumber('contact')->name('statement');
+    Route::get('/my-data/{dsr}', 'dataExport')->whereNumber('dsr')->name('data-export');
+});
 Route::get('/team-file/{message}', function (\Illuminate\Http\Request $request, int $message) {
     return \App\Services\Team\TeamChat::fileResponse(\App\Models\Team\Message::query()->with('conversation')->findOrFail($message), $request->user());
 })->whereNumber('message')->middleware(['auth', 'throttle:60,1'])->name('team.file');

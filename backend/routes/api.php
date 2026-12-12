@@ -114,6 +114,7 @@ Route::middleware('auth:sanctum')->group(function () {
     require __DIR__.'/api_dispatch.php';
     require __DIR__.'/api_finance.php';
     require __DIR__.'/api_dashboards.php';
+    require __DIR__.'/api_staff.php'; // sales & field team, agents, business customers
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::put('/profile', [ProfileController::class, 'update']);
