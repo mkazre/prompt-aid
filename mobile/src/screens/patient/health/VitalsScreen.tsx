@@ -32,7 +32,7 @@ function Bars({ values, metric, ranges, color }: { values: number[]; metric: Vit
   const y = (v: number) => ((v - lo) / (hi - lo)) * H;
   return (
     <View style={{ height: H, flexDirection: 'row', alignItems: 'flex-end', gap: 3, marginTop: 8 }}>
-      {r ? <View style={{ position: 'absolute', left: 0, right: 0, bottom: y(r.normal_min), height: Math.max(1, y(r.normal_max) - y(r.normal_min)), backgroundColor: '#E7F3EC' }} /> : null}
+      {r ? <View style={{ position: 'absolute', left: 0, right: 0, bottom: y(r.normal_min), height: Math.max(1, y(r.normal_max) - y(r.normal_min)), backgroundColor: '#E5F6EF' }} /> : null}
       {values.map((v, i) => {
         const f = flagOf(metric, v, ranges);
         return <View key={i} style={{ flex: 1, maxWidth: 14, height: Math.max(3, y(v)), borderRadius: 3, backgroundColor: f ? FLAG_COLORS[f].fg : color, opacity: i === values.length - 1 ? 1 : 0.55 }} />;

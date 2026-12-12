@@ -148,7 +148,7 @@ export default function PracticeCallHost({ enabled, navigate }: { enabled: boole
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: '#101012', justifyContent: 'space-between', paddingHorizontal: 24 },
+  wrap: { flex: 1, backgroundColor: '#0B1B3F', justifyContent: 'space-between', paddingHorizontal: 24 },
   eyebrow: { color: '#C9C6BE', fontFamily: paFonts.bold, fontSize: 12, letterSpacing: 1.6, textTransform: 'uppercase', marginBottom: 28 },
   halo: { width: 132, height: 132, borderRadius: 66, backgroundColor: '#2A2A2E', alignItems: 'center', justifyContent: 'center', borderWidth: 10, borderColor: 'rgba(30,142,62,0.35)', marginBottom: 24 },
   title: { color: '#fff', fontFamily: paFonts.black, fontSize: 26, textAlign: 'center' },

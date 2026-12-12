@@ -10,12 +10,12 @@ import { ActionChip, hs, IconCircle, Pill } from '../../../components/HealthUI';
 import { pa, paFonts } from '../../../theme';
 
 const STATUS: Record<DoseStatus, { label: string; fg: string; bg: string }> = {
-  taken: { label: 'Taken', fg: '#1F7A4C', bg: '#E7F3EC' },
+  taken: { label: 'Taken', fg: '#12805C', bg: '#E5F6EF' },
   due: { label: 'Due now', fg: '#B4520F', bg: '#FCEEE2' },
   missed: { label: 'Missed', fg: '#C8102E', bg: '#FBEAEA' },
   upcoming: { label: 'Upcoming', fg: '#1F5FBF', bg: '#E6EEFA' },
 };
-const PALETTE = ['#D0211C', '#1F7A4C', '#1F4E7A', '#6A4C93', '#B4520F', '#0E7C86'];
+const PALETTE = ['#D0211C', '#12805C', '#1F4E7A', '#6A4C93', '#B4520F', '#0E7C86'];
 
 type Form = { name: string; dose: string; times: string; start_date: string; end_date: string; notes: string; reminders_enabled: boolean };
 
@@ -111,7 +111,7 @@ export default function MedicationsScreen() {
     <View style={hs.screen}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110 }} refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
         <View style={[hs.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
-          <IconCircle icon="clock" color="#1F7A4C" size={46} />
+          <IconCircle icon="clock" color="#12805C" size={46} />
           <View style={{ flex: 1 }}>
             <Text style={hs.title}>Today · {takenCount}/{today.length} doses taken</Text>
             <Text style={hs.sub}>{payload?.reminders_enabled ? 'We’ll send a reminder at each dose time.' : 'Reminders are currently switched off.'}</Text>

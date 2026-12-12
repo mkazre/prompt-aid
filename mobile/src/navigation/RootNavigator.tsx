@@ -15,15 +15,14 @@ import { useAuth } from '../context/AuthContext';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
-import RegisterMedicalScreen from '../screens/RegisterMedicalScreen';
-import RegisterSchemeScreen from '../screens/RegisterSchemeScreen';
-import RegisterDocumentScreen from '../screens/RegisterDocumentScreen';
+import AccountSignupScreen from '../screens/AccountSignupScreen';
 import ProviderSignupScreen from '../screens/ProviderSignupScreen';
 import PatientTabs from './PatientTabs';
 import DriverTabs from './DriverTabs';
 import ThirdPartyTabs from './ThirdPartyTabs';
 import DoctorTabs from './DoctorTabs';
 import PharmacyTabs from './PharmacyTabs';
+import SalesTabs from './SalesTabs';
 import NotificationsScreen from '../screens/comms/NotificationsScreen';
 import ChatListScreen from '../screens/comms/ChatListScreen';
 import ChatScreen from '../screens/comms/ChatScreen';
@@ -34,6 +33,9 @@ import SupportNewScreen from '../screens/support/SupportNewScreen';
 import SupportThreadScreen from '../screens/support/SupportThreadScreen';
 import HelpCentreScreen from '../screens/support/HelpCentreScreen';
 import FeedbackScreen from '../screens/support/FeedbackScreen';
+import PrivacyScreen from '../screens/PrivacyScreen';
+import MoneyScreen from '../screens/finance/MoneyScreen';
+import SubscriptionsScreen from '../screens/patient/SubscriptionsScreen';
 import { colors, pa, paFonts } from '../theme';
 
 const Stack = createNativeStackNavigator();
@@ -46,9 +48,7 @@ function AuthStack() {
       <Stack.Screen name="Onboarding" component={OnboardingScreen} />
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="Register" component={RegisterScreen} />
-      <Stack.Screen name="RegisterMedical" component={RegisterMedicalScreen} />
-      <Stack.Screen name="RegisterScheme" component={RegisterSchemeScreen} />
-      <Stack.Screen name="RegisterDocument" component={RegisterDocumentScreen} />
+      <Stack.Screen name="AccountSignup" component={AccountSignupScreen} />
       <Stack.Screen name="ProviderSignup" component={ProviderSignupScreen} />
     </Stack.Navigator>
   );
@@ -106,6 +106,9 @@ function SignedInStack({ Tabs }: { Tabs: React.ComponentType<any> }) {
         <AppStack.Screen name="SupportThread" component={SupportThreadScreen} options={{ title: 'Ticket' }} />
         <AppStack.Screen name="HelpCentre" component={HelpCentreScreen} options={{ title: 'Help centre' }} />
         <AppStack.Screen name="Feedback" component={FeedbackScreen} options={{ title: 'Your feedback', presentation: 'modal' }} />
+        <AppStack.Screen name="Privacy" component={PrivacyScreen} options={{ title: 'Privacy & my data' }} />
+        <AppStack.Screen name="Money" component={MoneyScreen} options={{ title: 'Earnings & payouts' }} />
+        <AppStack.Screen name="Subscriptions" component={SubscriptionsScreen} options={{ title: 'Plans & subscriptions' }} />
       </AppStack.Group>
     </AppStack.Navigator>
   );
@@ -160,8 +163,11 @@ export default function RootNavigator() {
     );
   }
 
-  const Tabs =
-    user?.role === 'driver'
+  // Prompt Aid's own staff (sales reps, field officers, managers) get the team app; everyone else their role's tabs.
+  const staff = user?.role === 'super_admin' || user?.role === 'employee' || user?.workspace === 'sales';
+  const Tabs = staff
+    ? SalesTabs
+    : user?.role === 'driver'
       ? DriverTabs
       : user?.role === 'third_party'
         ? ThirdPartyTabs
@@ -175,7 +181,7 @@ export default function RootNavigator() {
 
   return (
     <NavigationContainer ref={navRef}>
-      {!user ? <AuthStack /> : <SignedInStack key={user.role} Tabs={Tabs} />}
+      {!user ? <AuthStack /> : <SignedInStack key={`${user.role}:${user.workspace ?? ''}`} Tabs={Tabs} />}
       {/* Incoming request alert (swipe/accept/decline) over every screen for provider roles. */}
       {user ? <ProviderDispatchHost role={user.role} navigate={(name, params) => navRef.isReady() && (navRef.navigate as (n: string, p?: object) => void).call(navRef, name, params)} /> : null}
       {/* Patients: "Dr X is calling you" — incoming video consult over every screen, auto-joins in-app. */}

@@ -15,6 +15,7 @@ import WidgetHost from '../../widgets/WidgetHost';
 import CommsHeaderIcons from '../../components/CommsHeaderIcons';
 import RunningLateModal from '../../components/RunningLateModal';
 import AnnouncementBanner from '../../components/AnnouncementBanner';
+import ProviderStatsCard from '../../components/ProviderStatsCard';
 
 type Nav = NativeStackNavigationProp<DoctorStackParamList>;
 
@@ -136,6 +137,9 @@ export default function DoctorDashboardScreen() {
           <PaStatCell label="Waiting" value={waiting} valueColor={waiting > 0 ? pa.signal : pa.ink} />
         </PaStatGrid>
       ) : null}
+
+      {/* Same live numbers as the website dashboard: acceptance, response time, consults, earnings, rating. */}
+      <ProviderStatsCard onMoney={() => (navigation as any).navigate('Money')} />
 
       {widgetOn('doctor_today_appointments') ? null : <PaSectionLabel style={{ marginBottom: 8 }}>Today's appointments</PaSectionLabel>}
       {widgetOn('doctor_today_appointments') ? null : today.length === 0 ? (

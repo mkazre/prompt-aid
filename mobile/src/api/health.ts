@@ -139,7 +139,7 @@ export const VITAL_META: Record<VitalMetric, { label: string; unit: string; icon
   glucose: { label: 'Glucose', unit: 'mmol/L', icon: 'droplet', color: '#6A4C93' },
   weight: { label: 'Weight', unit: 'kg', icon: 'trending-up', color: '#1F4E7A' },
   temperature: { label: 'Temperature', unit: '°C', icon: 'thermometer', color: '#B4520F' },
-  spo2: { label: 'Oxygen (SpO₂)', unit: '%', icon: 'wind', color: '#1F7A4C' },
+  spo2: { label: 'Oxygen (SpO₂)', unit: '%', icon: 'wind', color: '#12805C' },
 };
 
 export const FLAG_COLORS = {

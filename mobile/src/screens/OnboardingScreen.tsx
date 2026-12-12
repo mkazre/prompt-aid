@@ -32,6 +32,9 @@ export default function OnboardingScreen({ navigation }: any) {
         <PrimaryButton title="Create free account" onPress={() => navigation.navigate('Register')} />
         <View style={{ height: spacing.sm }} />
         <PrimaryButton title="I already have an account" variant="outline" onPress={() => navigation.navigate('Login')} />
+        <Text style={styles.team} onPress={() => navigation.navigate('Login', { team: true })}>
+          Prompt Aid team? <Text style={{ fontFamily: font.bold, color: colors.primary }}>Sales team sign in</Text>
+        </Text>
       </View>
     </SafeAreaView>
   );
@@ -48,4 +51,5 @@ const styles = StyleSheet.create({
   featureIcon: { fontSize: 24 },
   featureText: { fontFamily: font.medium, fontSize: 15, color: colors.gray800, flex: 1 },
   actions: { marginBottom: spacing.md },
+  team: { fontFamily: font.regular, fontSize: 13, color: colors.gray600, textAlign: 'center', marginTop: spacing.md },
 });

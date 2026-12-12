@@ -104,6 +104,24 @@ export default function RecordScreen({ navigation }: any) {
     >
       <Text style={[type.h2, { marginBottom: 12 }]}>My record</Text>
 
+      {/* Sales agents and business customers: their portals from the website, in the app. */}
+      {user?.features?.agent || user?.features?.business ? (
+        <View style={styles.portals}>
+          {user?.features?.agent ? (
+            <Pressable style={styles.portal} onPress={() => navigation.navigate('AgentPortal')}>
+              <Text style={styles.portalK}>Sales agent</Text>
+              <Text style={styles.portalT}>Referrals & commission</Text>
+            </Pressable>
+          ) : null}
+          {user?.features?.business ? (
+            <Pressable style={styles.portal} onPress={() => navigation.navigate('BusinessPortal')}>
+              <Text style={styles.portalK}>Business account</Text>
+              <Text style={styles.portalT}>Contracts, invoices & projects</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
       <FeedbackPromptCard navigation={navigation} refreshKey={refreshKey} />
 
       {/* Widgets the admin puts on the patient "Home" screen now show here (the home page is cards only). */}
@@ -127,7 +145,7 @@ export default function RecordScreen({ navigation }: any) {
           <Text style={styles.sectionLabel}>My health</Text>
           {([
             ['medical_id', 'MedicalId', 'heart', '#D0211C', 'Medical ID', 'Blood group, allergies, emergency info'],
-            ['medications', 'Medications', 'package', '#1F7A4C', 'Medications', 'Doses, reminders and taken log'],
+            ['medications', 'Medications', 'package', '#12805C', 'Medications', 'Doses, reminders and taken log'],
             ['vitals', 'Vitals', 'activity', '#6A4C93', 'Vitals tracker', 'Blood pressure, glucose, weight and more'],
             ['favourites', 'MyDoctors', 'star', '#B4520F', 'My doctors', 'Saved doctors, quick Book'],
             ['family', 'FamilyMembers', 'users', '#1F4E7A', 'Family members', 'Dependants and their details'],
@@ -169,6 +187,8 @@ export default function RecordScreen({ navigation }: any) {
         onPress={() => navigation.navigate('Invoices')}
       />
       <PaRow title="Profile & sharing" subtitle="Personal details, scheme, sharing" onPress={() => navigation.navigate('ProfileHome')} />
+      <PaRow title="Plans & subscriptions" subtitle="Pause, resume or cancel" onPress={() => navigation.navigate('Subscriptions')} />
+      <PaRow title="Privacy & my data" subtitle="Consents, copy of my data, who opened my record" onPress={() => navigation.navigate('Privacy')} />
       <PaRow title="Invite friends" subtitle="Share your referral code" onPress={() => navigation.navigate('Referrals')} />
       <PaRow title="Help & support" subtitle="FAQs, contact support, your tickets" onPress={() => navigation.navigate('Support')} />
 
@@ -220,6 +240,10 @@ function formatDate(iso?: string | null) {
 }
 
 const styles = StyleSheet.create({
+  portals: { flexDirection: 'row', gap: 10, marginBottom: 14 },
+  portal: { flex: 1, backgroundColor: pa.navy, borderRadius: 18, padding: 14 },
+  portalK: { fontFamily: paFonts.bold, fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase', color: pa.beacon },
+  portalT: { fontFamily: paFonts.bold, fontSize: 14, color: '#fff', marginTop: 4 },
   container: { flex: 1, backgroundColor: pa.paper },
   alertCard: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, borderRadius: 2, padding: 16, marginBottom: 8 },
   alertLabel: { fontFamily: paFonts.black, fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase', color: pa.muted, marginBottom: 8 },

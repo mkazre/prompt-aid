@@ -36,7 +36,7 @@ export function accentOf(settings: WidgetSettings, fallback: string): string {
 
 /** `#1F4E7A` + alpha → `#1F4E7A1A` (6-digit hex only; otherwise a neutral wash). */
 export function tint(hex: string, alpha = '1A'): string {
-  return /^#[0-9a-fA-F]{6}$/.test(hex) ? hex + alpha : '#F0EBE0';
+  return /^#[0-9a-fA-F]{6}$/.test(hex) ? hex + alpha : '#EEF1F6';
 }
 
 export function intSetting(settings: WidgetSettings, key: string, fallback: number): number {

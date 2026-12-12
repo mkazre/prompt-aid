@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
   errorBtnText: { fontFamily: paFonts.bold, fontSize: 15, color: '#1C1C1E' },
   top: { position: 'absolute', flexDirection: 'row', alignItems: 'flex-start' },
   namePill: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, maxWidth: '70%' },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#F2C200' },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#F5B300' },
   dotLive: { backgroundColor: '#34C27A' },
   name: { color: '#fff', fontFamily: paFonts.bold, fontSize: 15 },
   timer: { color: '#E5E5EA', fontFamily: paFonts.regular, fontSize: 12, marginTop: 1, fontVariant: ['tabular-nums'] },

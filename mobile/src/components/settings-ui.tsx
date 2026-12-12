@@ -12,7 +12,7 @@ import { pa, paFonts } from '../theme';
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 export const softShadow = {
-  shadowColor: '#101012',
+  shadowColor: '#0B1B3F',
   shadowOpacity: 0.06,
   shadowRadius: 10,
   shadowOffset: { width: 0, height: 4 },

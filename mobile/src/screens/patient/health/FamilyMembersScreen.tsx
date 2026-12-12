@@ -20,7 +20,7 @@ const GENDERS = [
   { value: 'female', label: 'Female' },
   { value: 'other', label: 'Other' },
 ];
-const COLORS: Record<string, string> = { spouse: '#D0211C', child: '#1F7A4C', parent: '#1F4E7A', sibling: '#6A4C93', grandparent: '#B4520F', other: '#3A3A3E' };
+const COLORS: Record<string, string> = { spouse: '#D0211C', child: '#12805C', parent: '#1F4E7A', sibling: '#6A4C93', grandparent: '#B4520F', other: '#3A3A3E' };
 
 type Form = { name: string; relationship: string; dob: string; gender: string | null; id_number: string; medical_aid_scheme: string; medical_aid_number: string; allergies: string };
 const EMPTY: Form = { name: '', relationship: 'child', dob: '', gender: null, id_number: '', medical_aid_scheme: '', medical_aid_number: '', allergies: '' };

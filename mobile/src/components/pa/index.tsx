@@ -11,14 +11,13 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { pa, paFonts, paRadius, type } from '../../theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { pa, paFonts, paGradients, paRadius, paShadow, type } from '../../theme';
 
 /**
- * Real component layer for the "clinical dispatch" design system — near-
- * square corners, hairline borders (never shadows for flat surfaces),
- * signal-red as the one loud color. Mirrors the .pa-card/.pa-btn/.pa-badge
- * classes from promptaid.css so the app and the website read as one
- * product. New screens should use these, not the old UI.tsx compat layer.
+ * Component layer matching the website's premium skin (pa-site.css):
+ * rounded cards with a soft shadow, red gradient pill buttons, pill badges,
+ * navy hero surfaces. New screens should use these.
  */
 
 export function PaCard({ children, style, dark }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; dark?: boolean }) {
@@ -32,17 +31,21 @@ export function PaButton({
   disabled,
   variant = 'primary',
   style,
+  small,
 }: {
   title: string;
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
-  variant?: 'primary' | 'ghost' | 'beacon' | 'dark-ghost';
+  variant?: 'primary' | 'ghost' | 'beacon' | 'dark-ghost' | 'navy';
   style?: StyleProp<ViewStyle>;
+  small?: boolean;
 }) {
-  const bg = variant === 'primary' ? pa.signal : variant === 'beacon' ? pa.beacon : 'transparent';
-  const border = variant === 'ghost' ? pa.line : variant === 'dark-ghost' ? '#4A4A4E' : bg;
-  const textColor = variant === 'primary' ? '#fff' : variant === 'beacon' ? pa.ink : variant === 'dark-ghost' ? '#fff' : pa.ink;
+  const gradient = variant === 'primary' ? paGradients.signal : variant === 'navy' ? paGradients.navy : null;
+  const bg = variant === 'beacon' ? pa.beacon : variant === 'ghost' ? pa.surface : 'transparent';
+  const border = variant === 'ghost' ? pa.line : variant === 'dark-ghost' ? 'rgba(255,255,255,0.35)' : 'transparent';
+  const textColor = variant === 'beacon' || variant === 'ghost' ? pa.ink : '#fff';
+  const pad = small ? 9 : 14;
 
   return (
     <Pressable
@@ -50,12 +53,41 @@ export function PaButton({
       disabled={disabled || loading}
       style={({ pressed }) => [
         btnStyles.btn,
-        { backgroundColor: bg, borderColor: border, opacity: pressed ? 0.85 : disabled ? 0.5 : 1 },
+        gradient ? btnStyles.lift : null,
+        { backgroundColor: bg, borderColor: border, opacity: pressed ? 0.88 : disabled ? 0.5 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] },
         style,
       ]}
     >
-      {loading ? <ActivityIndicator color={textColor} /> : <Text style={[btnStyles.text, { color: textColor }]}>{title}</Text>}
+      {gradient ? (
+        <LinearGradient colors={gradient as unknown as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      ) : null}
+      <View style={{ paddingVertical: pad, paddingHorizontal: small ? 16 : 22, alignItems: 'center' }}>
+        {loading ? <ActivityIndicator color={textColor} /> : <Text style={[btnStyles.text, small && { fontSize: 13 }, { color: textColor }]}>{title}</Text>}
+      </View>
     </Pressable>
+  );
+}
+
+/** The thin blue → sky → amber → orange → red strip under the website header. */
+export function PaBrandStrip({ height = 4, style }: { height?: number; style?: StyleProp<ViewStyle> }) {
+  return (
+    <LinearGradient
+      colors={paGradients.brand as unknown as [string, string, ...string[]]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 0 }}
+      style={[{ height, width: '100%' }, style]}
+    />
+  );
+}
+
+/** Navy gradient hero card used for page headers and highlights. */
+export function PaHero({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[{ borderRadius: paRadius.md, overflow: 'hidden' }, paShadow, style]}>
+      <LinearGradient colors={paGradients.navy as unknown as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 18 }}>
+        {children}
+      </LinearGradient>
+    </View>
   );
 }
 
@@ -122,7 +154,7 @@ export function PaSectionLabel({ children, style }: { children: React.ReactNode;
 export function PaEyebrow({ children }: { children: React.ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-      <View style={{ width: 6, height: 6, backgroundColor: pa.signal }} />
+      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: pa.signal }} />
       <Text style={[type.label, { color: pa.signal }]}>{children}</Text>
     </View>
   );
@@ -152,7 +184,7 @@ export function PaAvatar({ name, size = 44, round = true }: { name?: string | nu
         width: size,
         height: size,
         borderRadius: round ? size / 2 : paRadius.sm,
-        backgroundColor: pa.ink,
+        backgroundColor: pa.navy,
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -198,36 +230,38 @@ export function PaRow({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: pa.surface,
-    borderRadius: paRadius.sm,
+    borderRadius: paRadius.md,
     borderWidth: 1,
-    borderColor: pa.line,
+    borderColor: pa.lineSoft,
     padding: 16,
+    ...paShadow,
   },
   cardDark: {
-    backgroundColor: pa.ink,
-    borderColor: '#2A2A2E',
+    backgroundColor: pa.navy,
+    borderColor: pa.navy2,
   },
 });
 
 const btnStyles = StyleSheet.create({
   btn: {
-    borderRadius: paRadius.sm,
+    borderRadius: paRadius.pill,
     borderWidth: 1,
-    paddingVertical: 14,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  lift: { shadowColor: '#D0211C', shadowOpacity: 0.22, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
   text: { fontFamily: paFonts.bold, fontSize: 15 },
 });
 
 const inputStyles = StyleSheet.create({
-  label: { fontFamily: paFonts.black, fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase', color: pa.muted, marginBottom: 6 },
+  label: { fontFamily: paFonts.semibold, fontSize: 13, color: pa.inkSoft, marginBottom: 6 },
   input: {
     borderWidth: 1,
     borderColor: pa.line,
     borderRadius: paRadius.sm,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 13,
     fontFamily: paFonts.regular,
     fontSize: 15,
     color: pa.ink,
@@ -236,7 +270,7 @@ const inputStyles = StyleSheet.create({
 });
 
 const badgeStyles = StyleSheet.create({
-  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: paRadius.sm, alignSelf: 'flex-start' },
+  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: paRadius.pill, alignSelf: 'flex-start' },
   text: { fontFamily: paFonts.bold, fontSize: 11 },
 });
 
@@ -245,10 +279,11 @@ const quickStyles = StyleSheet.create({
     width: '48%',
     backgroundColor: pa.surface,
     borderWidth: 1,
-    borderColor: pa.line,
-    borderRadius: paRadius.sm,
+    borderColor: pa.lineSoft,
+    borderRadius: paRadius.md,
     padding: 16,
     marginBottom: 10,
+    ...paShadow,
   },
   label: { fontFamily: paFonts.bold, fontSize: 14, color: pa.ink },
 });

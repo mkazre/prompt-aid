@@ -11,7 +11,7 @@ import { IconCircle, Pill, W, WButton, WCard, WEmpty, WHeader, s, statusPill } f
 // ---------------------------------------------------------------- doctor
 
 const AVAILABILITY_OPTIONS: { value: 'available' | 'busy' | 'offline'; label: string; hint: string; color: string; bg: string; icon: 'radio' | 'clock' | 'moon' }[] = [
-  { value: 'available', label: 'Green', hint: 'Can see a patient within 30 min — receives instant requests', color: '#1F7A4C', bg: '#E7F3EC', icon: 'radio' },
+  { value: 'available', label: 'Green', hint: 'Can see a patient within 30 min — receives instant requests', color: '#12805C', bg: '#E5F6EF', icon: 'radio' },
   { value: 'busy', label: 'Orange', hint: 'Available today at a booked slot', color: '#B4520F', bg: '#FCEEE2', icon: 'clock' },
   { value: 'offline', label: 'Red', hint: 'Not available today — patients book a future day', color: '#C8102E', bg: '#FBEAEA', icon: 'moon' },
 ];
@@ -61,7 +61,7 @@ export function DoctorAvailability({ config, data, ctx }: WidgetProps<{ availabi
               key={o.value}
               disabled={busy}
               onPress={() => choose(o.value)}
-              style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: on ? 2 : 1, borderColor: on ? o.color : '#E0DACB', backgroundColor: on ? o.bg : '#fff' }}
+              style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: on ? 2 : 1, borderColor: on ? o.color : '#E3E8F0', backgroundColor: on ? o.bg : '#fff' }}
             >
               <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: o.color, marginBottom: 4 }} />
               <Text style={{ fontFamily: paFonts.black, fontSize: 12, color: o.color }}>{o.label}</Text>
@@ -311,5 +311,5 @@ const pr = StyleSheet.create({
   dot: { width: 5, height: 5, borderRadius: 3 },
   route: { alignItems: 'center', paddingTop: 6, width: 14 },
   routeDot: { width: 10, height: 10, borderRadius: 5 },
-  routeLine: { flex: 1, width: 2, backgroundColor: '#E0DACB', marginVertical: 4 },
+  routeLine: { flex: 1, width: 2, backgroundColor: '#E3E8F0', marginVertical: 4 },
 });

@@ -87,7 +87,7 @@ export default function MedicalIdScreen({ navigation }: any) {
 
               <Item icon="alert-triangle" color={pa.sats.red} label="Allergies" value={card.allergies || 'None recorded'} danger={!!card.allergies} />
               <Item icon="activity" color="#6A4C93" label="Chronic conditions" value={card.chronic_conditions || 'None recorded'} />
-              <Item icon="package" color="#1F7A4C" label="Current medications" value={card.medications.length ? card.medications.map((m) => `${m.name} — ${m.dose} (${m.times.join(', ')})`).join('\n') : 'None recorded'} />
+              <Item icon="package" color="#12805C" label="Current medications" value={card.medications.length ? card.medications.map((m) => `${m.name} — ${m.dose} (${m.times.join(', ')})`).join('\n') : 'None recorded'} />
               <Item icon="phone" color="#1F4E7A" label="Emergency contact" value={card.emergency_contact.name ? `${card.emergency_contact.name}${card.emergency_contact.phone ? `\n${card.emergency_contact.phone}` : ''}` : 'Not set'} onPress={card.emergency_contact.phone ? () => Linking.openURL(`tel:${card.emergency_contact.phone}`) : undefined} />
               <Item icon="credit-card" color="#B4520F" label="Medical aid" value={card.medical_aid ? `${card.medical_aid.scheme ?? ''}\nNo. ${card.medical_aid.member_number}${card.medical_aid.dependant_code ? ` · dep ${card.medical_aid.dependant_code}` : ''}` : 'None / private'} />
               {card.emergency_numbers.length ? (

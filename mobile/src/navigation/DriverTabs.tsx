@@ -37,7 +37,7 @@ function OffersStackNavigator() {
   return (
     <OffersStack.Navigator screenOptions={stackHeaderOptions}>
       <OffersStack.Screen name="OffersList" component={OffersScreen} options={{ headerShown: false }} />
-      <OffersStack.Screen name="OfferDetail" component={TripOfferScreen} options={{ title: 'Trip offer', headerStyle: { backgroundColor: '#101012' }, headerTintColor: '#fff' }} />
+      <OffersStack.Screen name="OfferDetail" component={TripOfferScreen} options={{ title: 'Trip offer', headerStyle: { backgroundColor: '#0B1B3F' }, headerTintColor: '#fff' }} />
     </OffersStack.Navigator>
   );
 }

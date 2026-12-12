@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../../api/client';
 import { Ride } from '../../api/types';
@@ -20,7 +20,7 @@ const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
  *     platform fee — only `fare_final` per ride — so those ledger lines
  *     from the mockup are omitted rather than invented.
  */
-export default function EarningsScreen() {
+export default function EarningsScreen({ navigation }: any) {
   const [rides, setRides] = useState<Ride[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -68,6 +68,10 @@ export default function EarningsScreen() {
     >
       <Text style={[type.h2, { marginBottom: 12 }]}>Earnings</Text>
       <PaDarkStat label="This week" value={`R ${total.toFixed(0)}`} sub={`${tripCount} trip${tripCount === 1 ? '' : 's'} completed`} />
+      <Pressable onPress={() => navigation?.navigate('Money')} style={({ pressed }) => [styles.moneyLink, pressed && { opacity: 0.8 }]}>
+        <Text style={styles.moneyLinkText}>Payouts, statement & bank details</Text>
+        <Text style={styles.moneyLinkText}>→</Text>
+      </Pressable>
       <View style={{ marginBottom: 16 }}>
         <PaWeekBars data={bars} />
       </View>
@@ -79,5 +83,7 @@ export default function EarningsScreen() {
 }
 
 const styles = StyleSheet.create({
+  moneyLink: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.lineSoft, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
+  moneyLinkText: { fontFamily: 'PlusJakartaSans_700Bold', fontSize: 14, color: pa.signal },
   container: { flex: 1, backgroundColor: pa.paper },
 });

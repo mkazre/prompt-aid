@@ -36,8 +36,8 @@ export interface LevelMeta {
 export const META: Record<TriageLevel, LevelMeta> = {
   red: { label: 'Red', name: 'Emergency', target: 0, targetLabel: 'Immediately', colour: '#C8102E' },
   orange: { label: 'Orange', name: 'Very urgent', target: 30, targetLabel: 'Within 30 minutes', colour: '#E4701E' },
-  yellow: { label: 'Yellow', name: 'Urgent', target: 480, targetLabel: 'Within 8 hours', colour: '#F2C200' },
-  green: { label: 'Green', name: 'Routine', target: 4320, targetLabel: 'In the next few days', colour: '#1F7A4C' },
+  yellow: { label: 'Yellow', name: 'Urgent', target: 480, targetLabel: 'Within 8 hours', colour: '#F5B300' },
+  green: { label: 'Green', name: 'Routine', target: 4320, targetLabel: 'In the next few days', colour: '#12805C' },
 };
 
 /* --- TEWS-lite weights. Adult bands; paediatric multiplier below. --- */

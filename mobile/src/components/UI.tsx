@@ -10,7 +10,8 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { colors, font, radius, shadow, spacing, statusColor } from '../theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { colors, font, paGradients, radius, shadow, spacing, statusColor } from '../theme';
 
 export function Card({ children, style, ...rest }: Omit<React.ComponentProps<typeof View>, 'style'> & { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.card, style]} {...rest}>{children}</View>;
@@ -30,17 +31,21 @@ export function PrimaryButton({
   variant?: 'primary' | 'outline' | 'danger';
 }) {
   const isOutline = variant === 'outline';
-  const bg = variant === 'danger' ? colors.danger : variant === 'primary' ? colors.primary : 'transparent';
+  const gradient = variant === 'outline' ? null : variant === 'danger' ? (['#B91C1C', '#8F1410'] as const) : paGradients.signal;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: bg, opacity: pressed ? 0.85 : disabled ? 0.5 : 1 },
+        !isOutline && styles.buttonLift,
+        { opacity: pressed ? 0.88 : disabled ? 0.5 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] },
         isOutline && styles.buttonOutline,
       ]}
     >
+      {gradient ? (
+        <LinearGradient colors={gradient as unknown as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      ) : null}
       {loading ? (
         <ActivityIndicator color={isOutline ? colors.primary : colors.white} />
       ) : (
@@ -220,18 +225,24 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.white,
     borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.gray100,
     padding: spacing.md,
     ...shadow.card,
   },
   button: {
     borderRadius: radius.full,
     paddingVertical: 14,
+    paddingHorizontal: 20,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
+  buttonLift: { shadowColor: '#D0211C', shadowOpacity: 0.22, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
   buttonOutline: {
     borderWidth: 1,
-    borderColor: colors.gray300,
+    borderColor: colors.gray200,
+    backgroundColor: colors.white,
   },
   buttonText: {
     color: colors.white,
@@ -239,14 +250,14 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   label: {
-    fontFamily: font.medium,
-    fontSize: 12,
-    color: colors.gray600,
+    fontFamily: font.semibold,
+    fontSize: 13,
+    color: colors.gray700,
     marginBottom: 6,
   },
   input: {
     borderWidth: 1,
-    borderColor: colors.gray300,
+    borderColor: colors.gray200,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: 12,

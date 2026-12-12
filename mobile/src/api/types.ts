@@ -1,4 +1,22 @@
-export type Role = 'super_admin' | 'clinic_admin' | 'doctor' | 'driver' | 'patient' | 'third_party' | 'pharmacy_admin' | 'practice_reception';
+export type Role = 'super_admin' | 'employee' | 'clinic_admin' | 'doctor' | 'driver' | 'patient' | 'third_party' | 'pharmacy_admin' | 'practice_reception';
+
+/** Which extra app area the login opens: the sales/field team app, the sales agent portal or the business customer portal. */
+export type Workspace = 'sales' | 'agent' | 'business' | null;
+
+/** What the server says this login may use (every endpoint checks again). */
+export interface AppFeatures {
+  field?: boolean;
+  leads?: boolean;
+  pipeline?: boolean;
+  chat?: boolean;
+  announcements?: boolean;
+  daily_report?: boolean;
+  scorecard?: boolean;
+  commissions?: boolean;
+  ess?: boolean;
+  agent?: boolean;
+  business?: boolean;
+}
 
 export interface PatientProfile {
   id: number;
@@ -89,6 +107,8 @@ export interface User {
   driver_profile?: DriverProfile;
   doctor_profile?: DoctorMiniProfile;
   third_party_profile?: ThirdPartyProfile;
+  workspace?: Workspace;
+  features?: AppFeatures;
 }
 
 export interface Clinic {

@@ -25,7 +25,7 @@ export const W = {
 };
 
 export const wShadow = {
-  shadowColor: '#101012',
+  shadowColor: '#0B1B3F',
   shadowOpacity: 0.07,
   shadowRadius: 14,
   shadowOffset: { width: 0, height: 6 },

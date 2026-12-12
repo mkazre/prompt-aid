@@ -23,6 +23,18 @@ export function SecurityTile({ navigation }: { navigation: any }) {
   );
 }
 
+const PROVIDER_ROLES = ['driver', 'doctor', 'clinic_admin', 'pharmacy_admin', 'third_party'];
+
+/** POPIA: consents, "copy / delete my data" requests and who opened my record. */
+export function PrivacyTile({ navigation }: { navigation: any }) {
+  return <SettingTile icon="finger-print-outline" title="Privacy & my data" subtitle="Consents · POPIA requests" onPress={() => navigation.navigate('Privacy')} />;
+}
+
+/** Providers: ledger earnings, payouts and bank details. */
+export function MoneyTile({ navigation }: { navigation: any }) {
+  return <SettingTile icon="wallet-outline" title="Earnings & payouts" subtitle="Payouts · bank details" onPress={() => navigation.navigate('Money')} />;
+}
+
 /**
  * Full-width "Log out" button (outlined red) with a confirm dialog. Sits at
  * the very bottom of every role's profile / settings landing screen.
@@ -74,12 +86,17 @@ const ls = StyleSheet.create({
  * hosting the screen must register `ChangePassword` and `AppPage`.
  */
 export default function AccountTiles({ navigation, extra }: { navigation: any; extra?: React.ReactNode }) {
+  const { user } = useAuth();
+  const role = user?.role ?? '';
   return (
     <View>
       <SectionTitle>App settings</SectionTitle>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 24 }}>
         {extra}
         <SecurityTile navigation={navigation} />
+        {PROVIDER_ROLES.includes(role) ? <MoneyTile navigation={navigation} /> : null}
+        {role === 'patient' ? <SettingTile icon="repeat-outline" title="Plans" subtitle="Subscriptions" onPress={() => navigation.navigate('Subscriptions')} /> : null}
+        <PrivacyTile navigation={navigation} />
         <SettingTile icon="help-buoy-outline" title="Help & support" subtitle="FAQs & tickets" onPress={() => navigation.navigate('Support')} />
         <SettingTile icon="lock-closed-outline" title="Change password" onPress={() => navigation.navigate('ChangePassword')} />
         <SettingTile icon="document-text-outline" title="T&C" subtitle="Terms & policies" onPress={() => navigation.navigate('AppPage', { key: 'terms' })} />

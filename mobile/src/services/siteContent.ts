@@ -192,7 +192,7 @@ export function whatsappUrl(number: string) {
 }
 
 export const STATUS_COLOURS: Record<'green' | 'orange' | 'red', { fg: string; bg: string }> = {
-  green: { fg: '#1F7A4C', bg: '#E7F3EC' },
+  green: { fg: '#12805C', bg: '#E5F6EF' },
   orange: { fg: '#B4520F', bg: '#FCEEE2' },
   red: { fg: '#C8102E', bg: '#FBEAEA' },
 };

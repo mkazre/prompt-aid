@@ -30,6 +30,8 @@ interface MatchPayload {
   alerted_doctors?: number;
   broadcast?: boolean;
   outcome_message: string | null;
+  /** On the "tell me when a doctor is free" list for this specialty. */
+  waitlisted?: boolean;
   doctor: { name: string; specialization: string } | null;
   clinic: { name: string; address: string | null; directions_url?: string } | null;
   video_url: string | null;
@@ -408,6 +410,23 @@ export default function InstantConsultScreen({ navigation, route }: any) {
                     loading={sending}
                     style={{ marginTop: 12 }}
                   />
+                  {match.waitlisted ? (
+                    <Text style={[styles.muted, { marginTop: 12, color: pa.go }]}>✓ We will notify you as soon as a {match.specialty} is free.</Text>
+                  ) : (
+                    <PaButton
+                      title="Notify me when a doctor is free"
+                      variant="ghost"
+                      onPress={async () => {
+                        try {
+                          const { data } = await api.post(`/doctor-match/${match.id}/waitlist`, {});
+                          setMatch(data.data ?? { ...match, waitlisted: true });
+                        } catch (e) {
+                          Alert.alert('Could not add you to the list', apiErrorMessage(e));
+                        }
+                      }}
+                      style={{ marginTop: 8 }}
+                    />
+                  )}
                   <PaButton
                     title={`Call dispatch · ${dispatchPhone}`}
                     variant="ghost"

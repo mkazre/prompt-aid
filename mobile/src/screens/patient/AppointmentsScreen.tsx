@@ -13,7 +13,7 @@ const ACTIVE = ['pending', 'confirmed', 'checked_in', 'matching'];
 
 const STATUS: Record<string, { label: string; fg: string; bg: string }> = {
   pending: { label: 'Pending', fg: '#B4520F', bg: '#FCEEE2' },
-  confirmed: { label: 'Confirmed', fg: '#1F7A4C', bg: '#E7F3EC' },
+  confirmed: { label: 'Confirmed', fg: '#12805C', bg: '#E5F6EF' },
   checked_in: { label: 'Checked in', fg: '#1F5FBF', bg: '#E6EEFA' },
   matching: { label: 'Finding a doctor', fg: '#6A4C93', bg: '#F0EAF7' },
   completed: { label: 'Completed', fg: '#3A3A3E', bg: '#EFEBE2' },

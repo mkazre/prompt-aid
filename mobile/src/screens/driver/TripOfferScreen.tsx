@@ -117,7 +117,7 @@ export default function TripOfferScreen({ route, navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#101012' },
+  container: { flex: 1, backgroundColor: '#0B1B3F' },
   muted: { color: '#C9C4BA', fontFamily: paFonts.regular, padding: 24, textAlign: 'center' },
   title: { fontFamily: paFonts.black, fontSize: 36, color: '#fff' },
   subtitle: { fontFamily: paFonts.regular, fontSize: 14, color: '#C9C4BA', marginBottom: 14 },

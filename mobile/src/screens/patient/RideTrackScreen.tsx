@@ -58,8 +58,8 @@ const STATUS_COLOURS: Record<string, string> = {
   accepted: '#1F5FBF',
   driver_enroute: '#1F5FBF',
   arrived: '#6A4C93',
-  in_progress: '#1F7A4C',
-  completed: '#1F7A4C',
+  in_progress: '#12805C',
+  completed: '#12805C',
   cancelled: '#C8102E',
 };
 

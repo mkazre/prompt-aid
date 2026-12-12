@@ -318,7 +318,7 @@ function buildHtml(start: [number, number], cfg: TileConfig | null) {
       window.paUpdate = function (s) {
         pickupM = setMarker(pickupM, s.pickup, function (p) { return L.marker(p, { icon: pickupIcon }); });
         dropoffM = setMarker(dropoffM, s.dropoff, function (p) { return L.marker(p, { icon: dropoffIcon }); });
-        routeL = setLine(routeL, s.route, { color: '#101012', weight: 5, opacity: 0.85 });
+        routeL = setLine(routeL, s.route, { color: '#0B1B3F', weight: 5, opacity: 0.85 });
         tripL = setLine(tripL, s.trip, { color: '#D0211C', weight: 4, opacity: 0.55, dashArray: '6 8' });
         if (s.trip && tripL) tripL.bringToBack();
 

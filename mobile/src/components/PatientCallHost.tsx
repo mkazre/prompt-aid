@@ -194,7 +194,7 @@ export default function PatientCallHost({ enabled, navigate }: { enabled: boolea
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: '#101012', justifyContent: 'space-between', paddingHorizontal: 24 },
+  wrap: { flex: 1, backgroundColor: '#0B1B3F', justifyContent: 'space-between', paddingHorizontal: 24 },
   eyebrow: { color: '#C9C6BE', fontFamily: paFonts.bold, fontSize: 12, letterSpacing: 1.6, textTransform: 'uppercase', marginBottom: 28 },
   halo: {
     width: 132,

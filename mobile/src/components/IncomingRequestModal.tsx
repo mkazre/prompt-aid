@@ -396,7 +396,7 @@ export function SwipeToAccept({ onComplete, disabled }: { onComplete: () => void
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#101012' },
+  screen: { flex: 1, backgroundColor: '#0B1B3F' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   iconWrap: { width: 52, height: 52, borderRadius: 14, backgroundColor: pa.signal, alignItems: 'center', justifyContent: 'center' },
   kicker: { color: pa.beacon, fontFamily: paFonts.black, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase' },

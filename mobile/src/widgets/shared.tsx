@@ -56,7 +56,7 @@ export function PromoBanner({ config, navigation }: WidgetProps) {
   if (style === 'gradient') {
     return (
       <Pressable onPress={onPress} disabled={!onPress}>
-        <LinearGradient colors={[accent, shade(accent), '#101012']} locations={[0, 0.7, 1.4]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={b.banner}>
+        <LinearGradient colors={[accent, shade(accent), '#0B1B3F']} locations={[0, 0.7, 1.4]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={b.banner}>
           {content}
         </LinearGradient>
       </Pressable>

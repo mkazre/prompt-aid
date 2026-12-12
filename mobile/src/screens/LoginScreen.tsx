@@ -1,22 +1,27 @@
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { PaBrandStrip } from '../components/pa';
 import { StatusBar } from 'expo-status-bar';
 import { apiErrorMessage, useAuth } from '../context/AuthContext';
 import { Input, PrimaryButton } from '../components/UI';
 import AuthBackground, { lookTheme, useLoginLook } from '../components/auth/AuthBackground';
-import { colors, font, radius, spacing } from '../theme';
+import { colors, font, pa, radius, spacing } from '../theme';
 
 /**
  * Sign in. Background photo / overlay / heading come from the admin
  * (Staff → Site content → Sign up & sign in) — no app update needed.
+ * "Prompt Aid team" switches the heading for sales reps, field officers and
+ * staff; the app opens the right area from the account itself either way.
  */
-export default function LoginScreen({ navigation }: any) {
+export default function LoginScreen({ navigation, route }: any) {
   const { login } = useAuth();
   const look = useLoginLook();
   const t = lookTheme(look, 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [team, setTeam] = useState<boolean>(!!route?.params?.team);
 
   async function handleLogin() {
     setLoading(true);
@@ -38,11 +43,20 @@ export default function LoginScreen({ navigation }: any) {
       {t.active ? <StatusBar style={look?.text_theme === 'dark' ? 'dark' : 'light'} /> : null}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-          <Text style={[styles.title, { color: t.text }]}>{look?.title || 'Welcome back'}</Text>
-          <Text style={[styles.subtitle, { color: t.muted }]}>{look?.subtitle || 'Sign in to manage your appointments and rides.'}</Text>
+          <PaBrandStrip style={{ borderRadius: 2, width: 64, marginBottom: spacing.lg }} />
+          {team ? (
+            <View style={styles.teamTag}>
+              <Feather name="briefcase" size={13} color={pa.beacon} />
+              <Text style={styles.teamTagText}>Prompt Aid team</Text>
+            </View>
+          ) : null}
+          <Text style={[styles.title, { color: t.text }]}>{team ? 'Team sign in' : look?.title || 'Welcome back'}</Text>
+          <Text style={[styles.subtitle, { color: t.muted }]}>
+            {team ? 'Sales reps, field officers, agents and staff: sign in with your work email and password.' : look?.subtitle || 'Sign in to manage your appointments and rides.'}
+          </Text>
 
           <View style={t.active && t.card ? styles.card : null}>
-            <Input label="Email" labelColor={labelColor} autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} placeholder="you@example.com" />
+            <Input label={team ? 'Work email' : 'Email'} labelColor={labelColor} autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} placeholder={team ? 'you@promptaid.co.za' : 'you@example.com'} autoComplete="email" />
             <Input label="Password" labelColor={labelColor} secureTextEntry value={password} onChangeText={setPassword} placeholder="••••••••" />
             <PrimaryButton title="Sign in" onPress={handleLogin} loading={loading} disabled={!email || !password} />
           </View>
@@ -56,6 +70,10 @@ export default function LoginScreen({ navigation }: any) {
           <Text style={[styles.providers, { color: t.muted }]} onPress={() => navigation.navigate('Register', { providers: true })}>
             Doctor, practice, pharmacy, lab or driver? <Text style={{ color: t.link, fontFamily: font.semibold }}>Join Prompt Aid</Text>
           </Text>
+          <Pressable onPress={() => setTeam((x) => !x)} style={({ pressed }) => [styles.teamLink, pressed && { opacity: 0.7 }]} hitSlop={8}>
+            <Feather name={team ? 'user' : 'briefcase'} size={14} color={t.link} />
+            <Text style={[styles.teamLinkText, { color: t.link }]}>{team ? 'Patient or provider sign in' : 'Sales team sign in'}</Text>
+          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </AuthBackground>
@@ -64,11 +82,15 @@ export default function LoginScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, justifyContent: 'center', padding: spacing.lg },
-  title: { fontFamily: font.bold, fontSize: 26, color: colors.secondary },
+  title: { fontFamily: font.bold, fontSize: 28, letterSpacing: -0.5, color: colors.secondary },
   subtitle: { fontFamily: font.regular, fontSize: 14, color: colors.gray600, marginTop: spacing.xs, marginBottom: spacing.lg },
-  card: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, padding: spacing.lg, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: radius.xl, padding: spacing.lg, shadowColor: '#0B1B3F', shadowOpacity: 0.14, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 6 },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.lg },
   footerText: { fontFamily: font.regular, color: colors.gray600 },
   link: { fontFamily: font.semibold, color: colors.primary },
   providers: { fontFamily: font.regular, fontSize: 13, textAlign: 'center', marginTop: spacing.md },
+  teamLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: spacing.lg, alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(11,27,63,0.12)' },
+  teamLinkText: { fontFamily: font.semibold, fontSize: 13 },
+  teamTag: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: pa.navy, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, marginBottom: spacing.sm },
+  teamTagText: { fontFamily: font.bold, fontSize: 12, color: '#fff' },
 });

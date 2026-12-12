@@ -4,13 +4,9 @@ import { api, apiErrorMessage, clearToken, getToken, saveToken } from '../api/cl
 import { Role, User } from '../api/types';
 
 /**
- * Account fields are the only ones RegisterScreen's driver path fills in;
- * the patient wizard (RegisterMedicalScreen -> RegisterSchemeScreen ->
- * RegisterDocumentScreen) accumulates the rest via navigation params and
- * only calls `register` once, on its final screen — mirrors the web
- * wizard's session-then-finalize shape without needing session storage
- * here, since React Navigation params already hold the state between
- * screens.
+ * Sign-up: the patient and driver step forms (AccountSignupScreen) keep every
+ * field in local state and call `register` once, on the last step — the same
+ * collect-then-finalise shape as the website wizard.
  */
 export interface RegisterPayload {
   name: string;

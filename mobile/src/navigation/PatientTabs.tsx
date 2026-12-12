@@ -38,6 +38,8 @@ import VitalsScreen from '../screens/patient/health/VitalsScreen';
 import MedicalIdScreen from '../screens/patient/health/MedicalIdScreen';
 import RescheduleScreen from '../screens/patient/health/RescheduleScreen';
 import SavedPlacesScreen from '../screens/patient/SavedPlacesScreen';
+import AgentScreen from '../screens/portal/AgentScreen';
+import BusinessScreen from '../screens/portal/BusinessScreen';
 import { pa, paFonts } from '../theme';
 import { tabBarScreenOptions, tabIcon } from './tabBarTheme';
 import { featureOn, useSiteContent } from '../services/siteContent';
@@ -124,6 +126,8 @@ function RecordStackNavigator() {
       <RecordStack.Screen name="ProfileHome" component={ProfileScreen} options={{ title: 'Profile' }} />
       <RecordStack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Change password' }} />
       <RecordStack.Screen name="AppPage" component={AppPageScreen} options={{ title: '' }} />
+      <RecordStack.Screen name="AgentPortal" component={AgentScreen} options={{ title: 'Sales agent' }} />
+      <RecordStack.Screen name="BusinessPortal" component={BusinessScreen} options={{ title: 'Business account' }} />
     </RecordStack.Navigator>
   );
 }
