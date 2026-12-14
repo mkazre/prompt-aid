@@ -101,7 +101,7 @@ export default function ConsultRoomScreen() {
             {appointment.reason ? ` · ${appointment.reason}` : ''}
           </Text>
           <View style={[styles.statePill, state === 'open' ? styles.stateOpen : state === 'closed' ? styles.stateClosed : null]}>
-            <View style={[styles.blip, state === 'open' ? { backgroundColor: '#34C27A' } : state === 'closed' ? { backgroundColor: '#8A857C' } : null]} />
+            <View style={[styles.blip, state === 'open' ? { backgroundColor: '#34C27A' } : state === 'closed' ? { backgroundColor: '#8A94A6' } : null]} />
             <Text style={styles.stateText}>{opensLabel ?? 'Video consult'}</Text>
           </View>
         </View>
@@ -127,7 +127,7 @@ export default function ConsultRoomScreen() {
 function InfoRow({ icon, label, value, last }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string; last?: boolean }) {
   return (
     <View style={[styles.infoRow, last && { borderBottomWidth: 0 }]}>
-      <Ionicons name={icon} size={18} color="#8A857C" />
+      <Ionicons name={icon} size={18} color="#8A94A6" />
       <View style={{ flex: 1 }}>
         <Text style={styles.infoLabel}>{label}</Text>
         <Text style={styles.infoValue}>{value}</Text>
@@ -142,18 +142,18 @@ const styles = StyleSheet.create({
   backBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)' },
   topTitle: { fontFamily: paFonts.bold, fontSize: 16, color: '#fff' },
   hero: { alignItems: 'center', paddingTop: 18, paddingBottom: 22 },
-  avatar: { width: 84, height: 84, borderRadius: 42, backgroundColor: '#2A2A2E', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  avatar: { width: 84, height: 84, borderRadius: 42, backgroundColor: '#1B2D5C', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   avatarText: { fontFamily: paFonts.bold, fontSize: 28, color: '#fff' },
   name: { ...type.h1, color: '#fff', textAlign: 'center', marginBottom: 4 },
-  meta: { fontFamily: paFonts.regular, fontSize: 13, color: '#8A857C', textAlign: 'center', marginBottom: 14 },
+  meta: { fontFamily: paFonts.regular, fontSize: 13, color: '#8A94A6', textAlign: 'center', marginBottom: 14 },
   statePill: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: 'rgba(242,194,0,0.12)' },
   stateOpen: { backgroundColor: 'rgba(52,194,122,0.14)' },
   stateClosed: { backgroundColor: 'rgba(255,255,255,0.08)' },
   blip: { width: 7, height: 7, borderRadius: 4, backgroundColor: pa.beacon },
   stateText: { ...type.label, color: '#fff' },
   card: { backgroundColor: '#18181B', borderRadius: 16, paddingHorizontal: 16 },
-  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#2A2A2E' },
-  infoLabel: { fontFamily: paFonts.regular, fontSize: 12, color: '#8A857C' },
-  infoValue: { fontFamily: paFonts.bold, fontSize: 14, color: '#E5E5EA', marginTop: 1 },
-  footnote: { fontFamily: paFonts.regular, fontSize: 12, color: '#8A857C', textAlign: 'center', marginTop: 14 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#1B2D5C' },
+  infoLabel: { fontFamily: paFonts.regular, fontSize: 12, color: '#8A94A6' },
+  infoValue: { fontFamily: paFonts.bold, fontSize: 14, color: '#E3E8F0', marginTop: 1 },
+  footnote: { fontFamily: paFonts.regular, fontSize: 12, color: '#8A94A6', textAlign: 'center', marginTop: 14 },
 });

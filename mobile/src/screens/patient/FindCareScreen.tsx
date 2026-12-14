@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../../api/client';
 import { Doctor, Partner } from '../../api/types';
-import { Ionicons } from '@expo/vector-icons';
-import { PaAvatar, PaBadge, PaEmptyState } from '../../components/pa';
-import { pa, paFonts, paRadius } from '../../theme';
+import { Feather } from '@expo/vector-icons';
+import { PaAvatar, PaBanner, PaChips, PaEmptyState, PaIconTile, PaRow, PaSearchBar, PaSection, PaSlot, PaTitle } from '../../components/pa';
+import { pa, paFonts, paShadow } from '../../theme';
 import WidgetHost from '../../widgets/WidgetHost';
 import { TriagePromptModal } from '../../components/pa/triage-extras';
 import { PaLiveStatus, navigateForEmergencyAction, openEmergencyLevel } from '../../components/pa/care-extras';
@@ -110,50 +110,49 @@ export default function FindCareScreen({ navigation, route }: any) {
     filters.search ? { label: `"${filters.search}"`, clear: () => { setSearch(''); apply({ search: '' }); } } : null,
   ].filter(Boolean) as { label: string; clear: () => void }[];
 
+  const groupOptions: { value: Group; label: string }[] = [
+    { value: 'all', label: 'All' },
+    ...TABS.filter((t) => featureOn(content, 'labs') || (t !== 'radiology' && t !== 'laboratories')).map((t) => ({ value: t as Group, label: content.care.tabs[t].label })),
+    ...(featureOn(content, 'video') ? [{ value: 'video' as Group, label: 'Virtual consult' }] : []),
+  ];
+
   return (
     <View style={styles.container}>
       <TriagePromptModal visible={scaleOpen} onDismiss={() => setScaleOpen(false)} onAction={(a) => navigateForEmergencyAction(navigation, a)} onLevel={(l) => openEmergencyLevel(navigation, l)} />
-      <View style={[styles.head, { paddingTop: insets.top + 14 }]}>
-        <Text style={styles.title}>Find care</Text>
-      </View>
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 14, paddingBottom: 40 }}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { load(filters, group); setRefreshKey((k) => k + 1); }} />}
       >
+        <PaTitle title="Find care" />
+
         {/* Opens search-as-you-type; picking a result comes back here with filters. */}
-        <Pressable onPress={() => navigation.navigate('Search', { initial: search || undefined })} style={styles.searchBar} accessibilityRole="search" accessibilityLabel="Search">
-          <Ionicons name="search" size={18} color={pa.muted} />
-          <Text style={[styles.searchText, search ? { color: pa.ink } : null]} numberOfLines={1}>{search || 'Search by doctor name or speciality…'}</Text>
-        </Pressable>
+        <PaSearchBar
+          onPress={() => navigation.navigate('Search', { initial: search || undefined })}
+          placeholder={search || 'Search doctors, clinics, services'}
+          style={{ marginBottom: 14 }}
+        />
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
-          {TABS.filter((t) => featureOn(content, 'labs') || (t !== 'radiology' && t !== 'laboratories')).map((t) => (
-            <Pressable key={t} onPress={() => setGroup(group === t ? 'all' : t)} style={[styles.tab, group === t && styles.tabOn]}>
-              <Text style={[styles.tabText, group === t && { color: '#fff' }]}>{content.care.tabs[t].label}</Text>
-            </Pressable>
-          ))}
-          {featureOn(content, 'video') ? (
-            <Pressable onPress={() => setGroup(group === 'video' ? 'all' : 'video')} style={[styles.tab, group === 'video' && styles.tabOn]}>
-              <Text style={[styles.tabText, group === 'video' && { color: '#fff' }]}>Virtual consult</Text>
-            </Pressable>
-          ) : null}
-        </ScrollView>
+        <PaChips options={groupOptions} value={group} onChange={(g) => setGroup(g)} style={{ marginBottom: 16, marginHorizontal: -20 }} />
 
-        <View style={styles.seeNow}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.seeNowTitle}>{content.care.see_now_title}</Text>
-            <Text style={styles.seeNowText}>{content.care.see_now_text}</Text>
-          </View>
-          <Pressable onPress={() => setScaleOpen(true)} style={styles.seeNowBtn}>
-            <Text style={styles.seeNowBtnText}>{content.care.see_now_button}</Text>
-          </Pressable>
-        </View>
+        <PaBanner
+          tone="navy"
+          icon="video"
+          title={content.care.see_now_title}
+          subtitle={content.care.see_now_text}
+          onPress={() => setScaleOpen(true)}
+          style={{ marginBottom: 16 }}
+          right={
+            <View style={styles.seeNowBtn}>
+              <Text style={styles.seeNowBtnText}>Start</Text>
+            </View>
+          }
+        />
 
         {/* Practitioner status colours (moved here from the home page). */}
         {content.home.status_note ? (
           <View style={styles.statusNote}>
-            <View style={{ flexDirection: 'row', gap: 5, marginBottom: 6 }}>
+            <View style={{ flexDirection: 'row', gap: 5 }}>
               {(['green', 'orange', 'red'] as const).map((c) => <View key={c} style={[styles.statusDot, { backgroundColor: STATUS_COLOURS[c].fg }]} />)}
             </View>
             <Text style={styles.statusNoteText}>{content.home.status_note}</Text>
@@ -161,20 +160,18 @@ export default function FindCareScreen({ navigation, route }: any) {
         ) : null}
 
         {group === 'all' && visibleTop.length ? (
-          <View style={{ marginBottom: 18 }}>
-            <Text style={styles.topHeading}>{content.home.top_services_heading}</Text>
+          <View style={{ marginBottom: 8 }}>
+            <PaSection title={content.home.top_services_heading} style={{ marginTop: 4 }} />
             {visibleTop.map((sv) => (
-              <Pressable
+              <PaRow
                 key={sv.kind}
-                style={styles.topRow}
+                card
+                icon={sv.group === 'pharmacy' ? 'shopping-bag' : ['radiology', 'laboratories'].includes(sv.group) ? 'activity' : 'award'}
+                tone={sv.group === 'pharmacy' ? 'green' : ['radiology', 'laboratories'].includes(sv.group) ? 'blue' : 'amber'}
+                title={sv.name}
+                subtitle={`${sv.kind}${sv.rating_count ? ` · ★ ${sv.rating_avg.toFixed(1)} (${sv.rating_count})` : ''}`}
                 onPress={() => (sv.group === 'pharmacy' ? navigation.getParent()?.navigate('Pharmacy') : setGroup(sv.group as Group))}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.topTitle}>{sv.name}</Text>
-                  <Text style={styles.topSub}>{sv.kind}{sv.rating_count ? ` · ★ ${sv.rating_avg.toFixed(1)} (${sv.rating_count})` : ''}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={16} color={pa.muted} />
-              </Pressable>
+              />
             ))}
           </View>
         ) : null}
@@ -194,39 +191,55 @@ export default function FindCareScreen({ navigation, route }: any) {
             <View style={styles.chips}>
               {chips.map((c) => (
                 <Pressable key={c.label} onPress={c.clear} style={styles.chip}>
-                  <Text style={styles.chipText}>{c.label}  ✕</Text>
+                  <Text style={styles.chipText}>{c.label}</Text>
+                  <Feather name="x" size={13} color="#fff" />
                 </Pressable>
               ))}
             </View>
           ) : null}
-          {group !== 'all' ? (
-            <Text style={styles.groupHeading}>{group === 'video' ? content.care.virtual_heading : content.care.tabs[group].heading}</Text>
-          ) : null}
-          <Text style={styles.count}><Text style={styles.countStrong}>{isDoctors ? doctors.length : partners.length}</Text> providers{loading ? ' · loading…' : ''}</Text>
+          <View style={styles.listHead}>
+            <Text style={styles.groupHeading}>{group === 'all' ? 'All providers' : group === 'video' ? content.care.virtual_heading : content.care.tabs[group].heading}</Text>
+            <Text style={styles.count}>{isDoctors ? doctors.length : partners.length}{loading ? ' · loading…' : ''}</Text>
+          </View>
 
           {isDoctors ? (
             doctors.length === 0 && !loading ? (
               <PaEmptyState message="No providers found." />
             ) : (
-              doctors.map((d) => (
-                <Pressable key={d.id} onPress={() => navigation.navigate('DoctorDetail', { doctorId: d.id })} style={styles.card}>
-                  <View style={styles.cardTop}>
-                    <PaAvatar name={d.name} size={44} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.name} numberOfLines={1}>{d.name}</Text>
-                      <Text style={styles.spec}>{d.specialization}</Text>
+              doctors.map((d) => {
+                const clinic = d.clinics?.[0]?.name;
+                const open = () => navigation.navigate('DoctorDetail', { doctorId: d.id });
+                return (
+                  <Pressable key={d.id} onPress={open} style={({ pressed }) => [styles.card, pressed && { opacity: 0.92 }]}>
+                    <View style={styles.cardTop}>
+                      {d.avatar_url ? <Image source={{ uri: d.avatar_url }} style={styles.photo} /> : <PaAvatar name={d.name} size={52} />}
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.name} numberOfLines={1}>{d.name}</Text>
+                        <Text style={styles.spec} numberOfLines={1}>{[d.specialization, clinic].filter(Boolean).join(' · ')}</Text>
+                        <View style={styles.rating}>
+                          <Feather name="star" size={13} color="#E0A100" />
+                          <Text style={styles.ratingVal}>{d.rating_count ? d.rating_avg.toFixed(1) : 'New'}</Text>
+                          {d.rating_count ? <Text style={styles.ratingCount}>· {d.rating_count} reviews</Text> : null}
+                        </View>
+                      </View>
                     </View>
-                  </View>
-                  <View style={styles.cardFooter}>
-                    {d.live_status ? (
-                      <PaLiveStatus status={d.live_status} label={d.live_status_label} />
-                    ) : (
-                      <PaBadge tone={d.is_accepting_appointments ? 'go' : 'wait'} label={d.is_accepting_appointments ? 'Accepting bookings' : 'Not accepting'} />
-                    )}
-                    <Text style={styles.fee}>R {Math.round(d.consultation_fee)}</Text>
-                  </View>
-                </Pressable>
-              ))
+                    <View style={styles.cardFooter}>
+                      <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+                        {d.live_status ? (
+                          <PaLiveStatus status={d.live_status} label={d.live_status_label} />
+                        ) : (
+                          <PaSlot label={d.is_accepting_appointments ? 'Taking bookings' : 'Not accepting'} active={d.is_accepting_appointments} />
+                        )}
+                        {d.offers_video ? <PaSlot label="Video" /> : null}
+                        <PaSlot label={`R ${Math.round(d.consultation_fee)}`} />
+                      </View>
+                      <Pressable onPress={open} style={styles.bookBtn} hitSlop={6}>
+                        <Text style={styles.bookText}>Book</Text>
+                      </Pressable>
+                    </View>
+                  </Pressable>
+                );
+              })
             )
           ) : partners.length === 0 && !loading ? (
             <PaEmptyState message="Nothing listed here yet." />
@@ -234,19 +247,30 @@ export default function FindCareScreen({ navigation, route }: any) {
             partners.map((pt) => (
               <View key={pt.id} style={styles.card}>
                 <View style={styles.cardTop}>
-                  <PaAvatar name={pt.company_name} size={44} round={false} />
+                  <PaIconTile icon={group === 'radiology' ? 'aperture' : group === 'laboratories' ? 'droplet' : 'heart'} tone={group === 'radiology' ? 'violet' : group === 'laboratories' ? 'blue' : 'green'} size={52} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.name} numberOfLines={1}>{pt.company_name}</Text>
-                    <Text style={styles.spec}>{pt.service_type ?? pt.category}</Text>
+                    <Text style={styles.spec} numberOfLines={1}>{pt.service_type ?? pt.category}</Text>
+                    {pt.rating_count ? (
+                      <View style={styles.rating}>
+                        <Feather name="star" size={13} color="#E0A100" />
+                        <Text style={styles.ratingVal}>{pt.rating_avg.toFixed(1)}</Text>
+                        <Text style={styles.ratingCount}>· {pt.rating_count} reviews</Text>
+                      </View>
+                    ) : null}
                   </View>
                 </View>
                 <View style={styles.cardFooter}>
-                  <PaBadge tone={pt.accepts_walk_ins ? 'go' : 'ink'} label={pt.accepts_walk_ins ? 'Walk-in' : 'By appointment'} />
-                  {pt.rating_count ? <Text style={styles.spec}>★ {pt.rating_avg.toFixed(1)} ({pt.rating_count})</Text> : null}
+                  <View style={{ flex: 1, flexDirection: 'row' }}>
+                    <PaSlot label={pt.accepts_walk_ins ? 'Walk-in' : 'By appointment'} active={pt.accepts_walk_ins} />
+                  </View>
+                  {featureOn(content, 'shuttle') ? (
+                    <Pressable onPress={() => navigation.getParent()?.navigate('Rides', { screen: 'ShuttleRequest', params: { to: pt.company_name } })} style={styles.ghostBtn} hitSlop={6}>
+                      <Feather name="truck" size={13} color={pa.ink} />
+                      <Text style={styles.ghostText}>Add shuttle</Text>
+                    </Pressable>
+                  ) : null}
                 </View>
-                <Pressable onPress={() => navigation.getParent()?.navigate('Rides', { screen: 'ShuttleRequest', params: { to: pt.company_name } })} style={{ marginTop: 10 }}>
-                  <Text style={styles.shuttleText}>Add a shuttle →</Text>
-                </Pressable>
               </View>
             ))
           )}
@@ -258,37 +282,28 @@ export default function FindCareScreen({ navigation, route }: any) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: pa.paper },
-  head: { paddingBottom: 14, paddingHorizontal: 16, backgroundColor: pa.surface, borderBottomWidth: 1, borderBottomColor: pa.line },
-  title: { fontFamily: paFonts.black, fontSize: 20, color: pa.ink, textAlign: 'center' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: pa.surface, borderRadius: 12, borderWidth: 1, borderColor: pa.line, paddingHorizontal: 14, height: 46, marginBottom: 14 },
-  searchText: { flex: 1, fontFamily: paFonts.regular, fontSize: 14, color: pa.muted2 },
-  count: { fontSize: 12, color: pa.muted, marginTop: 4, marginBottom: 10 },
-  countStrong: { color: pa.ink, fontFamily: paFonts.bold },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 },
-  chip: { backgroundColor: pa.ink, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  listHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 6, marginBottom: 10 },
+  groupHeading: { flex: 1, fontFamily: paFonts.black, fontSize: 16, color: pa.ink },
+  count: { fontFamily: paFonts.bold, fontSize: 12, color: pa.muted },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: pa.ink, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
   chipText: { fontFamily: paFonts.bold, fontSize: 12, color: '#fff' },
-  card: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, borderRadius: paRadius.sm, padding: 14, marginBottom: 10 },
-  cardTop: { flexDirection: 'row', gap: 12, alignItems: 'center', marginBottom: 10 },
-  name: { fontFamily: paFonts.bold, fontSize: 15, color: pa.ink },
-  spec: { fontFamily: paFonts.regular, fontSize: 12, color: pa.muted, marginTop: 2 },
-  cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: pa.lineSoft, paddingTop: 10 },
-  fee: { fontFamily: paFonts.black, fontSize: 17, color: pa.ink },
-  tabs: { gap: 6, paddingBottom: 12 },
-  tab: { borderWidth: 1, borderColor: pa.line, backgroundColor: pa.surface, borderRadius: paRadius.sm, paddingHorizontal: 12, paddingVertical: 9 },
-  tabOn: { backgroundColor: pa.ink, borderColor: pa.ink },
-  tabText: { fontFamily: paFonts.bold, fontSize: 13, lineHeight: 18, color: pa.ink, includeFontPadding: false },
-  groupHeading: { fontFamily: paFonts.black, fontSize: 18, color: pa.ink, marginBottom: 4 },
-  seeNow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: pa.ink, padding: 14, marginBottom: 14, borderRadius: 12 },
-  seeNowTitle: { fontFamily: paFonts.black, fontSize: 14, color: '#fff' },
-  seeNowText: { fontFamily: paFonts.regular, fontSize: 12, color: '#B8B3A8', marginTop: 2 },
-  seeNowBtn: { backgroundColor: pa.beacon, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 8 },
-  seeNowBtnText: { fontFamily: paFonts.black, fontSize: 13, color: pa.ink },
-  shuttleText: { fontFamily: paFonts.bold, fontSize: 13, color: pa.signal },
-  statusNote: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, padding: 12, marginBottom: 14 },
-  statusDot: { width: 10, height: 10, borderRadius: 5 },
-  statusNoteText: { fontFamily: paFonts.regular, fontSize: 12, lineHeight: 17, color: pa.inkSoft },
-  topHeading: { fontFamily: paFonts.black, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', color: pa.muted, marginBottom: 8 },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, padding: 12, marginBottom: 6 },
-  topTitle: { fontFamily: paFonts.bold, fontSize: 14, color: pa.ink },
-  topSub: { fontFamily: paFonts.regular, fontSize: 12, color: pa.muted, marginTop: 2 },
+  card: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, borderRadius: 18, padding: 16, marginBottom: 12, ...paShadow, shadowOpacity: 0.05 },
+  cardTop: { flexDirection: 'row', gap: 14, alignItems: 'center' },
+  photo: { width: 52, height: 52, borderRadius: 26, backgroundColor: pa.lineSoft },
+  name: { fontFamily: paFonts.black, fontSize: 16, color: pa.ink },
+  spec: { fontFamily: paFonts.regular, fontSize: 13, color: pa.muted, marginTop: 2 },
+  rating: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  ratingVal: { fontFamily: paFonts.bold, fontSize: 13, color: pa.ink },
+  ratingCount: { fontFamily: paFonts.regular, fontSize: 12, color: pa.muted2 },
+  cardFooter: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
+  bookBtn: { backgroundColor: pa.signal, borderRadius: 999, paddingHorizontal: 20, paddingVertical: 9, shadowColor: '#D0211C', shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  bookText: { fontFamily: paFonts.black, fontSize: 13, color: '#fff' },
+  ghostBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: pa.line, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
+  ghostText: { fontFamily: paFonts.bold, fontSize: 12, color: pa.ink },
+  seeNowBtn: { backgroundColor: pa.signal, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999 },
+  seeNowBtnText: { fontFamily: paFonts.black, fontSize: 12, color: '#fff' },
+  statusNote: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, borderRadius: 14, padding: 12, marginBottom: 6 },
+  statusDot: { width: 9, height: 9, borderRadius: 5 },
+  statusNoteText: { flex: 1, fontFamily: paFonts.regular, fontSize: 12, lineHeight: 17, color: pa.inkSoft },
 });

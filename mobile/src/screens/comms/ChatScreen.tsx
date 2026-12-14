@@ -235,7 +235,7 @@ export default function ChatScreen() {
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <Pressable onPress={() => navigation.goBack()} hitSlop={10} style={styles.iconBtn} accessibilityLabel="Back">
-          <Ionicons name="chevron-back" size={24} color="#1C1C1E" />
+          <Ionicons name="chevron-back" size={24} color="#0B1B3F" />
         </Pressable>
         <View style={styles.headAvatar}>
           <Text style={styles.headAvatarText}>{initials(name.replace(/^Dr\.\s*/, ''))}</Text>
@@ -251,10 +251,10 @@ export default function ChatScreen() {
         {appt?.is_video ? (
           <>
             <Pressable onPress={() => startCall(false)} hitSlop={8} style={styles.iconBtn} accessibilityLabel="Start video call">
-              <Ionicons name="videocam-outline" size={22} color="#1C1C1E" />
+              <Ionicons name="videocam-outline" size={22} color="#0B1B3F" />
             </Pressable>
             <Pressable onPress={() => startCall(true)} hitSlop={8} style={styles.iconBtn} accessibilityLabel="Start audio call">
-              <Ionicons name="call-outline" size={20} color="#1C1C1E" />
+              <Ionicons name="call-outline" size={20} color="#0B1B3F" />
             </Pressable>
           </>
         ) : null}
@@ -281,12 +281,12 @@ export default function ChatScreen() {
 
         {file ? (
           <View style={styles.filePill}>
-            <Ionicons name={file.mimeType.startsWith('image/') ? 'image-outline' : 'document-text-outline'} size={16} color="#1C1C1E" />
+            <Ionicons name={file.mimeType.startsWith('image/') ? 'image-outline' : 'document-text-outline'} size={16} color="#0B1B3F" />
             <Text style={styles.fileName} numberOfLines={1}>
               {file.name}
             </Text>
             <Pressable onPress={() => setFile(null)} hitSlop={8} accessibilityLabel="Remove attachment">
-              <Ionicons name="close-circle" size={18} color="#8A8A8E" />
+              <Ionicons name="close-circle" size={18} color="#8A94A6" />
             </Pressable>
           </View>
         ) : null}
@@ -296,13 +296,13 @@ export default function ChatScreen() {
         ) : (
           <View style={[styles.inputBar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
             <Pressable onPress={openAttachMenu} hitSlop={8} style={styles.clip} accessibilityLabel="Attach file" disabled={!conversation}>
-              <Ionicons name="attach-outline" size={24} color="#1C1C1E" />
+              <Ionicons name="attach-outline" size={24} color="#0B1B3F" />
             </Pressable>
             <TextInput
               value={text}
               onChangeText={setText}
               placeholder="Type message…"
-              placeholderTextColor="#9A9AA0"
+              placeholderTextColor="#98A2B3"
               style={styles.input}
               multiline
               maxLength={5000}
@@ -365,7 +365,7 @@ function Bubble({ m, counterpart, onRetry }: { m: ChatMessage; counterpart: stri
               </Pressable>
             ) : (
               <Pressable onPress={() => !m.pending && Linking.openURL(att.url)} style={styles.doc}>
-                <Ionicons name="document-text-outline" size={20} color={mine ? '#fff' : '#1C1C1E'} />
+                <Ionicons name="document-text-outline" size={20} color={mine ? '#fff' : '#0B1B3F'} />
                 <Text style={[styles.docName, mine && { color: '#fff' }]} numberOfLines={1}>
                   {att.name}
                 </Text>
@@ -378,9 +378,9 @@ function Bubble({ m, counterpart, onRetry }: { m: ChatMessage; counterpart: stri
           <Text style={styles.metaText}>{m.failed ? 'Not sent · tap to retry' : clockTime(m.created_at)}</Text>
           {mine && !m.failed ? (
             m.pending ? (
-              <Ionicons name="time-outline" size={13} color="#9A9AA0" />
+              <Ionicons name="time-outline" size={13} color="#98A2B3" />
             ) : (
-              <Ionicons name={m.read_at ? 'checkmark-done' : 'checkmark'} size={15} color={m.read_at ? pa.info : '#9A9AA0'} />
+              <Ionicons name={m.read_at ? 'checkmark-done' : 'checkmark'} size={15} color={m.read_at ? pa.info : '#98A2B3'} />
             )
           ) : null}
         </View>
@@ -390,7 +390,7 @@ function Bubble({ m, counterpart, onRetry }: { m: ChatMessage; counterpart: stri
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F6F8' },
+  container: { flex: 1, backgroundColor: '#F5F7FB' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -399,13 +399,13 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     backgroundColor: '#fff',
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E6E6E9',
+    borderBottomColor: '#E3E8F0',
   },
   iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   headAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: pa.ink, alignItems: 'center', justifyContent: 'center' },
   headAvatarText: { color: '#fff', fontFamily: paFonts.black, fontSize: 14 },
-  headName: { fontFamily: paFonts.bold, fontSize: 16, color: '#1C1C1E' },
-  headSub: { fontFamily: paFonts.regular, fontSize: 12, color: '#8A8A8E' },
+  headName: { fontFamily: paFonts.bold, fontSize: 16, color: '#0B1B3F' },
+  headSub: { fontFamily: paFonts.regular, fontSize: 12, color: '#8A94A6' },
   consultWrap: { alignItems: 'center', marginBottom: 16 },
   consultCard: {
     backgroundColor: '#fff',
@@ -420,23 +420,23 @@ const styles = StyleSheet.create({
     elevation: 1,
     maxWidth: '90%',
   },
-  consultTitle: { fontFamily: paFonts.bold, fontSize: 14, color: '#1C1C1E' },
-  consultSub: { fontFamily: paFonts.regular, fontSize: 12, color: '#8A8A8E', marginTop: 2 },
-  consultReason: { fontFamily: paFonts.regular, fontSize: 12, color: '#6B6B70', marginTop: 6, textAlign: 'center' },
+  consultTitle: { fontFamily: paFonts.bold, fontSize: 14, color: '#0B1B3F' },
+  consultSub: { fontFamily: paFonts.regular, fontSize: 12, color: '#8A94A6', marginTop: 2 },
+  consultReason: { fontFamily: paFonts.regular, fontSize: 12, color: '#667085', marginTop: 6, textAlign: 'center' },
   msgRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginBottom: 12 },
   msgRowMine: { justifyContent: 'flex-end' },
   msgAvatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#DADADF', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  msgAvatarText: { color: '#1C1C1E', fontFamily: paFonts.black, fontSize: 11 },
+  msgAvatarText: { color: '#0B1B3F', fontFamily: paFonts.black, fontSize: 11 },
   bubble: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10, overflow: 'hidden' },
   bubbleMine: { backgroundColor: pa.ink, borderBottomRightRadius: 6 },
   bubbleTheirs: { backgroundColor: '#fff', borderBottomLeftRadius: 6 },
   bubbleFailed: { opacity: 0.6 },
-  msgText: { fontFamily: paFonts.regular, fontSize: 15, lineHeight: 21, color: '#1C1C1E' },
+  msgText: { fontFamily: paFonts.regular, fontSize: 15, lineHeight: 21, color: '#0B1B3F' },
   image: { width: 200, height: 200, borderRadius: 14, marginBottom: 4, backgroundColor: '#DADADF' },
   doc: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4, maxWidth: 220 },
-  docName: { fontFamily: paFonts.bold, fontSize: 13, color: '#1C1C1E', textDecorationLine: 'underline', flexShrink: 1 },
+  docName: { fontFamily: paFonts.bold, fontSize: 13, color: '#0B1B3F', textDecorationLine: 'underline', flexShrink: 1 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
-  metaText: { fontFamily: paFonts.regular, fontSize: 11, color: '#9A9AA0' },
+  metaText: { fontFamily: paFonts.regular, fontSize: 11, color: '#98A2B3' },
   filePill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     maxWidth: '90%',
   },
-  fileName: { fontFamily: paFonts.regular, fontSize: 12, color: '#1C1C1E', flexShrink: 1 },
+  fileName: { fontFamily: paFonts.regular, fontSize: 12, color: '#0B1B3F', flexShrink: 1 },
   inputBar: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -459,25 +459,25 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     backgroundColor: '#fff',
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#E6E6E9',
+    borderTopColor: '#E3E8F0',
   },
   clip: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
   input: {
     flex: 1,
     minHeight: 44,
     maxHeight: 120,
-    backgroundColor: '#F2F2F5',
+    backgroundColor: '#F1F3F7',
     borderRadius: 22,
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 12,
     fontFamily: paFonts.regular,
     fontSize: 15,
-    color: '#1C1C1E',
+    color: '#0B1B3F',
   },
   send: { height: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: pa.ink, alignItems: 'center', justifyContent: 'center' },
   sendText: { color: '#fff', fontFamily: paFonts.bold, fontSize: 14 },
-  readonly: { textAlign: 'center', padding: 16, fontFamily: paFonts.regular, color: '#8A8A8E' },
+  readonly: { textAlign: 'center', padding: 16, fontFamily: paFonts.regular, color: '#8A94A6' },
   errorBox: { alignItems: 'center', padding: 32, gap: 10 },
-  errorText: { fontFamily: paFonts.regular, fontSize: 14, color: '#6B6B70', textAlign: 'center' },
+  errorText: { fontFamily: paFonts.regular, fontSize: 14, color: '#667085', textAlign: 'center' },
 });

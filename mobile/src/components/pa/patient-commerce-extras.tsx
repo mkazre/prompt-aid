@@ -53,10 +53,10 @@ const chipStyles = StyleSheet.create({
     backgroundColor: pa.surface,
     borderWidth: 1,
     borderColor: pa.line,
-    borderRadius: paRadius.sm,
+    borderRadius: 999,
     paddingHorizontal: 16,
-    paddingVertical: 9,
-    minHeight: 40,
+    paddingVertical: 8,
+    minHeight: 38,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -93,7 +93,7 @@ export function PaQtyStepper({
 
 const stepperStyles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  btn: { width: 30, height: 30, borderWidth: 1, borderColor: pa.line, alignItems: 'center', justifyContent: 'center', borderRadius: paRadius.sm },
+  btn: { width: 30, height: 30, borderWidth: 1, borderColor: pa.line, alignItems: 'center', justifyContent: 'center', borderRadius: 15 },
   btnText: { fontFamily: paFonts.black, fontSize: 16, color: pa.ink },
   value: { fontFamily: paFonts.black, fontSize: 15, color: pa.ink, minWidth: 20, textAlign: 'center' },
 });
@@ -205,5 +205,5 @@ const spreadStyles = StyleSheet.create({
 
 /** Section label matching `.pa-label` spacing used between record.html blocks. */
 export function PaSection({ children }: { children: React.ReactNode }) {
-  return <Text style={[type.label, { marginTop: 18, marginBottom: 8 }]}>{children}</Text>;
+  return <Text style={{ fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 16, letterSpacing: -0.2, color: pa.ink, marginTop: 20, marginBottom: 10 }}>{children}</Text>;
 }

@@ -16,7 +16,7 @@ export default function RiderCard({ rider, dark = false, compact = false }: { ri
   if (!rider) return null;
   const v = rider.verified ?? { phone: false, id: false, medical_aid: false };
   const fg = dark ? '#fff' : pa.ink;
-  const sub = dark ? '#C9C4BA' : pa.muted;
+  const sub = dark ? '#C4CAD4' : pa.muted;
   const call = (n: string | null | undefined) => {
     if (n) Linking.openURL(`tel:${n.replace(/[^0-9+]/g, '')}`);
   };
@@ -55,7 +55,7 @@ export default function RiderCard({ rider, dark = false, compact = false }: { ri
         </View>
       ) : null}
       {rider.pickup_notes ? (
-        <View style={[styles.need, { backgroundColor: dark ? '#26262A' : pa.surface2, borderColor: dark ? '#3A3A3E' : pa.lineSoft }]}>
+        <View style={[styles.need, { backgroundColor: dark ? '#26262A' : pa.surface2, borderColor: dark ? '#2A3D6B' : pa.lineSoft }]}>
           <Text style={[styles.needText, { color: fg }]}>📝 {rider.pickup_notes}</Text>
         </View>
       ) : null}
@@ -90,7 +90,7 @@ function Badge({ ok, label }: { ok: boolean; label: string }) {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: pa.surface2, borderWidth: 1, borderColor: pa.lineSoft, borderRadius: 12, padding: 12, marginBottom: 12 },
-  cardDark: { backgroundColor: '#1C1C20', borderColor: '#2E2E33' },
+  cardDark: { backgroundColor: '#0B1B3F', borderColor: '#2E2E33' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: pa.ink, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   photo: { width: 46, height: 46 },
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
   badgeOk: { backgroundColor: pa.goWash },
-  badgeNo: { backgroundColor: '#EFEBE2' },
+  badgeNo: { backgroundColor: '#EEF1F6' },
   badgeText: { fontFamily: paFonts.bold, fontSize: 11 },
   need: { marginTop: 10, backgroundColor: pa.beaconWash, borderWidth: 1, borderColor: pa.beaconLine, borderRadius: 10, padding: 8 },
   needText: { fontFamily: paFonts.bold, fontSize: 13, color: pa.ink },

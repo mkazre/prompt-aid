@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, BackHandler, Linking, PermissionsAndroid, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -361,16 +362,19 @@ export default function VideoCallScreen() {
 
         {/* In-app voice call: big avatar + timer over the (still running, hidden) call page */}
         {!error && voice && uri ? (
-          <View style={[StyleSheet.absoluteFill, styles.voice, { paddingTop: insets.top + 56 }]}>
+          <LinearGradient colors={['#0A1F4D', '#12307A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.voice, { paddingTop: insets.top + 56 }]}>
             <View style={[styles.avatar, connected && remote > 0 ? styles.avatarLive : null]}>
               <Text style={styles.avatarText}>{initials(title)}</Text>
             </View>
             <Text style={styles.voiceName} numberOfLines={2}>
               {title}
             </Text>
-            <Text style={styles.voiceSub}>{status}</Text>
+            <View style={styles.voicePill}>
+              <View style={[styles.dot, connected && remote > 0 ? styles.dotLive : null]} />
+              <Text style={styles.voiceSub}>{status}</Text>
+            </View>
             <Text style={styles.voiceNote}>Voice call in the app · uses data, not airtime</Text>
-          </View>
+          </LinearGradient>
         ) : null}
 
         {/* Name + timer: top-left, below the status bar, never over the controls */}
@@ -439,38 +443,39 @@ function CtrlButton({ icon, off, disabled, onPress, label, size }: { icon: keyof
         pressed && { opacity: 0.7 },
       ]}
     >
-      <Ionicons name={icon} size={Math.round(size * 0.43)} color={off ? '#1C1C1E' : '#fff'} />
+      <Ionicons name={icon} size={Math.round(size * 0.43)} color={off ? '#0B1B3F' : '#fff'} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0B0B0D' },
-  stage: { flex: 1, backgroundColor: '#000', overflow: 'hidden' },
+  container: { flex: 1, backgroundColor: '#0A1F4D' },
+  stage: { flex: 1, backgroundColor: '#0A1F4D', overflow: 'hidden' },
   web: { flex: 1, backgroundColor: '#000' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: '#0B0B0D' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: '#0A1F4D' },
   connecting: { color: '#C9C9CE', fontFamily: paFonts.regular, fontSize: 14, marginTop: 14 },
   errorText: { color: '#fff', fontFamily: paFonts.regular, fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 16 },
   errorRow: { flexDirection: 'row', gap: 12, marginTop: 20 },
   errorBtn: { paddingHorizontal: 22, height: 46, borderRadius: 23, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   errorBtnGhost: { backgroundColor: 'rgba(255,255,255,0.14)' },
-  errorBtnText: { fontFamily: paFonts.bold, fontSize: 15, color: '#1C1C1E' },
+  errorBtnText: { fontFamily: paFonts.bold, fontSize: 15, color: '#0B1B3F' },
   top: { position: 'absolute', flexDirection: 'row', alignItems: 'flex-start' },
-  namePill: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, maxWidth: '70%' },
+  namePill: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(10,31,77,0.78)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, maxWidth: '75%' },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#F5B300' },
-  dotLive: { backgroundColor: '#34C27A' },
+  dotLive: { backgroundColor: '#34D399' },
   name: { color: '#fff', fontFamily: paFonts.bold, fontSize: 15 },
-  timer: { color: '#E5E5EA', fontFamily: paFonts.regular, fontSize: 12, marginTop: 1, fontVariant: ['tabular-nums'] },
-  controls: { backgroundColor: '#141417', paddingTop: 12 },
+  timer: { color: '#E3E8F0', fontFamily: paFonts.regular, fontSize: 12, marginTop: 1, fontVariant: ['tabular-nums'] },
+  controls: { backgroundColor: '#0A1F4D', paddingTop: 14 },
   controlsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', width: '100%', maxWidth: 440, alignSelf: 'center' },
-  ctrl: { backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
+  ctrl: { backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
   ctrlOff: { backgroundColor: '#fff' },
-  hang: { borderRadius: 28, backgroundColor: '#E5322D', alignItems: 'center', justifyContent: 'center' },
-  voice: { backgroundColor: '#0B0B0D', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingBottom: 24 },
-  avatar: { width: 128, height: 128, borderRadius: 64, backgroundColor: '#2A2A2E', alignItems: 'center', justifyContent: 'center', borderWidth: 10, borderColor: 'rgba(52,194,122,0.16)' },
+  hang: { borderRadius: 32, backgroundColor: '#D0211C', alignItems: 'center', justifyContent: 'center', shadowColor: '#D0211C', shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
+  voice: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingBottom: 24 },
+  avatar: { width: 150, height: 150, borderRadius: 75, backgroundColor: '#D0211C', alignItems: 'center', justifyContent: 'center', borderWidth: 14, borderColor: 'rgba(255,255,255,0.08)' },
   avatarLive: { borderColor: 'rgba(52,194,122,0.4)' },
-  avatarText: { color: '#fff', fontFamily: paFonts.black, fontSize: 42 },
+  avatarText: { color: '#fff', fontFamily: paFonts.black, fontSize: 46 },
   voiceName: { color: '#fff', fontFamily: paFonts.black, fontSize: 24, marginTop: 20, textAlign: 'center' },
-  voiceSub: { color: '#E5E5EA', fontFamily: paFonts.bold, fontSize: 16, marginTop: 6, fontVariant: ['tabular-nums'] },
-  voiceNote: { color: '#A1A1AA', fontFamily: paFonts.regular, fontSize: 13, marginTop: 10, textAlign: 'center' },
+  voiceSub: { color: '#fff', fontFamily: paFonts.bold, fontSize: 14, fontVariant: ['tabular-nums'] },
+  voicePill: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, marginTop: 14 },
+  voiceNote: { color: 'rgba(255,255,255,0.6)', fontFamily: paFonts.regular, fontSize: 13, marginTop: 10, textAlign: 'center' },
 });

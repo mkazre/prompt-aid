@@ -762,7 +762,7 @@ const styles = StyleSheet.create({
   body: { fontFamily: paFonts.regular, fontSize: 15, lineHeight: 21, color: pa.ink },
   small: { fontFamily: paFonts.regular, fontSize: 13, lineHeight: 18, color: pa.muted },
   row: { flexDirection: 'row', gap: 8, marginTop: 10 },
-  btn: { minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  btn: { minHeight: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   btnInk: { backgroundColor: pa.ink },
   btnGo: { backgroundColor: pa.go },
   btnWa: { backgroundColor: '#1FA855' },

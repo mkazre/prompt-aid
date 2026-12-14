@@ -16,7 +16,7 @@ const STATUS: Record<string, { label: string; fg: string; bg: string }> = {
   confirmed: { label: 'Confirmed', fg: '#12805C', bg: '#E5F6EF' },
   checked_in: { label: 'Checked in', fg: '#1F5FBF', bg: '#E6EEFA' },
   matching: { label: 'Finding a doctor', fg: '#6A4C93', bg: '#F0EAF7' },
-  completed: { label: 'Completed', fg: '#3A3A3E', bg: '#EFEBE2' },
+  completed: { label: 'Completed', fg: '#2A3D6B', bg: '#EEF1F6' },
   cancelled: { label: 'Cancelled', fg: '#C8102E', bg: '#FBEAEA' },
   no_show: { label: 'Missed', fg: '#C8102E', bg: '#FBEAEA' },
 };
@@ -226,7 +226,7 @@ function Chip({ icon, label, onPress, danger, live }: { icon: keyof typeof Feath
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: pa.paper },
   tabs: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  tab: { flex: 1, borderWidth: 1, borderColor: pa.line, borderRadius: 10, paddingVertical: 10, alignItems: 'center', backgroundColor: pa.surface },
+  tab: { flex: 1, borderWidth: 1, borderColor: pa.line, borderRadius: 999, paddingVertical: 10, alignItems: 'center', backgroundColor: pa.surface },
   tabOn: { backgroundColor: pa.ink, borderColor: pa.ink },
   tabText: { fontFamily: paFonts.bold, fontSize: 14, color: pa.ink },
   card: { flexDirection: 'row', backgroundColor: pa.surface, borderRadius: 14, borderWidth: 1, borderColor: pa.line, marginBottom: 12, overflow: 'hidden' },

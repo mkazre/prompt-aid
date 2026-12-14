@@ -249,7 +249,7 @@ export function PaChoiceChip({ label, on, onPress }: { label: string; on: boolea
 }
 
 const chipStyles = StyleSheet.create({
-  chip: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, paddingHorizontal: 14, paddingVertical: 10, borderRadius: paRadius.sm },
+  chip: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999 },
   chipOn: { backgroundColor: pa.ink, borderColor: pa.ink },
   text: { fontFamily: paFonts.bold, fontSize: 13, color: pa.ink },
   textOn: { color: '#fff' },

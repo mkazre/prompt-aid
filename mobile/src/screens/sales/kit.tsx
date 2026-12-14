@@ -22,7 +22,7 @@ import * as Location from 'expo-location';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, apiErrorMessage } from '../../api/client';
-import { PaBrandStrip } from '../../components/pa';
+import { PaWash } from '../../components/pa';
 import { pa, paFonts, paRadius, paShadow } from '../../theme';
 
 /* ------------------------------------------------------------------ */
@@ -230,13 +230,11 @@ export function Page({
   );
   return (
     <View style={{ flex: 1, backgroundColor: pa.paper }}>
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 }}>
-        <PaBrandStrip height={3} />
-      </View>
+      <PaWash height={220} />
       {head}
       {scroll ? (
         <ScrollView
-          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}
           keyboardShouldPersistTaps="handled"
           refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={pa.signal} colors={[pa.signal]} /> : undefined}
         >
@@ -546,12 +544,12 @@ export function Bar({ pct, color = pa.signal }: { pct: number; color?: string })
 }
 
 export const k = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: 18, paddingBottom: 8, backgroundColor: pa.paper },
-  title: { fontFamily: paFonts.black, fontSize: 26, letterSpacing: -0.5, color: pa.ink },
+  head: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: 20, paddingBottom: 10 },
+  title: { fontFamily: paFonts.black, fontSize: 27, letterSpacing: -0.6, color: pa.ink },
   subtitle: { fontFamily: paFonts.medium, fontSize: 13, color: pa.muted, marginTop: 2 },
-  card: { backgroundColor: pa.surface, borderRadius: paRadius.md, borderWidth: 1, borderColor: pa.lineSoft, padding: 16, marginBottom: 10, ...paShadow },
+  card: { backgroundColor: pa.surface, borderRadius: 18, borderWidth: 1, borderColor: pa.line, padding: 16, marginBottom: 12, ...paShadow, shadowOpacity: 0.05 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  section: { fontFamily: paFonts.bold, fontSize: 12, letterSpacing: 0.9, textTransform: 'uppercase', color: pa.muted },
+  section: { fontFamily: paFonts.black, fontSize: 16, letterSpacing: -0.2, color: pa.ink },
   muted: { fontFamily: paFonts.regular, fontSize: 13, color: pa.muted, lineHeight: 19 },
   small: { fontFamily: paFonts.regular, fontSize: 12, color: pa.muted },
   strong: { fontFamily: paFonts.bold, fontSize: 15, color: pa.ink },

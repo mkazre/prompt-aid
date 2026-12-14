@@ -6,7 +6,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { api, apiErrorMessage } from '../../api/client';
 import { Appointment, DoctorStats } from '../../api/types';
-import { PaAvatar, PaBadge, PaCard, PaEmptyState, PaRow, PaSectionLabel } from '../../components/pa';
+import { PaAvatar, PaBadge, PaCard, PaEmptyState, PaRow, PaSectionLabel, PaWash } from '../../components/pa';
 import { PaChipButton, PaStatCell, PaStatGrid } from '../../components/pa/doctor-extras';
 import { pa, paFonts, type } from '../../theme';
 import { useAuth } from '../../context/AuthContext';
@@ -87,17 +87,18 @@ export default function DoctorDashboardScreen() {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={{ padding: 16, paddingTop: insets.top + 16, paddingBottom: 48 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 14, paddingBottom: 48 }}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { load(); setRefreshKey((k) => k + 1); }} tintColor={pa.signal} />}
     >
+      <PaWash />
       <View style={styles.header}>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.greeting}>{greeting},</Text>
           <Text style={styles.name}>Dr. {user?.name?.replace(/^Dr\.?\s*/i, '')}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <CommsHeaderIcons showMessages />
-          <PaAvatar name={user?.name} size={48} />
+          <PaAvatar name={user?.name} size={46} color={pa.navy} />
         </View>
       </View>
 
@@ -178,10 +179,10 @@ export default function DoctorDashboardScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: pa.paper },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
-  greeting: { fontFamily: paFonts.regular, fontSize: 14, color: pa.muted },
-  name: { ...type.h2, color: pa.ink, marginTop: 2 },
-  lateBtn: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: pa.beaconWash, borderWidth: 1, borderColor: pa.beaconLine, borderRadius: 2, padding: 14, marginBottom: 16 },
-  waNudge: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFF7E8', borderWidth: 1, borderColor: '#F5C77E', borderRadius: 10, padding: 14, marginBottom: 16 },
+  greeting: { fontFamily: paFonts.medium, fontSize: 13, color: pa.muted },
+  name: { fontFamily: paFonts.black, fontSize: 25, letterSpacing: -0.5, color: pa.ink, marginTop: 1 },
+  lateBtn: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: pa.beaconWash, borderWidth: 1, borderColor: pa.beaconLine, borderRadius: 16, padding: 14, marginBottom: 16 },
+  waNudge: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFF7E8', borderWidth: 1, borderColor: '#F5C77E', borderRadius: 16, padding: 14, marginBottom: 16 },
   waNudgeTitle: { fontFamily: paFonts.bold, fontSize: 14, color: '#7A4B00' },
   waNudgeText: { fontFamily: paFonts.regular, fontSize: 12, color: '#7A4B00', lineHeight: 17 },
   lateTitle: { fontFamily: paFonts.black, fontSize: 14, color: pa.ink },

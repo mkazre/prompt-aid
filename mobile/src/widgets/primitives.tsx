@@ -11,13 +11,13 @@ import { FeatherName, tint } from './helpers';
  */
 
 export const W = {
-  radius: 18,
+  radius: 16,
   radiusSm: 12,
   gap: 12,
   ink: pa.ink,
-  sub: '#6B6B70',
-  soft: '#F4F2EE',
-  blue: '#1F4E7A',
+  sub: '#667085',
+  soft: '#F1F3F7',
+  blue: '#2563EB',
   red: pa.signal,
   green: pa.go,
   orange: '#E4701E',
@@ -62,7 +62,7 @@ export function WHeader({ title, subtitle, action, onAction, style }: { title: s
 export function IconCircle({ name, color = W.ink, bg, size = 44, iconSize, imageUrl }: { name: FeatherName; color?: string; bg?: string; size?: number; iconSize?: number; imageUrl?: string | null }) {
   const inner = iconSize ?? Math.round(size * 0.45);
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg ?? tint(color), alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+    <View style={{ width: size, height: size, borderRadius: Math.round(size * 0.3), backgroundColor: bg ?? tint(color), alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       {imageUrl ? (
         // Admin-uploaded icon image (Site → App Widgets) instead of a library icon.
         <Image source={{ uri: imageUrl }} style={{ width: Math.round(size * 0.62), height: Math.round(size * 0.62) }} resizeMode="contain" />
@@ -127,7 +127,7 @@ export function Stars({ rating, size = 13 }: { rating: number; size?: number }) 
   return (
     <View style={{ flexDirection: 'row', gap: 2 }}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Feather key={i} name="star" size={size} color={i <= full ? '#E0A800' : '#D9D4C8'} />
+        <Feather key={i} name="star" size={size} color={i <= full ? '#E0A800' : '#D0D5DD'} />
       ))}
     </View>
   );
@@ -172,14 +172,14 @@ function formatNum(v: number) {
 }
 
 export const s = StyleSheet.create({
-  card: { backgroundColor: pa.surface, borderRadius: W.radius, padding: 16, ...wShadow },
+  card: { backgroundColor: pa.surface, borderRadius: W.radius, borderWidth: 1, borderColor: pa.line, padding: 16, ...wShadow },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
-  title: { fontFamily: paFonts.black, fontSize: 17, color: W.ink, letterSpacing: -0.2 },
+  title: { fontFamily: paFonts.black, fontSize: 16, color: W.ink, letterSpacing: -0.2 },
   subtitle: { fontFamily: paFonts.regular, fontSize: 12, color: W.sub, marginTop: 2 },
   action: { fontFamily: paFonts.bold, fontSize: 13, color: pa.signal },
   empty: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 },
   emptyText: { fontFamily: paFonts.regular, fontSize: 13, color: W.sub, flex: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F1EEE7' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#EEF1F6' },
   rowTitle: { fontFamily: paFonts.bold, fontSize: 14, color: W.ink },
   rowSub: { fontFamily: paFonts.regular, fontSize: 12, color: W.sub, marginTop: 2 },
   pill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, alignSelf: 'center', maxWidth: 140 },

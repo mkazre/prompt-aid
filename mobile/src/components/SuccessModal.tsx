@@ -46,7 +46,7 @@ export default function SuccessModal({
         <View style={styles.card}>
           {onClose ? (
             <Pressable onPress={onClose} hitSlop={12} style={styles.close} accessibilityLabel="Close">
-              <Ionicons name="close" size={22} color="#6B6B70" />
+              <Ionicons name="close" size={22} color="#667085" />
             </Pressable>
           ) : null}
 
@@ -113,13 +113,13 @@ const styles = StyleSheet.create({
   halo: { width: 104, height: 104, borderRadius: 52, backgroundColor: pa.goWash, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
   circle: { width: 68, height: 68, borderRadius: 34, backgroundColor: pa.go, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: paFonts.black, fontSize: 22, color: pa.ink, textAlign: 'center', marginBottom: 8 },
-  message: { fontFamily: paFonts.regular, fontSize: 14, lineHeight: 21, color: '#6B6B70', textAlign: 'center', marginBottom: 16 },
-  details: { alignSelf: 'stretch', backgroundColor: '#F6F6F8', borderRadius: 16, paddingVertical: 6, paddingHorizontal: 14, marginBottom: 18 },
+  message: { fontFamily: paFonts.regular, fontSize: 14, lineHeight: 21, color: '#667085', textAlign: 'center', marginBottom: 16 },
+  details: { alignSelf: 'stretch', backgroundColor: '#F5F7FB', borderRadius: 16, paddingVertical: 6, paddingHorizontal: 14, marginBottom: 18 },
   detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, gap: 12 },
-  detailLabel: { fontFamily: paFonts.regular, fontSize: 13, color: '#6B6B70' },
+  detailLabel: { fontFamily: paFonts.regular, fontSize: 13, color: '#667085' },
   detailValue: { fontFamily: paFonts.bold, fontSize: 13, color: pa.ink, flexShrink: 1, textAlign: 'right' },
   primary: { alignSelf: 'stretch', height: 52, borderRadius: 26, backgroundColor: pa.ink, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   primaryText: { fontFamily: paFonts.bold, fontSize: 15, color: '#fff' },
   secondary: { alignSelf: 'stretch', height: 44, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
-  secondaryText: { fontFamily: paFonts.bold, fontSize: 14, color: '#6B6B70' },
+  secondaryText: { fontFamily: paFonts.bold, fontSize: 14, color: '#667085' },
 });

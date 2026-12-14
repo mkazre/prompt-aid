@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: pa.paper, padding: 20 },
   title: { ...type.h2, color: pa.ink, marginBottom: 4 },
   subtitle: { fontFamily: paFonts.regular, fontSize: 13, color: pa.muted, marginBottom: 16 },
-  sectionTitle: { ...type.label, marginTop: 8, marginBottom: 8 },
+  sectionTitle: { fontFamily: paFonts.black, fontSize: 16, color: pa.ink, marginTop: 8, marginBottom: 10 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   patientName: { fontFamily: paFonts.bold, fontSize: 14, color: pa.ink },
   meta: { fontFamily: paFonts.regular, fontSize: 12, color: pa.muted, marginTop: 4 },

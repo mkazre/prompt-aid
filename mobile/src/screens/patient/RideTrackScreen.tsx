@@ -7,7 +7,7 @@ import { api, apiErrorMessage } from '../../api/client';
 import { PaAvatar, PaButton } from '../../components/pa';
 import RideMap from '../../components/RideMap';
 import TripRecorder from '../../components/safety/TripRecorder';
-import { pa, paFonts } from '../../theme';
+import { pa, paFonts, paShadow } from '../../theme';
 
 type Point = [number, number];
 
@@ -233,33 +233,44 @@ export default function RideTrackScreen({ route: navRoute, navigation }: any) {
         driver={d?.lat != null && d?.lng != null ? { lat: d.lat, lng: d.lng, heading: d.heading ?? null } : null}
         route={activeRoute}
         tripRoute={tripRoute}
-        height={300}
+        height={340}
       />
-
-      <View style={[styles.statusBanner, { backgroundColor: colour }]}>
-        <Text style={styles.statusText}>{ride.status_label}</Text>
-        {ride.eta ? (
-          <Text style={styles.statusSub}>
-            {ride.eta.minutes} min to {ride.eta.target === 'pickup' ? 'your pickup' : 'drop-off'} · {ride.eta.distance_km.toFixed(1)} km
-          </Text>
-        ) : ride.status === 'requested' && ride.is_active ? (
-          <Text style={styles.statusSub}>
-            {ride.dispatch?.drivers_notified
-              ? `Request sent to ${ride.dispatch.drivers_notified} driver${ride.dispatch.drivers_notified === 1 ? '' : 's'}${ride.dispatch.radius_km ? ` within ${ride.dispatch.radius_km} km` : ''}…`
-              : ride.dispatch?.state === 'no_drivers'
-                ? 'No driver accepted yet — try again or cancel at no charge.'
-                : ride.dispatch?.state === 'queue' && ride.dispatch?.scheduled_for
-                  ? 'Scheduled — we will match a driver before your pickup time.'
-                  : 'Finding the nearest available driver…'}
-          </Text>
-        ) : ride.is_expired ? (
-          <Text style={styles.statusSub}>This request has closed. You were not charged.</Text>
-        ) : null}
-        {d && d.lat == null && ride.is_active ? <Text style={styles.statusSub}>Waiting for the driver's location…</Text> : null}
-        {waiting ? <WaitingClock waiting={waiting} now={now + clockSkew.current} /> : null}
+      {/* Status pill floating on the map ("Driver on the way"). */}
+      <View style={styles.mapPill} pointerEvents="none">
+        <View style={[styles.mapDot, { backgroundColor: ride.is_active ? pa.go : pa.muted2 }]} />
+        <Text style={styles.mapPillText} numberOfLines={1}>{ride.status_label}</Text>
       </View>
 
       <View style={styles.sheet}>
+        <View style={styles.grabber} />
+        <View style={styles.etaRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.eta}>{ride.eta ? `${ride.eta.minutes} min` : ride.status_label}</Text>
+            {ride.eta ? (
+              <Text style={styles.etaSub}>
+                {ride.eta.target === 'pickup' ? 'To your pickup' : `Arriving at ${shortPlace(ride.dropoff.address)}`} · {ride.eta.distance_km.toFixed(1)} km
+              </Text>
+            ) : ride.status === 'requested' && ride.is_active ? (
+              <Text style={styles.etaSub}>
+                {ride.dispatch?.drivers_notified
+                  ? `Request sent to ${ride.dispatch.drivers_notified} driver${ride.dispatch.drivers_notified === 1 ? '' : 's'}${ride.dispatch.radius_km ? ` within ${ride.dispatch.radius_km} km` : ''}…`
+                  : ride.dispatch?.state === 'no_drivers'
+                    ? 'No driver accepted yet — try again or cancel at no charge.'
+                    : ride.dispatch?.state === 'queue' && ride.dispatch?.scheduled_for
+                      ? 'Scheduled — we will match a driver before your pickup time.'
+                      : 'Finding the nearest available driver…'}
+              </Text>
+            ) : ride.is_expired ? (
+              <Text style={styles.etaSub}>This request has closed. You were not charged.</Text>
+            ) : null}
+            {d && d.lat == null && ride.is_active ? <Text style={styles.etaSub}>Waiting for the driver's location…</Text> : null}
+          </View>
+          <View style={[styles.livePill, { backgroundColor: ride.is_active ? pa.signalWash : pa.lineSoft }]}>
+            <Text style={[styles.livePillText, { color: ride.is_active ? pa.signal : colour }]}>{ride.is_active ? 'Live' : ride.status_label}</Text>
+          </View>
+        </View>
+        {waiting ? <WaitingClock waiting={waiting} now={now + clockSkew.current} /> : null}
+
         {ride.trip_pin ? (
           <View style={styles.pinBox}>
             <Text style={styles.pinLabel}>Your trip PIN — tell the driver</Text>
@@ -267,37 +278,69 @@ export default function RideTrackScreen({ route: navRoute, navigation }: any) {
           </View>
         ) : null}
 
-        <View style={styles.driverRow}>
-          {d?.photo_url ? <Image source={{ uri: d.photo_url }} style={styles.photo} /> : <PaAvatar name={d?.name ?? '?'} size={56} />}
+        <View style={styles.driverCard}>
+          {d?.photo_url ? <Image source={{ uri: d.photo_url }} style={styles.photo} /> : <PaAvatar name={d?.name ?? '?'} size={50} color={pa.navy2} />}
           <View style={{ flex: 1 }}>
-            <Text style={styles.driverName}>{d?.name ?? 'Matching you with a driver…'}</Text>
-            {d?.vehicle ? <Text style={styles.driverMeta}>{d.vehicle}</Text> : null}
-            {d?.rating ? <Text style={styles.driverMeta}>★ {Number(d.rating).toFixed(1)}</Text> : null}
+            <Text style={styles.driverName} numberOfLines={1}>{d?.name ?? 'Matching you with a driver…'}</Text>
+            {d?.vehicle || d?.plate ? <Text style={styles.driverMeta} numberOfLines={1}>{[d?.vehicle, d?.plate].filter(Boolean).join(' · ')}</Text> : null}
           </View>
-          {/* The plate is what you look for on the street, so make it big. */}
-          {d?.plate ? (
-            <View style={styles.plate} accessibilityLabel={`Number plate ${d.plate}`}>
-              <Text style={styles.plateText}>{d.plate}</Text>
+          {d?.rating ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Feather name="star" size={14} color="#E0A100" />
+              <Text style={styles.rating}>{Number(d.rating).toFixed(1)}</Text>
             </View>
           ) : null}
         </View>
+        {/* The plate is what you look for on the street, so make it big. */}
+        {d?.plate ? (
+          <View style={styles.plate} accessibilityLabel={`Number plate ${d.plate}`}>
+            <Text style={styles.plateText}>{d.plate}</Text>
+          </View>
+        ) : null}
 
         <View style={styles.actions}>
-          {d?.phone ? <Pressable style={styles.action} onPress={() => Linking.openURL(`tel:${d.phone}`)}><Text style={styles.actionText}>📞 Call</Text></Pressable> : null}
-          {ride.share_url ? <Pressable style={styles.action} onPress={() => Share.share({ message: `Follow my Prompt Aid trip: ${ride.share_url}` })}><Text style={styles.actionText}>🔗 Share trip</Text></Pressable> : null}
-          {ride.is_active ? <Pressable style={[styles.action, styles.sos]} onPress={sos}><Text style={[styles.actionText, { color: '#fff' }]}>SOS</Text></Pressable> : null}
+          <View style={styles.typePill}>
+            <Text style={styles.typePillText}>{headline(ride.vehicle_type)}</Text>
+          </View>
+          {d?.phone ? (
+            <Pressable style={styles.action} onPress={() => Linking.openURL(`tel:${d.phone}`)}>
+              <Feather name="phone" size={14} color={pa.ink} />
+              <Text style={styles.actionText}>Call</Text>
+            </Pressable>
+          ) : null}
+          {ride.is_active ? (
+            <Pressable style={[styles.action, styles.sos]} onPress={sos}>
+              <Feather name="alert-octagon" size={14} color="#fff" />
+              <Text style={[styles.actionText, { color: '#fff' }]}>SOS</Text>
+            </Pressable>
+          ) : null}
+        </View>
+
+        <View style={styles.fareRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.fareLabel}>{ride.fare?.final != null ? 'Fare' : 'Fixed fare'}</Text>
+            <Text style={styles.fare}>{fare != null ? `R ${fare.toFixed(2)}` : '—'}</Text>
+          </View>
+          {ride.share_url ? (
+            <Pressable style={styles.shareBtn} onPress={() => Share.share({ message: `Follow my Prompt Aid trip: ${ride.share_url}` })}>
+              <Text style={styles.shareText}>Share trip</Text>
+            </Pressable>
+          ) : null}
         </View>
 
         {/* Trip audio recording (safety) — record button, other-party notice, link to both sides' recordings. */}
         <TripRecorder rideId={rideId} role="patient" onOpenRecordings={() => navigation.navigate('RideRecordings', { rideId })} />
 
         <View style={styles.tripBox}>
-          <Text style={styles.tripLine}>From: {ride.pickup.address ?? '—'}</Text>
-          <Text style={styles.tripLine}>To: {ride.dropoff.address ?? '—'}</Text>
-          <View style={styles.tripFoot}>
-            <Text style={styles.tripRef}>{ride.ride_ref} · {ride.vehicle_type}</Text>
-            {fare != null ? <Text style={styles.fare}>R {fare.toFixed(2)}</Text> : null}
+          <View style={styles.tripLineRow}>
+            <View style={[styles.tripDot, { backgroundColor: pa.beacon }]} />
+            <Text style={styles.tripLine} numberOfLines={2}>{ride.pickup.address ?? '—'}</Text>
           </View>
+          <View style={styles.tripLineRow}>
+            <View style={[styles.tripDot, { backgroundColor: pa.signal, borderRadius: 2 }]} />
+            <Text style={styles.tripLine} numberOfLines={2}>{ride.dropoff.address ?? '—'}</Text>
+          </View>
+          <Text style={styles.tripRef}>{ride.ride_ref}</Text>
         </View>
 
         {ride.cancellation ? (
@@ -400,45 +443,68 @@ function TrackSkeleton() {
   );
 }
 
+function shortPlace(address?: string | null) {
+  return (address ?? 'your stop').split(',')[0].trim();
+}
+
+function headline(v?: string | null) {
+  return String(v ?? 'standard').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: pa.paper },
+  container: { flex: 1, backgroundColor: pa.surface },
   skel: { backgroundColor: pa.lineSoft, borderRadius: 10 },
   photo: { width: 56, height: 56, borderRadius: 28, backgroundColor: pa.lineSoft },
-  plate: { borderWidth: 2, borderColor: pa.ink, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: '#FFF8D6' },
+  plate: { alignSelf: 'flex-start', borderWidth: 2, borderColor: pa.ink, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: '#FFF8D6', marginBottom: 12 },
   plateText: { fontFamily: paFonts.black, fontSize: 17, letterSpacing: 1.5, color: pa.ink },
-  waitText: { fontFamily: paFonts.bold, fontSize: 13, color: '#fff', marginTop: 6 },
+  waitText: { fontFamily: paFonts.bold, fontSize: 13, color: '#8A6100', backgroundColor: pa.beaconWash, borderRadius: 12, padding: 10, marginBottom: 12, overflow: 'hidden' },
   chipsTitle: { fontFamily: paFonts.bold, fontSize: 13, color: pa.ink, marginBottom: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
   chip: { borderWidth: 1, borderColor: pa.line, backgroundColor: pa.paper, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
   chipOn: { backgroundColor: pa.ink, borderColor: pa.ink },
   chipText: { fontFamily: paFonts.bold, fontSize: 12, color: pa.ink },
   ratedTags: { fontFamily: paFonts.regular, fontSize: 12, color: pa.muted, marginTop: 8 },
-  helpBox: { borderWidth: 1, borderColor: pa.line, backgroundColor: pa.surface, borderRadius: 12, marginTop: 14 },
+  helpBox: { borderWidth: 1, borderColor: pa.line, backgroundColor: pa.surface, borderRadius: 16, marginTop: 14 },
   helpRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 },
   helpText: { flex: 1, fontFamily: paFonts.bold, fontSize: 14, color: pa.ink },
-  statusBanner: { marginHorizontal: 16, marginTop: -24, borderRadius: 14, padding: 14 },
-  statusText: { fontFamily: paFonts.black, fontSize: 17, color: '#fff' },
-  statusSub: { fontFamily: paFonts.regular, fontSize: 13, color: 'rgba(255,255,255,0.9)', marginTop: 3 },
-  sheet: { padding: 16 },
-  pinBox: { backgroundColor: pa.beaconWash, borderWidth: 1, borderColor: pa.beaconLine, borderRadius: 12, padding: 12, alignItems: 'center', marginBottom: 14 },
+  mapPill: { position: 'absolute', top: 14, left: 14, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 13, paddingVertical: 8, maxWidth: '75%', ...paShadow },
+  mapDot: { width: 8, height: 8, borderRadius: 4 },
+  mapPillText: { fontFamily: paFonts.bold, fontSize: 13, color: pa.ink },
+  sheet: { backgroundColor: pa.surface, borderTopLeftRadius: 26, borderTopRightRadius: 26, marginTop: -26, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 20, minHeight: 400, ...paShadow, shadowOffset: { width: 0, height: -6 } },
+  grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: pa.line, marginBottom: 14 },
+  etaRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 14 },
+  eta: { fontFamily: paFonts.black, fontSize: 30, letterSpacing: -0.8, color: pa.ink },
+  etaSub: { fontFamily: paFonts.medium, fontSize: 13, color: pa.muted, marginTop: 2 },
+  livePill: { borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5, marginTop: 8 },
+  livePillText: { fontFamily: paFonts.black, fontSize: 12 },
+  driverCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: pa.line, borderRadius: 18, padding: 12, marginBottom: 12 },
+  typePill: { backgroundColor: pa.ink, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
+  typePillText: { fontFamily: paFonts.bold, fontSize: 13, color: '#fff' },
+  fareRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
+  fareLabel: { fontFamily: paFonts.black, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', color: pa.muted },
+  shareBtn: { backgroundColor: pa.signal, borderRadius: 999, paddingHorizontal: 24, paddingVertical: 13, shadowColor: '#D0211C', shadowOpacity: 0.28, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 4 },
+  shareText: { fontFamily: paFonts.black, fontSize: 14, color: '#fff' },
+  tripLineRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
+  tripDot: { width: 10, height: 10, borderRadius: 5 },
+  pinBox: { backgroundColor: pa.beaconWash, borderWidth: 1, borderColor: pa.beaconLine, borderRadius: 16, padding: 12, alignItems: 'center', marginBottom: 14 },
   pinLabel: { fontFamily: paFonts.bold, fontSize: 12, color: pa.inkSoft },
   pin: { fontFamily: paFonts.black, fontSize: 30, letterSpacing: 8, color: pa.ink, marginTop: 4 },
   driverRow: { flexDirection: 'row', gap: 12, alignItems: 'center', marginBottom: 12 },
-  driverName: { fontFamily: paFonts.bold, fontSize: 16, color: pa.ink },
+  driverName: { fontFamily: paFonts.black, fontSize: 15, color: pa.ink },
   driverMeta: { fontFamily: paFonts.regular, fontSize: 12, color: pa.muted, marginTop: 2 },
   rating: { fontFamily: paFonts.black, fontSize: 15, color: pa.ink },
   actions: { flexDirection: 'row', gap: 8, marginBottom: 14, flexWrap: 'wrap' },
-  action: { borderWidth: 1, borderColor: pa.line, backgroundColor: pa.surface, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: pa.line, backgroundColor: pa.surface, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
   actionText: { fontFamily: paFonts.bold, fontSize: 13, color: pa.ink },
   sos: { backgroundColor: pa.sats.red, borderColor: pa.sats.red },
-  tripBox: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, borderRadius: 12, padding: 12 },
-  tripLine: { fontFamily: paFonts.regular, fontSize: 13, color: pa.inkSoft, marginBottom: 4 },
+  tripBox: { backgroundColor: pa.paper, borderRadius: 16, padding: 14, marginTop: 4 },
+  tripLine: { flex: 1, fontFamily: paFonts.medium, fontSize: 13, color: pa.inkSoft },
   tripFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, borderTopWidth: 1, borderTopColor: pa.lineSoft, paddingTop: 8 },
   tripRef: { fontFamily: paFonts.bold, fontSize: 12, color: pa.muted },
-  fare: { fontFamily: paFonts.black, fontSize: 20, color: pa.ink },
+  fare: { fontFamily: paFonts.black, fontSize: 22, color: pa.ink, marginTop: 2 },
   notice: { backgroundColor: '#FBEAEA', borderRadius: 10, padding: 10, marginTop: 12 },
   noticeText: { fontFamily: paFonts.bold, fontSize: 13, color: pa.sats.red },
-  rateBox: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, borderRadius: 12, padding: 14, marginTop: 14 },
+  rateBox: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, borderRadius: 16, padding: 14, marginTop: 14 },
   rateTitle: { fontFamily: paFonts.black, fontSize: 16, color: pa.ink, marginBottom: 8 },
   input: { borderWidth: 1, borderColor: pa.line, borderRadius: 10, padding: 10, minHeight: 60, marginBottom: 10, fontFamily: paFonts.regular, color: pa.ink },
 });

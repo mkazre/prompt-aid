@@ -473,19 +473,19 @@ export default function InstantConsultScreen({ navigation, route }: any) {
           {!preChannels || preChannels.includes('video') ? (
           <Pressable onPress={() => setMode('video')} style={[styles.option, mode === 'video' && styles.optionOn]} accessibilityRole="radio" accessibilityState={{ selected: mode === 'video' }}>
             <Text style={[styles.optionTitle, mode === 'video' && { color: '#fff' }]}>📹  Video consult now</Text>
-            <Text style={[styles.optionText, mode === 'video' && { color: '#E8E6E1' }]}>The doctor appears on your screen in minutes — your phone rings and joins automatically.</Text>
+            <Text style={[styles.optionText, mode === 'video' && { color: '#E3E8F0' }]}>The doctor appears on your screen in minutes — your phone rings and joins automatically.</Text>
           </Pressable>
           ) : null}
           {preChannels?.includes('voice') ? (
             <Pressable onPress={() => setMode('voice')} style={[styles.option, mode === 'voice' && styles.optionOn]} accessibilityRole="radio" accessibilityState={{ selected: mode === 'voice' }}>
               <Text style={[styles.optionTitle, mode === 'voice' && { color: '#fff' }]}>🎙  In-app voice call</Text>
-              <Text style={[styles.optionText, mode === 'voice' && { color: '#E8E6E1' }]}>Audio only in the app — uses data, not airtime.</Text>
+              <Text style={[styles.optionText, mode === 'voice' && { color: '#E3E8F0' }]}>Audio only in the app — uses data, not airtime.</Text>
             </Pressable>
           ) : null}
           {!preChannels || preChannels.includes('phone') || preChannels.includes('whatsapp') ? (
           <Pressable onPress={() => setMode('callback')} style={[styles.option, mode === 'callback' && styles.optionOn]} accessibilityRole="radio" accessibilityState={{ selected: mode === 'callback' }}>
             <Text style={[styles.optionTitle, mode === 'callback' && { color: '#fff' }]}>📞  Request a call back</Text>
-            <Text style={[styles.optionText, mode === 'callback' && { color: '#E8E6E1' }]}>A doctor phones you (or WhatsApp-calls you) shortly.</Text>
+            <Text style={[styles.optionText, mode === 'callback' && { color: '#E3E8F0' }]}>A doctor phones you (or WhatsApp-calls you) shortly.</Text>
           </Pressable>
           ) : null}
           {!preChannels ? (

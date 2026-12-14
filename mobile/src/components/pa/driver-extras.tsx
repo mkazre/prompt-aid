@@ -40,7 +40,7 @@ export function PaChipRow({
 }
 
 const chipStyles = StyleSheet.create({
-  chip: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, paddingHorizontal: 16, paddingVertical: 9, minHeight: 40, justifyContent: 'center', borderRadius: paRadius.sm },
+  chip: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, paddingHorizontal: 16, paddingVertical: 9, minHeight: 40, justifyContent: 'center', borderRadius: 999 },
   chipOn: { backgroundColor: pa.ink, borderColor: pa.ink },
   text: { fontFamily: paFonts.bold, fontSize: 13, lineHeight: 18, color: pa.ink, includeFontPadding: false },
   textOn: { color: '#fff' },
@@ -93,7 +93,7 @@ const ledgerStyles = StyleSheet.create({
 export function PaDarkStat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <View style={darkStyles.wrap}>
-      <Text style={[type.label, { color: '#8A857C' }]}>{label}</Text>
+      <Text style={[type.label, { color: '#8A94A6' }]}>{label}</Text>
       <Text style={[type.num, { color: '#fff', fontSize: 36, marginTop: 2 }]}>{value}</Text>
       {sub ? <Text style={darkStyles.sub}>{sub}</Text> : null}
     </View>
@@ -102,7 +102,7 @@ export function PaDarkStat({ label, value, sub }: { label: string; value: string
 
 const darkStyles = StyleSheet.create({
   wrap: { backgroundColor: pa.ink, padding: 18, borderRadius: paRadius.sm, marginBottom: 12 },
-  sub: { fontFamily: paFonts.regular, fontSize: 12, color: '#8A857C', marginTop: 4 },
+  sub: { fontFamily: paFonts.regular, fontSize: 12, color: '#8A94A6', marginTop: 4 },
 });
 
 export function timeAgo(iso?: string | null): string {

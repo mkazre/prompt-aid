@@ -15,7 +15,7 @@ import AppPageScreen from '../screens/AppPageScreen';
 import ConsultRoomScreen from '../screens/ConsultRoomScreen';
 import { Appointment } from '../api/types';
 import { pa, paFonts } from '../theme';
-import { tabBarScreenOptions, tabIcon } from './tabBarTheme';
+import { stackHeaderOptions, tabBarScreenOptions, tabIcon } from './tabBarTheme';
 
 const Tab = createBottomTabNavigator();
 const DashboardStack = createNativeStackNavigator();
@@ -30,12 +30,6 @@ export type DoctorStackParamList = {
   ConsultRoom: { appointment: Appointment };
 };
 
-const stackHeaderOptions = {
-  headerTintColor: pa.ink,
-  headerStyle: { backgroundColor: pa.surface },
-  headerTitleStyle: { fontFamily: paFonts.bold },
-  headerShadowVisible: false,
-};
 
 function DashboardStackNavigator() {
   return (

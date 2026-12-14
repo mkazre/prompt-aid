@@ -6,7 +6,7 @@ import RequestDetailScreen from '../screens/thirdparty/RequestDetailScreen';
 import AccountStackNavigator from './AccountStack';
 import { useAuth } from '../context/AuthContext';
 import { pa, paFonts } from '../theme';
-import { tabBarScreenOptions, tabIcon } from './tabBarTheme';
+import { stackHeaderOptions, tabBarScreenOptions, tabIcon } from './tabBarTheme';
 import { categoryLabel } from '../components/pa/partner-extras';
 
 const Tab = createBottomTabNavigator();
@@ -16,7 +16,7 @@ function HomeStackNavigator() {
   const { user } = useAuth();
   const category = user?.third_party_profile?.category;
   return (
-    <HomeStack.Navigator screenOptions={{ headerTintColor: pa.ink, headerTitleStyle: { fontFamily: paFonts.bold } }}>
+    <HomeStack.Navigator screenOptions={stackHeaderOptions}>
       <HomeStack.Screen name="ThirdPartyHome" component={ThirdPartyHomeScreen} options={{ headerShown: false }} />
       <HomeStack.Screen name="RequestDetail" component={RequestDetailScreen} options={{ title: `${categoryLabel(category)} Request` }} />
     </HomeStack.Navigator>

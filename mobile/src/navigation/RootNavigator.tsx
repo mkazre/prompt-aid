@@ -37,6 +37,7 @@ import PrivacyScreen from '../screens/PrivacyScreen';
 import MoneyScreen from '../screens/finance/MoneyScreen';
 import SubscriptionsScreen from '../screens/patient/SubscriptionsScreen';
 import { colors, pa, paFonts } from '../theme';
+import { stackHeaderOptions } from './tabBarTheme';
 
 const Stack = createNativeStackNavigator();
 const navRef = createNavigationContainerRef<any>();
@@ -60,13 +61,7 @@ function AuthStack() {
  * call. `navigation.navigate('Chat' | 'ChatList' | 'Notifications' |
  * 'VideoCall', ...)` from any nested tab screen bubbles up to here.
  */
-const supportHeader = {
-  headerShown: true,
-  headerTintColor: pa.ink,
-  headerStyle: { backgroundColor: pa.surface },
-  headerTitleStyle: { fontFamily: paFonts.bold },
-  headerShadowVisible: false,
-};
+const supportHeader = { headerShown: true, ...stackHeaderOptions };
 
 function SignedInStack({ Tabs }: { Tabs: React.ComponentType<any> }) {
   return (
@@ -78,7 +73,7 @@ function SignedInStack({ Tabs }: { Tabs: React.ComponentType<any> }) {
       <AppStack.Screen
         name="Security"
         component={SecurityScreen}
-        options={{ headerShown: true, title: 'Login & security', headerTintColor: pa.ink, headerTitleStyle: { fontFamily: paFonts.bold }, headerShadowVisible: false }}
+        options={{ headerShown: true, title: 'Login & security', ...stackHeaderOptions }}
       />
             <AppStack.Screen name="VideoCall" component={VideoCallScreen} options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }} />
       {/* Consult hub (both sides): video / in-app voice / chat, phone + WhatsApp fallback. */}

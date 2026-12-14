@@ -82,6 +82,9 @@ export default function InvoicesScreen() {
         ListEmptyComponent={!loading ? <PaEmptyState message="No invoices yet." /> : null}
         renderItem={({ item }) => (
           <PaRow
+            card
+            icon="file-text"
+            tone="blue"
             title={`${item.invoice_no}${item.clinic?.name ? ' · ' + item.clinic.name : ''}`}
             subtitle={`${item.due_date ? item.due_date + ' · ' : ''}R ${item.total.toFixed(2)}`}
             right={

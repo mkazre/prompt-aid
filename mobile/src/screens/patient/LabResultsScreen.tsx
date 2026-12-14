@@ -68,6 +68,9 @@ export default function LabResultsScreen() {
         ListEmptyComponent={!loading && !featured ? <PaEmptyState message="No lab results yet." /> : null}
         renderItem={({ item }) => (
           <PaRow
+            card
+            icon="droplet"
+            tone="blue"
             title={item.items?.map((i) => i.test_name).join(', ') || item.request_ref}
             subtitle={formatDate(item.requested_at)}
             right={<PaBadge status={item.status} />}
@@ -87,7 +90,7 @@ function formatDate(iso?: string | null) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: pa.paper, padding: 16 },
-  featured: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, borderRadius: 2, padding: 16, marginBottom: 8 },
+  featured: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, borderRadius: 16, padding: 16, marginBottom: 8 },
   featuredHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   featuredTitle: { fontFamily: paFonts.bold, fontSize: 15, color: pa.ink, flex: 1, marginRight: 8 },
   featuredMeta: { fontFamily: paFonts.regular, fontSize: 12, color: pa.muted, marginBottom: 12 },

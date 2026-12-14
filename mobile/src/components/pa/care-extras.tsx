@@ -68,7 +68,7 @@ export async function openEmergencyLevel(navigation: any, level: TriageLevel) {
 }
 
 const styles = StyleSheet.create({
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderWidth: 1, borderRadius: paRadius.sm, paddingHorizontal: 8, paddingVertical: 4 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   text: { fontFamily: paFonts.black, fontSize: 11, letterSpacing: 0.4, textTransform: 'uppercase' },
 });

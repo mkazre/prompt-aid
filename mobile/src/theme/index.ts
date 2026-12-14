@@ -54,11 +54,11 @@ export const paRadius = { none: 0, sm: 12, md: 18, lg: 26, pill: 999 };
 export const space = [0, 4, 8, 12, 16, 20, 24, 32, 40, 56, 80] as const;
 export const type = {
   h1: { fontFamily: paFonts.black, fontSize: 28, letterSpacing: -0.6, lineHeight: 33, color: pa.ink },
-  h2: { fontFamily: paFonts.black, fontSize: 22, letterSpacing: -0.4, lineHeight: 27, color: pa.ink },
+  h2: { fontFamily: paFonts.black, fontSize: 25, letterSpacing: -0.5, lineHeight: 30, color: pa.ink },
   h3: { fontFamily: paFonts.bold, fontSize: 17, letterSpacing: -0.2, color: pa.ink },
   body: { fontFamily: paFonts.regular, fontSize: 15, lineHeight: 22 },
   small: { fontFamily: paFonts.regular, fontSize: 12, color: pa.muted },
-  label: { fontFamily: paFonts.bold, fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase' as const, color: pa.muted },
+  label: { fontFamily: paFonts.black, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase' as const, color: pa.muted },
   num: { fontFamily: paFonts.black, fontVariant: ['tabular-nums' as const], letterSpacing: -0.4 },
 };
 export const hitSlop = 44;

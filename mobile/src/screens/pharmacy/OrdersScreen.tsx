@@ -60,8 +60,11 @@ export default function PharmacyOrdersScreen({ navigation }: { navigation: NavPr
         ListEmptyComponent={!loading ? <PaEmptyState message="No orders here." /> : null}
         contentContainerStyle={{ paddingBottom: 48 }}
         renderItem={({ item }) => (
-          <PaCard style={{ marginBottom: 10 }}>
+          <PaCard style={{ marginBottom: 10, paddingVertical: 2 }}>
             <PaRow
+              icon="package"
+              tone="green"
+              style={{ borderBottomWidth: 0 }}
               title={`${item.order_no}${item.patient?.name ? ' · ' + item.patient.name : ''}`}
               subtitle={`${item.items?.length ?? 0} item${item.items?.length === 1 ? '' : 's'} · R${item.total.toFixed(2)}`}
               right={<PaBadge status={item.status} />}

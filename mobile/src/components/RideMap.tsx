@@ -229,7 +229,7 @@ function buildHtml(start: [number, number], cfg: TileConfig | null) {
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'" />
   <style>
-    html, body, #map { height: 100%; margin: 0; padding: 0; background: #ECE8E0; }
+    html, body, #map { height: 100%; margin: 0; padding: 0; background: #E3E8F0; }
     .leaflet-control-attribution { font-size: 9px; }
   </style>
 </head>
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 14,
     overflow: 'hidden',
-    backgroundColor: '#ECE8E0',
+    backgroundColor: '#E3E8F0',
   },
   webview: {
     flex: 1,
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
   },
   skeleton: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#ECE8E0',
+    backgroundColor: '#E3E8F0',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 16,

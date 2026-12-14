@@ -118,9 +118,9 @@ export default function TripOfferScreen({ route, navigation }: any) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0B1B3F' },
-  muted: { color: '#C9C4BA', fontFamily: paFonts.regular, padding: 24, textAlign: 'center' },
+  muted: { color: '#C4CAD4', fontFamily: paFonts.regular, padding: 24, textAlign: 'center' },
   title: { fontFamily: paFonts.black, fontSize: 36, color: '#fff' },
-  subtitle: { fontFamily: paFonts.regular, fontSize: 14, color: '#C9C4BA', marginBottom: 14 },
-  route: { backgroundColor: '#1C1C20', borderRadius: 12, padding: 12, marginBottom: 12 },
+  subtitle: { fontFamily: paFonts.regular, fontSize: 14, color: '#C4CAD4', marginBottom: 14 },
+  route: { backgroundColor: '#0B1B3F', borderRadius: 12, padding: 12, marginBottom: 12 },
   addr: { color: '#fff', fontFamily: paFonts.bold, fontSize: 15 },
 });

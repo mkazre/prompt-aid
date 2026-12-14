@@ -7,14 +7,14 @@ import PharmacyScriptsScreen from '../screens/pharmacy/ScriptsScreen';
 import PharmacyStockScreen from '../screens/pharmacy/StockScreen';
 import AccountStackNavigator from './AccountStack';
 import { pa, paFonts } from '../theme';
-import { tabBarScreenOptions, tabIcon } from './tabBarTheme';
+import { stackHeaderOptions, tabBarScreenOptions, tabIcon } from './tabBarTheme';
 
 const Tab = createBottomTabNavigator();
 const OrdersStack = createNativeStackNavigator();
 
 function OrdersStackNavigator() {
   return (
-    <OrdersStack.Navigator screenOptions={{ headerTintColor: pa.ink, headerTitleStyle: { fontFamily: paFonts.bold } }}>
+    <OrdersStack.Navigator screenOptions={stackHeaderOptions}>
       <OrdersStack.Screen name="PharmacyOrders" component={PharmacyOrdersScreen} options={{ headerShown: false }} />
       <OrdersStack.Screen name="PharmacyOrderDetail" component={PharmacyOrderDetailScreen} options={{ title: 'Order' }} />
     </OrdersStack.Navigator>

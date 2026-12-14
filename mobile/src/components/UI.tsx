@@ -98,7 +98,7 @@ export function initials(name?: string | null) {
   return name.split(' ').map((p) => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
 }
 
-const AVATAR_COLORS = [colors.danger, colors.primary, colors.accent, colors.success, colors.warning];
+const AVATAR_COLORS = ['#D0211C', '#12307A', '#12805C', '#0EA5E9', '#7C3AED', '#B4520F'];
 
 export function avatarColorFor(seed: number | string) {
   const n = typeof seed === 'number' ? seed : seed.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -183,8 +183,9 @@ const statStyles = StyleSheet.create({
     maxWidth: '70%',
   },
   value: {
-    fontFamily: font.bold,
+    fontFamily: 'PlusJakartaSans_800ExtraBold',
     fontSize: 28,
+    letterSpacing: -0.6,
     color: colors.gray900,
     marginTop: 6,
   },
@@ -224,9 +225,9 @@ const statStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.white,
-    borderRadius: radius.lg,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.gray100,
+    borderColor: colors.gray200,
     padding: spacing.md,
     ...shadow.card,
   },
@@ -246,7 +247,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: colors.white,
-    fontFamily: font.semibold,
+    fontFamily: font.bold,
     fontSize: 15,
   },
   label: {
@@ -277,8 +278,9 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   sectionTitle: {
-    fontFamily: font.bold,
-    fontSize: 18,
+    fontFamily: 'PlusJakartaSans_800ExtraBold',
+    fontSize: 16,
+    letterSpacing: -0.2,
     color: colors.secondary,
     marginBottom: spacing.sm,
   },

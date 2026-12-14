@@ -181,7 +181,7 @@ export default function NotificationsScreen() {
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <Pressable onPress={() => navigation.goBack()} hitSlop={10} style={styles.back} accessibilityLabel="Back">
-          <Ionicons name="chevron-back" size={24} color="#1C1C1E" />
+          <Ionicons name="chevron-back" size={24} color="#0B1B3F" />
         </Pressable>
         <Text style={styles.title}>Notifications</Text>
         <Pressable onPress={clearAll} hitSlop={10} disabled={items.length === 0}>
@@ -205,7 +205,7 @@ export default function NotificationsScreen() {
               {error ? <Text style={styles.error}>{error}</Text> : null}
               {unread > 0 ? (
                 <Pressable onPress={readAll} style={styles.readAll}>
-                  <Ionicons name="checkmark-done-outline" size={16} color="#1C1C1E" />
+                  <Ionicons name="checkmark-done-outline" size={16} color="#0B1B3F" />
                   <Text style={styles.readAllText}>Mark all as read ({unread})</Text>
                 </Pressable>
               ) : null}
@@ -215,7 +215,7 @@ export default function NotificationsScreen() {
           ListEmptyComponent={
             <View style={styles.empty}>
               <View style={styles.emptyIcon}>
-                <Ionicons name="notifications-off-outline" size={30} color="#1C1C1E" />
+                <Ionicons name="notifications-off-outline" size={30} color="#0B1B3F" />
               </View>
               <Text style={styles.emptyTitle}>You're all caught up</Text>
               <Text style={styles.emptyText}>Updates about appointments, messages, orders and rides will show up here.</Text>
@@ -224,7 +224,7 @@ export default function NotificationsScreen() {
           renderItem={({ item }) => (
             <Pressable onPress={() => open(item)} style={({ pressed }) => [styles.card, !item.read_at && styles.cardUnread, { opacity: pressed ? 0.85 : 1 }]}>
               <View style={[styles.iconWrap, !item.read_at && styles.iconWrapUnread]}>
-                <Ionicons name={TYPE_ICON[item.type] ?? 'notifications-outline'} size={20} color="#1C1C1E" />
+                <Ionicons name={TYPE_ICON[item.type] ?? 'notifications-outline'} size={20} color="#0B1B3F" />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.cardTitle} numberOfLines={2}>
@@ -238,7 +238,7 @@ export default function NotificationsScreen() {
                 <Text style={styles.cardTime}>{timeAgo(item.created_at)}</Text>
               </View>
               <Pressable onPress={() => remove(item)} hitSlop={10} style={styles.trash} accessibilityLabel="Delete notification">
-                <Ionicons name="trash-outline" size={19} color="#8A8A8E" />
+                <Ionicons name="trash-outline" size={19} color="#8A94A6" />
               </Pressable>
             </Pressable>
           )}
@@ -249,13 +249,13 @@ export default function NotificationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F6F8' },
+  container: { flex: 1, backgroundColor: '#F5F7FB' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 10 },
   back: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
-  title: { fontFamily: paFonts.black, fontSize: 18, color: '#1C1C1E' },
+  title: { fontFamily: paFonts.black, fontSize: 18, color: '#0B1B3F' },
   clear: { fontFamily: paFonts.bold, fontSize: 14, color: pa.signal, paddingHorizontal: 6 },
   readAll: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end', marginBottom: 12, paddingVertical: 4 },
-  readAllText: { fontFamily: paFonts.bold, fontSize: 13, color: '#1C1C1E' },
+  readAllText: { fontFamily: paFonts.bold, fontSize: 13, color: '#0B1B3F' },
   card: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -272,15 +272,15 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   cardUnread: { borderColor: pa.info },
-  iconWrap: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#F2F2F5', alignItems: 'center', justifyContent: 'center' },
+  iconWrap: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#F1F3F7', alignItems: 'center', justifyContent: 'center' },
   iconWrapUnread: { backgroundColor: '#E8EEF4' },
-  cardTitle: { fontFamily: paFonts.bold, fontSize: 15, color: '#1C1C1E' },
-  cardBody: { fontFamily: paFonts.regular, fontSize: 13, lineHeight: 19, color: '#6B6B70', marginTop: 3 },
-  cardTime: { fontFamily: paFonts.regular, fontSize: 11, color: '#9A9AA0', marginTop: 8 },
+  cardTitle: { fontFamily: paFonts.bold, fontSize: 15, color: '#0B1B3F' },
+  cardBody: { fontFamily: paFonts.regular, fontSize: 13, lineHeight: 19, color: '#667085', marginTop: 3 },
+  cardTime: { fontFamily: paFonts.regular, fontSize: 11, color: '#98A2B3', marginTop: 8 },
   trash: { padding: 4 },
   error: { fontFamily: paFonts.regular, color: pa.signalInk, marginBottom: 12 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30, paddingTop: 60 },
   emptyIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  emptyTitle: { fontFamily: paFonts.black, fontSize: 17, color: '#1C1C1E', marginBottom: 6 },
-  emptyText: { fontFamily: paFonts.regular, fontSize: 14, lineHeight: 20, color: '#6B6B70', textAlign: 'center' },
+  emptyTitle: { fontFamily: paFonts.black, fontSize: 17, color: '#0B1B3F', marginBottom: 6 },
+  emptyText: { fontFamily: paFonts.regular, fontSize: 14, lineHeight: 20, color: '#667085', textAlign: 'center' },
 });

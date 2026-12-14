@@ -3,7 +3,7 @@ import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text,
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
-import { PaButton, PaCard, PaSectionLabel } from '../../components/pa';
+import { PaButton, PaCard, PaSectionLabel, PaWash } from '../../components/pa';
 import { apiErrorMessage, getAvailability, saveAvailability } from '../../services/dispatch';
 import { fmtDuration, listPracticeCalls } from '../../services/practiceCalls';
 import { pa, paFonts } from '../../theme';
@@ -59,7 +59,8 @@ export default function PracticeHomeScreen() {
   }
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: pa.paper }} contentContainerStyle={{ padding: 16, paddingTop: insets.top + 16, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
+    <ScrollView style={{ flex: 1, backgroundColor: pa.paper }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 14, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
+      <PaWash />
       <Text style={styles.eyebrow}>Practice reception</Text>
       <Text style={styles.title}>{user?.name}</Text>
 
@@ -95,8 +96,8 @@ export default function PracticeHomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  eyebrow: { fontFamily: paFonts.bold, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', color: pa.muted },
-  title: { fontFamily: paFonts.black, fontSize: 24, color: pa.ink },
+  eyebrow: { fontFamily: paFonts.medium, fontSize: 13, color: pa.muted },
+  title: { fontFamily: paFonts.black, fontSize: 25, letterSpacing: -0.5, color: pa.ink },
   cardTitle: { fontFamily: paFonts.black, fontSize: 16, color: pa.ink },
   muted: { fontFamily: paFonts.regular, fontSize: 13, color: pa.muted, marginTop: 2 },
   badge: { fontFamily: paFonts.black, fontSize: 12 },

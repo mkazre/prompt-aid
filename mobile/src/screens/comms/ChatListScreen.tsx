@@ -46,7 +46,7 @@ export default function ChatListScreen() {
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <Pressable onPress={() => navigation.goBack()} hitSlop={10} style={styles.back} accessibilityLabel="Back">
-          <Ionicons name="chevron-back" size={24} color="#1C1C1E" />
+          <Ionicons name="chevron-back" size={24} color="#0B1B3F" />
         </Pressable>
         <Text style={styles.title}>Messages</Text>
         <View style={{ width: 40 }} />
@@ -65,7 +65,7 @@ export default function ChatListScreen() {
           ListEmptyComponent={
             <View style={styles.empty}>
               <View style={styles.emptyIcon}>
-                <Ionicons name="chatbubbles-outline" size={30} color="#1C1C1E" />
+                <Ionicons name="chatbubbles-outline" size={30} color="#0B1B3F" />
               </View>
               <Text style={styles.emptyTitle}>No conversations yet</Text>
               <Text style={styles.emptyText}>
@@ -110,10 +110,10 @@ export default function ChatListScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F6F8' },
+  container: { flex: 1, backgroundColor: '#F5F7FB' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 10 },
   back: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
-  title: { fontFamily: paFonts.black, fontSize: 18, color: '#1C1C1E' },
+  title: { fontFamily: paFonts.black, fontSize: 18, color: '#0B1B3F' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -130,15 +130,15 @@ const styles = StyleSheet.create({
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: pa.ink, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: '#fff', fontFamily: paFonts.black, fontSize: 16 },
   rowTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  name: { flex: 1, fontFamily: paFonts.bold, fontSize: 15, color: '#1C1C1E' },
-  time: { fontFamily: paFonts.regular, fontSize: 11, color: '#8A8A8E' },
-  preview: { flex: 1, fontFamily: paFonts.regular, fontSize: 13, color: '#6B6B70', marginTop: 3 },
-  previewUnread: { color: '#1C1C1E', fontFamily: paFonts.bold },
+  name: { flex: 1, fontFamily: paFonts.bold, fontSize: 15, color: '#0B1B3F' },
+  time: { fontFamily: paFonts.regular, fontSize: 11, color: '#8A94A6' },
+  preview: { flex: 1, fontFamily: paFonts.regular, fontSize: 13, color: '#667085', marginTop: 3 },
+  previewUnread: { color: '#0B1B3F', fontFamily: paFonts.bold },
   unread: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, backgroundColor: pa.signal, alignItems: 'center', justifyContent: 'center' },
   unreadText: { color: '#fff', fontFamily: paFonts.black, fontSize: 11 },
   error: { fontFamily: paFonts.regular, color: pa.signalInk, marginBottom: 12 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30, paddingTop: 60 },
   emptyIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  emptyTitle: { fontFamily: paFonts.black, fontSize: 17, color: '#1C1C1E', marginBottom: 6 },
-  emptyText: { fontFamily: paFonts.regular, fontSize: 14, lineHeight: 20, color: '#6B6B70', textAlign: 'center' },
+  emptyTitle: { fontFamily: paFonts.black, fontSize: 17, color: '#0B1B3F', marginBottom: 6 },
+  emptyText: { fontFamily: paFonts.regular, fontSize: 14, lineHeight: 20, color: '#667085', textAlign: 'center' },
 });

@@ -120,7 +120,7 @@ export default function ConsultCardScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ padding: 16, paddingBottom: 48 }} refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}>
       {!card.is_open ? (
-        <View style={[styles.box, { backgroundColor: '#F3F1EC' }]}>
+        <View style={[styles.box, { backgroundColor: '#F1F3F7' }]}>
           <Text style={styles.boxText}>
             This consult is closed ({card.status.replace(/_/g, ' ')}
             {cb?.outcome ? ` · ${cb.outcome.replace(/_/g, ' ')}` : ''}).
@@ -195,7 +195,7 @@ export default function ConsultCardScreen() {
           <Pressable style={[styles.btn, { backgroundColor: '#1E8E3E' }]} onPress={() => outcome('completed')} disabled={!!busy}>
             <Text style={styles.btnText}>Called — consult done</Text>
           </Pressable>
-          <Pressable style={[styles.btn, { backgroundColor: '#F3F1EC', marginTop: 8 }]} onPress={() => outcome('no_answer')} disabled={!!busy}>
+          <Pressable style={[styles.btn, { backgroundColor: '#F1F3F7', marginTop: 8 }]} onPress={() => outcome('no_answer')} disabled={!!busy}>
             <Text style={[styles.btnText, { color: pa.ink }]}>No answer — retry</Text>
           </Pressable>
           <Pressable style={[styles.btn, { backgroundColor: '#D0211C', marginTop: 8 }]} onPress={() => outcome('escalated')} disabled={!!busy}>
@@ -228,6 +228,6 @@ const styles = StyleSheet.create({
   levelText: { color: '#fff', fontFamily: paFonts.black, fontSize: 12 },
   phone: { fontFamily: paFonts.black, fontSize: 28, color: pa.ink, letterSpacing: 0.5 },
   row: { flexDirection: 'row', gap: 10, marginTop: 14 },
-  btn: { flex: 1, minHeight: 52, borderRadius: paRadius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  btn: { flex: 1, minHeight: 52, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   btnText: { color: '#fff', fontFamily: paFonts.black, fontSize: 16 },
 });

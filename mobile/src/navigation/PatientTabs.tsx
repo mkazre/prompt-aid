@@ -41,7 +41,7 @@ import SavedPlacesScreen from '../screens/patient/SavedPlacesScreen';
 import AgentScreen from '../screens/portal/AgentScreen';
 import BusinessScreen from '../screens/portal/BusinessScreen';
 import { pa, paFonts } from '../theme';
-import { tabBarScreenOptions, tabIcon } from './tabBarTheme';
+import { stackHeaderOptions, tabBarScreenOptions, tabIcon } from './tabBarTheme';
 import { featureOn, useSiteContent } from '../services/siteContent';
 
 const Tab = createBottomTabNavigator();
@@ -51,7 +51,6 @@ const ShuttleStack = createNativeStackNavigator();
 const PharmacyStack = createNativeStackNavigator();
 const RecordStack = createNativeStackNavigator();
 
-const stackHeaderOptions = { headerTintColor: pa.ink, headerTitleStyle: { fontFamily: paFonts.bold } };
 
 function HomeStackNavigator() {
   return (
@@ -144,8 +143,8 @@ export default function PatientTabs() {
       screenOptions={tabBarScreenOptions}
     >
       <Tab.Screen name="Home" component={HomeStackNavigator} options={{ tabBarIcon: tabIcon('home-outline') }} />
-      <Tab.Screen name="Care" component={CareStackNavigator} options={{ tabBarIcon: tabIcon('medkit-outline') }} />
-      {shuttleOn ? <Tab.Screen name="Rides" component={ShuttleStackNavigator} options={{ tabBarIcon: tabIcon('bus-outline'), title: 'Shuttle' }} /> : null}
+      <Tab.Screen name="Care" component={CareStackNavigator} options={{ tabBarIcon: tabIcon('calendar-outline') }} />
+      {shuttleOn ? <Tab.Screen name="Rides" component={ShuttleStackNavigator} options={{ tabBarIcon: tabIcon('car-outline'), title: 'Shuttle' }} /> : null}
       {shopOn ? <Tab.Screen name="Pharmacy" component={PharmacyStackNavigator} options={{ tabBarIcon: tabIcon('bag-handle-outline') }} /> : null}
       <Tab.Screen name="Profile" component={RecordStackNavigator} options={{ tabBarIcon: tabIcon('document-text-outline'), title: 'Record' }} />
     </Tab.Navigator>

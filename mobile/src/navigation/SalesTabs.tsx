@@ -19,7 +19,7 @@ import SelfServiceScreen from '../screens/sales/SelfServiceScreen';
 import ClaimFormScreen from '../screens/sales/ClaimFormScreen';
 import type { Badges } from '../screens/sales/TeamScreen';
 import { pa, paFonts } from '../theme';
-import { tabBarScreenOptions, tabIcon } from './tabBarTheme';
+import { stackHeaderOptions, tabBarScreenOptions, tabIcon } from './tabBarTheme';
 
 const Tab = createBottomTabNavigator();
 const TodayStack = createNativeStackNavigator();
@@ -27,13 +27,7 @@ const LeadsStack = createNativeStackNavigator();
 const TeamStack = createNativeStackNavigator();
 const MeStack = createNativeStackNavigator();
 
-const header = {
-  headerTintColor: pa.ink,
-  headerTitleStyle: { fontFamily: paFonts.bold },
-  headerStyle: { backgroundColor: pa.surface },
-  headerShadowVisible: false,
-  headerBackTitle: 'Back',
-};
+const header = stackHeaderOptions;
 
 function TodayNav() {
   return (

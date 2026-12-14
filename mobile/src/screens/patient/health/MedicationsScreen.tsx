@@ -15,7 +15,7 @@ const STATUS: Record<DoseStatus, { label: string; fg: string; bg: string }> = {
   missed: { label: 'Missed', fg: '#C8102E', bg: '#FBEAEA' },
   upcoming: { label: 'Upcoming', fg: '#1F5FBF', bg: '#E6EEFA' },
 };
-const PALETTE = ['#D0211C', '#12805C', '#1F4E7A', '#6A4C93', '#B4520F', '#0E7C86'];
+const PALETTE = ['#D0211C', '#12805C', '#2563EB', '#6A4C93', '#B4520F', '#0E7C86'];
 
 type Form = { name: string; dose: string; times: string; start_date: string; end_date: string; notes: string; reminders_enabled: boolean };
 

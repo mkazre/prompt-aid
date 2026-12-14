@@ -68,7 +68,7 @@ export function HeaderIconButton({
       hitSlop={6}
       style={({ pressed }) => [styles.btn, dark && styles.btnDark, { opacity: pressed ? 0.7 : 1 }]}
     >
-      <Ionicons name={icon} size={21} color={dark ? '#fff' : '#1C1C1E'} />
+      <Ionicons name={icon} size={21} color={dark ? '#fff' : '#0B1B3F'} />
       <Badge count={count} />
     </Pressable>
   );
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     borderRadius: 21,
     backgroundColor: '#fff',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: '#E6E6E9',
+    borderColor: '#E3E8F0',
     alignItems: 'center',
     justifyContent: 'center',
   },

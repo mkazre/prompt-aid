@@ -74,7 +74,7 @@ export default function AuthBackground({ screen, look, children }: { screen: 'lo
   const t = lookTheme(look, screen);
   if (!t.active || !look) return <View style={{ flex: 1, backgroundColor: colors.gray50 }}>{children}</View>;
 
-  const base = look.text_theme === 'dark' ? '#F7F5F0' : '#0B0B0D';
+  const base = look.text_theme === 'dark' ? '#F7F5F0' : '#06102A';
   const overlay = look.overlay ?? 'none';
   const dir = look.gradient_direction ?? 'vertical';
   const [start, end] =

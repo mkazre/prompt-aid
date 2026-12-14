@@ -134,6 +134,6 @@ const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   orderNo: { fontFamily: paFonts.bold, fontSize: 14, color: pa.ink },
   meta: { fontFamily: paFonts.regular, fontSize: 12, color: pa.muted, marginTop: 2 },
-  scriptImage: { width: '100%', height: 200, borderRadius: 2, backgroundColor: pa.lineSoft, marginBottom: 12 },
+  scriptImage: { width: '100%', height: 200, borderRadius: 12, backgroundColor: pa.lineSoft, marginBottom: 12 },
   scriptImagePlaceholder: { alignItems: 'center', justifyContent: 'center' },
 });

@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../../api/client';
 import { Product } from '../../api/types';
-import { PaEmptyState, PaEyebrow } from '../../components/pa';
+import { PaBadge, PaEmptyState, PaSearchBar, PaTitle } from '../../components/pa';
+import { Feather } from '@expo/vector-icons';
 import { PaChips } from '../../components/pa/patient-commerce-extras';
-import { pa, paFonts, paRadius, type } from '../../theme';
+import { pa, paFonts, paShadow } from '../../theme';
 import { useCart } from '../../context/CartContext';
 import WidgetHost from '../../widgets/WidgetHost';
 
@@ -30,7 +31,7 @@ export default function ShopScreen({ navigation, route }: any) {
   const [refreshKey, setRefreshKey] = useState(0);
   // The seeded shop banner is the "upload a script" CTA, so the hardcoded row hides while it's on.
   const [bannerOn, setBannerOn] = useState(true);
-  const { totalCount } = useCart();
+  const { totalCount, subtotal } = useCart();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -63,36 +64,41 @@ export default function ShopScreen({ navigation, route }: any) {
   }, [products, category]);
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + 16 }]}>
-      <View style={styles.headerRow}>
-        <Text style={type.h2}>Pharmacy &amp; tests</Text>
-        <Pressable onPress={() => navigation.navigate('Checkout')} style={styles.cartBadge}>
-          <Text style={styles.cartBadgeText}>{totalCount}</Text>
-        </Pressable>
-      </View>
-
-      <TextInput
-        value={search}
-        onChangeText={setSearch}
-        placeholder="Medicine, device or test"
-        placeholderTextColor={pa.muted2}
-        style={styles.textInput}
+    <View style={[styles.container, { paddingTop: insets.top + 14 }]}>
+      <PaTitle
+        title="Pharmacy"
+        right={
+          <Pressable onPress={() => navigation.navigate('Checkout')} style={styles.cartBtn} accessibilityLabel={`Cart, ${totalCount} items`}>
+            <Feather name="shopping-bag" size={20} color={pa.ink} />
+            {totalCount > 0 ? (
+              <View style={styles.cartCount}>
+                <Text style={styles.cartCountText}>{totalCount > 99 ? '99+' : totalCount}</Text>
+              </View>
+            ) : null}
+          </Pressable>
+        }
       />
 
+      <PaSearchBar value={search} onChangeText={setSearch} placeholder="Search medicines & wellness" style={{ marginBottom: 12 }} />
+
       {!bannerOn ? (
-      <Pressable style={styles.scriptRow} onPress={() => navigation.navigate('ScriptUpload')}>
-        <View>
-          <Text style={styles.scriptTitle}>Upload a script</Text>
-          <Text style={styles.scriptHint}>A pharmacist reviews it first</Text>
-        </View>
-        <Text style={styles.scriptArrow}>→</Text>
-      </Pressable>
+        <Pressable style={({ pressed }) => [styles.scriptRow, pressed && { opacity: 0.9 }]} onPress={() => navigation.navigate('ScriptUpload')}>
+          <View style={styles.scriptIcon}>
+            <Feather name="camera" size={20} color={pa.ink} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.scriptTitle}>Upload your prescription</Text>
+            <Text style={styles.scriptHint}>Snap a photo – a pharmacist reviews it</Text>
+          </View>
+          <Feather name="chevron-right" size={18} color="#8A6100" />
+        </Pressable>
       ) : null}
 
       <PaChips options={CATEGORY_OPTIONS} value={category} onChange={setCategory} />
       {serviceCategory ? (
         <Pressable onPress={() => setServiceCategory(null)} style={styles.activeCat}>
-          <Text style={styles.activeCatText}>{serviceCategory.name}  ✕</Text>
+          <Text style={styles.activeCatText}>{serviceCategory.name}</Text>
+          <Feather name="x" size={13} color="#fff" />
         </Pressable>
       ) : null}
 
@@ -100,8 +106,8 @@ export default function ShopScreen({ navigation, route }: any) {
         data={filtered}
         keyExtractor={(p) => String(p.id)}
         numColumns={2}
-        columnWrapperStyle={{ gap: 10 }}
-        contentContainerStyle={{ paddingBottom: 40, gap: 10 }}
+        columnWrapperStyle={{ gap: 12 }}
+        contentContainerStyle={{ paddingBottom: totalCount > 0 ? 96 : 40, gap: 12 }}
         ListEmptyComponent={!loading ? <PaEmptyState message="No products found." /> : null}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { load(); setRefreshKey((k) => k + 1); }} />}
         ListHeaderComponent={
@@ -113,61 +119,78 @@ export default function ShopScreen({ navigation, route }: any) {
             context={{ onCategory: (c) => { setCategory('All'); setServiceCategory(c); } }}
           />
         }
-        renderItem={({ item }) => (
-          <Pressable style={styles.tile} onPress={() => navigation.navigate('ProductDetail', { product: item })}>
-            {item.image ? (
-              <Image source={{ uri: item.image }} style={styles.tileImage} />
-            ) : (
-              <View style={styles.tileSlot}>
-                <Text style={styles.tileSlotText}>{item.name.slice(0, 2).toUpperCase()}</Text>
+        renderItem={({ item, index }) => {
+          const wash = TILE_WASHES[index % TILE_WASHES.length];
+          return (
+            <Pressable style={({ pressed }) => [styles.tile, pressed && { opacity: 0.9 }]} onPress={() => navigation.navigate('ProductDetail', { product: item })}>
+              <View style={[styles.tileArt, { backgroundColor: wash }]}>
+                {item.image ? <Image source={{ uri: item.image }} style={styles.tileImage} resizeMode="contain" /> : <Feather name="package" size={26} color={pa.ink} />}
               </View>
-            )}
-            <Text style={styles.tileName} numberOfLines={2}>{item.name}</Text>
-            <Text style={[type.num, styles.tilePrice]}>R {item.price.toFixed(2)}</Text>
-            {item.requires_prescription && <PaEyebrow>Script needed</PaEyebrow>}
-          </Pressable>
-        )}
+              <Text style={styles.tileName} numberOfLines={2}>{item.name}</Text>
+              <View style={styles.tileFoot}>
+                <Text style={styles.tilePrice}>R {item.price.toFixed(2)}</Text>
+                {item.requires_prescription ? <PaBadge tone="stop" label="Rx" /> : <PaBadge tone="go" label="OTC" />}
+              </View>
+            </Pressable>
+          );
+        }}
       />
+
+      {totalCount > 0 ? (
+        <Pressable onPress={() => navigation.navigate('Checkout')} style={({ pressed }) => [styles.cartBar, pressed && { opacity: 0.92 }]}>
+          <Text style={styles.cartBarText}>View cart · {totalCount} item{totalCount === 1 ? '' : 's'}</Text>
+          <Text style={styles.cartBarText}>R {subtotal.toFixed(2)}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
+/** Pastel art backgrounds for product tiles (mint, sky, butter, blush). */
+const TILE_WASHES = ['#E3F6EE', '#EAF1FE', '#FFF4D6', '#FDECEC'];
+
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: pa.paper, padding: 16 },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  cartBadge: { width: 32, height: 32, borderRadius: paRadius.sm, backgroundColor: pa.signal, alignItems: 'center', justifyContent: 'center' },
-  cartBadgeText: { color: '#fff', fontFamily: paFonts.black, fontSize: 14 },
-  textInput: {
-    borderWidth: 1,
-    borderColor: pa.line,
-    borderRadius: paRadius.sm,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontFamily: paFonts.regular,
-    fontSize: 15,
-    color: pa.ink,
-    backgroundColor: pa.surface,
-    marginBottom: 10,
-  },
+  container: { flex: 1, backgroundColor: pa.paper, paddingHorizontal: 20 },
+  cartBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, alignItems: 'center', justifyContent: 'center' },
+  cartCount: { position: 'absolute', top: -3, right: -3, minWidth: 19, height: 19, borderRadius: 10, paddingHorizontal: 4, backgroundColor: pa.signal, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: pa.paper },
+  cartCountText: { color: '#fff', fontFamily: paFonts.black, fontSize: 10 },
   scriptRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: pa.ink,
-    borderRadius: paRadius.sm,
-    paddingHorizontal: 16,
+    gap: 12,
+    backgroundColor: '#FFF6DB',
+    borderWidth: 1,
+    borderColor: '#F3DC8F',
+    borderRadius: 18,
+    paddingHorizontal: 14,
     paddingVertical: 14,
-    marginBottom: 12,
+    marginBottom: 14,
   },
-  scriptTitle: { fontFamily: paFonts.black, fontSize: 14, color: '#fff' },
-  scriptHint: { fontFamily: paFonts.regular, fontSize: 12, color: '#8A857C', marginTop: 2 },
-  scriptArrow: { color: '#fff', fontFamily: paFonts.black, fontSize: 16 },
-  activeCat: { alignSelf: 'flex-start', backgroundColor: pa.ink, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, marginBottom: 10 },
+  scriptIcon: { width: 44, height: 44, borderRadius: 13, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  scriptTitle: { fontFamily: paFonts.black, fontSize: 14.5, color: pa.ink },
+  scriptHint: { fontFamily: paFonts.medium, fontSize: 12, color: '#8A6100', marginTop: 2 },
+  activeCat: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: pa.ink, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, marginBottom: 10 },
   activeCatText: { fontFamily: paFonts.bold, fontSize: 12, color: '#fff' },
-  tile: { flex: 1, backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, borderRadius: paRadius.sm, padding: 12 },
-  tileImage: { width: '100%', height: 70, borderRadius: paRadius.sm, marginBottom: 8 },
-  tileSlot: { width: '100%', height: 70, borderRadius: paRadius.sm, marginBottom: 8, backgroundColor: pa.lineSoft, alignItems: 'center', justifyContent: 'center' },
-  tileSlotText: { fontFamily: paFonts.black, fontSize: 18, color: pa.muted },
-  tileName: { fontFamily: paFonts.bold, fontSize: 13, color: pa.ink, lineHeight: 17 },
-  tilePrice: { fontSize: 15, marginTop: 6, color: pa.ink },
+  tile: { flex: 1, backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, borderRadius: 18, padding: 10, ...paShadow, shadowOpacity: 0.05 },
+  tileArt: { height: 96, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginBottom: 10, overflow: 'hidden' },
+  tileImage: { width: '80%', height: '80%' },
+  tileName: { fontFamily: paFonts.black, fontSize: 13.5, color: pa.ink, lineHeight: 18, minHeight: 36, paddingHorizontal: 2 },
+  tileFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, paddingHorizontal: 2 },
+  tilePrice: { fontFamily: paFonts.black, fontSize: 14, color: pa.ink, fontVariant: ['tabular-nums'] },
+  cartBar: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 14,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: pa.ink,
+    borderRadius: 999,
+    paddingHorizontal: 22,
+    paddingVertical: 16,
+    ...paShadow,
+    shadowOpacity: 0.25,
+  },
+  cartBarText: { fontFamily: paFonts.black, fontSize: 14, color: '#fff' },
 });

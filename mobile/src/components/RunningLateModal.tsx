@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: paFonts.black, fontSize: 18, color: pa.ink },
   sub: { fontFamily: paFonts.regular, fontSize: 13, color: pa.muted, marginTop: 4, marginBottom: 14 },
   chips: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  chip: { flex: 1, alignItems: 'center', paddingVertical: 10, borderWidth: 1, borderColor: pa.line, borderRadius: paRadius.sm },
+  chip: { flex: 1, alignItems: 'center', paddingVertical: 10, borderWidth: 1, borderColor: pa.line, borderRadius: 999 },
   chipOn: { backgroundColor: pa.ink, borderColor: pa.ink },
   chipText: { fontFamily: paFonts.bold, fontSize: 13, color: pa.ink },
   chipTextOn: { color: pa.surface },

@@ -83,7 +83,7 @@ export default function ReferralsScreen() {
         <PaEmptyState message="No one has joined with your code yet." />
       ) : (
         summary?.recent.map((f, i) => (
-          <PaRow key={`${f.name}-${i}`} title={f.name} subtitle={f.joined_at ? new Date(f.joined_at).toLocaleDateString('en-ZA', { day: '2-digit', month: 'short', year: 'numeric' }) : undefined} />
+          <PaRow card icon="user-plus" tone="green" key={`${f.name}-${i}`} title={f.name} subtitle={f.joined_at ? new Date(f.joined_at).toLocaleDateString('en-ZA', { day: '2-digit', month: 'short', year: 'numeric' }) : undefined} />
         ))
       )}
     </ScrollView>

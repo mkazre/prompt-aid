@@ -48,6 +48,9 @@ export default function OrdersScreen() {
         ListEmptyComponent={!loading && !latest ? <PaEmptyState message="No orders yet." /> : null}
         renderItem={({ item }) => (
           <PaRow
+            card
+            icon="package"
+            tone="green"
             title={item.order_no}
             subtitle={`${item.pharmacy?.name ?? 'Pharmacy'} · R${item.total.toFixed(2)}`}
             right={<PaBadge status={item.status} />}

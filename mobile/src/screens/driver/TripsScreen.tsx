@@ -69,6 +69,9 @@ export default function TripsScreen({ navigation }: any) {
         ListEmptyComponent={!loading ? <PaEmptyState message="No trips in this view." /> : null}
         renderItem={({ item }) => (
           <PaRow
+            card
+            icon="navigation"
+            tone="amber"
             title={`${item.ride_ref} · ${formatWhen(item)}`}
             subtitle={`${item.pickup_address} → ${item.dropoff_address}${item.distance_km ? ` · ${item.distance_km.toFixed(1)} km` : ''}`}
             right={

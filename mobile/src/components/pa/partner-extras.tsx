@@ -125,7 +125,7 @@ export function PaCheckbox({ label, checked, onToggle }: { label: string; checke
 
 const chipStyles = StyleSheet.create({
   row: { marginBottom: 12 },
-  chip: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, borderRadius: paRadius.sm, paddingHorizontal: 13, paddingVertical: 9 },
+  chip: { backgroundColor: pa.surface, borderWidth: 1, borderColor: pa.line, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 9 },
   chipOn: { backgroundColor: pa.ink, borderColor: pa.ink },
   text: { fontFamily: paFonts.bold, fontSize: 12, color: pa.ink },
   textOn: { color: '#fff' },

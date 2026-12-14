@@ -538,7 +538,7 @@ const p = StyleSheet.create({
   dark: { backgroundColor: pa.ink },
   darkEyebrow: { fontFamily: paFonts.black, fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase', color: pa.beacon, marginBottom: 12 },
   darkMuted: { fontFamily: paFonts.regular, fontSize: 12, color: '#A8A39A', marginTop: 2 },
-  darkAvatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#2A2A2E', alignItems: 'center', justifyContent: 'center' },
+  darkAvatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#1B2D5C', alignItems: 'center', justifyContent: 'center' },
   darkAvatarText: { fontFamily: paFonts.black, fontSize: 16, color: pa.beacon },
   darkName: { fontFamily: paFonts.black, fontSize: 16, color: '#fff' },
   when: { flexDirection: 'row', gap: 14, marginTop: 14, backgroundColor: '#1E1E22', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10 },

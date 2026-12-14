@@ -8,8 +8,8 @@ export type FeatherName = keyof typeof Feather.glyphMap;
 /** Colourful round Feather icon bubble used across the health screens. */
 export function IconCircle({ icon, color, size = 40 }: { icon: FeatherName; color: string; size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color + '1F', alignItems: 'center', justifyContent: 'center' }}>
-      <Feather name={icon} size={Math.round(size * 0.48)} color={color} />
+    <View style={{ width: size, height: size, borderRadius: Math.round(size * 0.3), backgroundColor: color + '1A', alignItems: 'center', justifyContent: 'center' }}>
+      <Feather name={icon} size={Math.round(size * 0.45)} color={color} />
     </View>
   );
 }
@@ -18,7 +18,7 @@ export function IconCircle({ icon, color, size = 40 }: { icon: FeatherName; colo
 export function HealthLinkRow({ icon, color, title, subtitle, onPress, right }: { icon: FeatherName; color: string; title: string; subtitle?: string; onPress: () => void; right?: React.ReactNode }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [hs.linkRow, pressed && { opacity: 0.7 }]} accessibilityRole="button" accessibilityLabel={title}>
-      <IconCircle icon={icon} color={color} />
+      <IconCircle icon={icon} color={color} size={42} />
       <View style={{ flex: 1 }}>
         <Text style={hs.linkTitle}>{title}</Text>
         {subtitle ? <Text style={hs.linkSub} numberOfLines={1}>{subtitle}</Text> : null}
@@ -69,8 +69,8 @@ export function OptionPills({ options, value, onChange }: { options: { value: st
 
 export const hs = StyleSheet.create({
   screen: { flex: 1, backgroundColor: pa.paper },
-  card: { backgroundColor: pa.surface, borderRadius: 14, borderWidth: 1, borderColor: pa.line, padding: 14, marginBottom: 12 },
-  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: pa.surface, borderRadius: 14, borderWidth: 1, borderColor: pa.line, padding: 12, marginBottom: 8 },
+  card: { backgroundColor: pa.surface, borderRadius: 16, borderWidth: 1, borderColor: pa.line, padding: 14, marginBottom: 12, shadowColor: '#0B1B3F', shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: pa.surface, borderRadius: 16, borderWidth: 1, borderColor: pa.line, paddingVertical: 13, paddingHorizontal: 14, marginBottom: 10, shadowColor: '#0B1B3F', shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
   linkTitle: { fontFamily: paFonts.bold, fontSize: 15, color: pa.ink },
   linkSub: { fontFamily: paFonts.regular, fontSize: 12, color: pa.muted, marginTop: 2 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },

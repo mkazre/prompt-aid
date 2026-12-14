@@ -195,12 +195,12 @@ export default function PatientCallHost({ enabled, navigate }: { enabled: boolea
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: '#0B1B3F', justifyContent: 'space-between', paddingHorizontal: 24 },
-  eyebrow: { color: '#C9C6BE', fontFamily: paFonts.bold, fontSize: 12, letterSpacing: 1.6, textTransform: 'uppercase', marginBottom: 28 },
+  eyebrow: { color: '#C4CAD4', fontFamily: paFonts.bold, fontSize: 12, letterSpacing: 1.6, textTransform: 'uppercase', marginBottom: 28 },
   halo: {
     width: 132,
     height: 132,
     borderRadius: 66,
-    backgroundColor: '#2A2A2E',
+    backgroundColor: '#1B2D5C',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 10,
@@ -211,8 +211,8 @@ const styles = StyleSheet.create({
   photo: { width: '100%', height: '100%' },
   initials: { color: '#fff', fontFamily: paFonts.black, fontSize: 40 },
   title: { color: '#fff', fontFamily: paFonts.black, fontSize: 26, textAlign: 'center' },
-  sub: { color: '#C9C6BE', fontFamily: paFonts.regular, fontSize: 15, marginTop: 4 },
-  line: { color: '#E8E6E1', fontFamily: paFonts.regular, fontSize: 16, marginTop: 18, textAlign: 'center' },
+  sub: { color: '#C4CAD4', fontFamily: paFonts.regular, fontSize: 15, marginTop: 4 },
+  line: { color: '#E3E8F0', fontFamily: paFonts.regular, fontSize: 16, marginTop: 18, textAlign: 'center' },
   actions: { flexDirection: 'row', gap: 16, justifyContent: 'center' },
   btn: { flex: 1, maxWidth: 180, minHeight: 60, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   decline: { backgroundColor: '#3A3A3F' },

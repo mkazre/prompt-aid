@@ -13,7 +13,7 @@ import DocumentsScreen from '../screens/driver/DocumentsScreen';
 import ChangePasswordScreen from '../screens/ChangePasswordScreen';
 import AppPageScreen from '../screens/AppPageScreen';
 import { pa, paFonts } from '../theme';
-import { tabBarScreenOptions, tabIcon } from './tabBarTheme';
+import { stackHeaderOptions, tabBarScreenOptions, tabIcon } from './tabBarTheme';
 
 const Tab = createBottomTabNavigator();
 const DriveStack = createNativeStackNavigator();
@@ -21,7 +21,6 @@ const OffersStack = createNativeStackNavigator();
 const TripsStack = createNativeStackNavigator();
 const ProfileStack = createNativeStackNavigator();
 
-const stackHeaderOptions = { headerTintColor: pa.ink, headerTitleStyle: { fontFamily: paFonts.bold }, headerStyle: { backgroundColor: pa.surface } };
 
 function DriveStackNavigator() {
   return (
